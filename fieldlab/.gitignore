@@ -1,0 +1,4 @@
+# The field lab's own Python environment (PoreSpy, OpenPNM and what they need): about 1.8 GB, rebuilt with pip.
+_env/
+__pycache__/
+*.log
