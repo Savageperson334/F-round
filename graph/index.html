@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Nothing on this page is fetched from anywhere else, and no script but the three files below may run. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>F-round: the web of checked connections</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside id="controls" aria-label="Search and filters">
+    <h1>F-round connections</h1>
+    <p id="counts" class="muted"></p>
+
+    <label class="block" for="search">Search <span class="muted">(press / )</span></label>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="azimuth, viscosity, C044, a repository…">
+    <ul id="results" class="results" aria-label="Search results"></ul>
+
+    <fieldset>
+      <legend>Show</legend>
+      <label><input type="radio" name="view" value="repos" checked> Repositories</label>
+      <label><input type="radio" name="view" value="functions"> Functions inside them</label>
+      <label><input type="checkbox" id="shelves"> Catalogue shelves too</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Kinds of connection</legend>
+      <div id="kinds"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Narrow down</legend>
+      <label><input type="checkbox" id="cross"> Only links between different shelves</label>
+      <label><input type="checkbox" id="ev-run" checked> Checked by running <span id="n-run" class="muted"></span></label>
+      <label><input type="checkbox" id="ev-read" checked> Checked by reading only <span id="n-read" class="muted"></span></label>
+      <label class="block" for="shelf">Shelf</label>
+      <select id="shelf"><option value="">All shelves</option></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Around the selection</legend>
+      <div class="row">
+        <button id="hop1" type="button">1 step</button>
+        <button id="hop2" type="button">2 steps</button>
+        <button id="hopall" type="button">Everything</button>
+      </div>
+      <p id="focus-note" class="muted small"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Kept for later</legend>
+      <ul id="kept" class="results"></ul>
+      <div class="row">
+        <button id="export" type="button">Save to a file</button>
+        <button id="import" type="button">Load a file</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p id="kept-note" class="muted small">Kept in this browser only until you save them to a file.</p>
+    </fieldset>
+  </aside>
+
+  <main>
+    <div id="toolbar">
+      <div class="row">
+        <button id="tab-graph" type="button" aria-pressed="true">Web</button>
+        <button id="tab-table" type="button" aria-pressed="false">List</button>
+        <span class="gap"></span>
+        <button id="fit" type="button">Fit</button>
+        <button id="relayout" type="button">Lay out again</button>
+        <button id="unpin" type="button">Unpin all</button>
+        <button id="reset" type="button">Reset everything</button>
+      </div>
+      <p id="status" class="muted small" role="status"></p>
+    </div>
+    <div id="cy" aria-label="The web of connections. The List button gives the same records as a table."></div>
+    <div id="table" hidden></div>
+  </main>
+
+  <aside id="inspector" aria-label="Details" aria-live="polite"></aside>
+
+  <script src="vendor/cytoscape.min.js"></script>
+  <script src="data/graph.generated.js"></script>
+  <script src="data/seeds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

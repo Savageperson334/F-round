@@ -1,0 +1,23 @@
+F-round graph, schema 1
+built from data/F_ROUND_CONNECTIONS.csv (121 rows, sha256 3825cf71ee41...)
+       and data/F_ROUND_MASTER_4100.csv (4169 rows, sha256 56bd2c9e5643...)
+
+121 checked records: 117 run, 4 read
+  Feeds directly                         16
+  Same calculation                       53
+  Same quantity, different convention    30
+  Inverse pair                           14
+  Same word, different quantity          8
+101 cross shelves, 33 cross languages
+174 functions in 104 repositories on 38 shelves
+120 lines in the repository view, standing for all 121 records
+278 membership links (function in repository, repository on shelf); these are not checked records
+
+The plan's named records:
+  ok   C044: Feeds directly, A_to_B
+  ok   C003: Same quantity, different convention, plug together: no
+  ok   C007: Inverse pair; 'Yes, with the two results passed in the opposite order.'
+  ok   C055: caveat kept: 'Yes, as far as the code shows. The second asks for pascal-seconds; the first giv'
+  ok   C059: Same word, different quantity, usable as data flow: False
+
+0 warnings

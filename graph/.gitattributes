@@ -1,0 +1,6 @@
+# Generated files and the vendored library are kept byte for byte, so that
+# "build_graph.py --check" and the library's checksum hold on any checkout.
+data/graph.generated.json -text
+data/graph.generated.js -text
+data/graph.report.txt -text
+vendor/* -text
