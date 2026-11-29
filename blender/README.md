@@ -70,6 +70,19 @@ python blender/blend.py --fresh
 python blender/make_smoothie.py
 ```
 
+## Finding links that mean something
+
+The blend proves that two functions *can* be joined. It says nothing about whether they should be. `behaviour.py` looks for pairs that are related by what they do, whatever they are called:
+
+```
+python blender/behaviour.py              # run every function on the same 24 inputs per shape, then pair them up
+python blender/behaviour.py --inverses   # look for pairs where one undoes the other (about half an hour)
+```
+
+It lists candidates of five sorts: the same answers on the same inputs; the same answers once the arguments are swapped round; the same answers once an angle is turned from degrees to radians; answers that differ by one constant factor (a different Earth radius, kilometres against degrees); and one function undoing another. The last run gave 31,914 fingerprints from 2,901 functions and about a hundred families of twins.
+
+Most candidates are still noise (dozens of functions that merely turn a number into text all "agree"). A candidate becomes a row in [`data/F_ROUND_CONNECTIONS.csv`](../data/F_ROUND_CONNECTIONS.csv) only after both functions have been read and run on a real example. It runs under the same safety rules as the probe, in a child process that is restarted past anything that hangs. Its working files stay in `_work/`.
+
 ## Safety
 
 Other people's code is treated as untrusted. Three locks:

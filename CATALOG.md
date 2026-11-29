@@ -38,6 +38,9 @@ The collection covers **63 named topic shelves**. This is broad discovery, not p
 | Repository size KB | GitHub-reported repository size from search metadata, not build size or code quality |
 | Evidence tier | `SCOUTED` / `SEARCH` / `LEAD` as defined below |
 | Your notes | Blank user-editable column: hypotheses, surprise, partial tests, license notes, failures |
+| Verified connections | Each checked link between this repository's code and another repository's, with its ID in the [connections sheet](data/F_ROUND_CONNECTIONS.csv). Filled by `python data/connections_to_master.py`; do not type into it |
+
+The **[connections sheet](data/F_ROUND_CONNECTIONS.csv)** is the central list of links between repositories that somebody has actually checked, one row per link with both repositories named. A row says what the two functions share, whether one can be plugged into the other as it stands, what was run or read to check it, and why it matters. Its `Kind` is one of: *Same calculation*, *Inverse pair*, *Feeds directly*, *Same quantity, different convention*, *Same word, different quantity*. Add a row there, run the script, and the link appears on both repositories' rows of the master. The `Found by` column says where each row came from: a name match in the blender, reading the code beside one, or the behaviour search (`blender/behaviour.py`), which pairs functions that give the same answers whatever they are called. A row goes in only after both functions have been read and, where possible, run on a real example.
 
 The original batches contain additional `Search Query`, `Default branch`, and `GitHub repository ID` fields, useful for tracing what search produced a lead.
 
