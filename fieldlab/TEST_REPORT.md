@@ -105,6 +105,43 @@ grid points and some between them, the model wrote down what it reads there, and
 Godot probe, reading the same files with its own code, gets the same numbers to better
 than one part in a million.
 
+### The globe (added 30 November 2026)
+
+The viewer was changed to draw a third bundle, `magnetic_globe`, exported from the graph
+(`graph/export_experiment.py`; its own 14 checks are listed in `graph/README.md`). On the
+same machine, after the change:
+
+```
+magnetic_globe
+VIEW ok   bundle opens: 4 cases, 5 fields, grid 73 x 145 x 1
+VIEW ok   every grid file holds 10585 numbers (32 files, 0 wrong)
+VIEW ok   probe readings match the model's own at 72 spots (largest difference 2.76 × 10^-6 of the value)
+VIEW ok   spots the model says are inside or outside read that way (2 spots, 0 wrong)
+VIEW ok   a spot turned into real units and back lands where it started
+VIEW ok   places are drawn where the model's own functions put them in space (7 places, furthest off 8.43 × 10^-8 of the radius)
+VIEW ok   north, east and up at a place are square to each other, with north towards the pole
+```
+
+The probe readings include bearings read between samples, which is what the "goes round"
+blending is for. The difference is larger than for the other two bundles because the
+export writes its own readings to six figures. The "places" line compares the viewer's
+placing with two catalogue functions that turn longitude and latitude into x, y, z.
+
+The magma and rock bundles were checked again after the change and give exactly the
+lines above, so the globe work did not disturb them.
+
+A windowed run saved six pictures (`shots/magnetic_globe/`) and tried three clicks:
+
+```
+VIEW ok   a click on the globe moves the probe to that place
+VIEW ok   a click on empty space leaves the probe alone
+VIEW ok   dragging past the edge leaves the probe on the rim
+```
+
+I looked at four of the six pictures. The side panels now scroll when a bundle has more
+to say than the window is tall; that was seen in the pictures (a scroll bar appears) but
+not operated.
+
 ## 4. Looked at, not measured
 
 The eleven pictures in `shots/` were taken by the viewer; I looked at ten of them (some from the run before the last small fixes):

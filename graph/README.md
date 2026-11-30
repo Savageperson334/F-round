@@ -1,7 +1,7 @@
 # The web of checked connections
 
 A page that draws [the connections sheet](../data/F_ROUND_CONNECTIONS.csv) as a web you can
-search, filter and click through. It is the first four steps of
+search, filter and click through. It is the five steps of
 [the semantic graph plan](../docs/SEMANTIC_GRAPH_PLAN.md):
 
 1. generate the graph from the real sheet;
@@ -9,9 +9,11 @@ search, filter and click through. It is the first four steps of
 3. add a small hand-written layer on top: shared ideas, the units and conventions each
    function uses, and the conversions ("adapters") between them;
 4. work out where one function's answer could go next, mark every such lead by what it
-   rests on, and try the new ones on the real functions.
+   rests on, and try the new ones on the real functions;
+5. export one real numerical experiment from the graph into the 3D viewer in
+   [`fieldlab/`](../fieldlab/README.md), and show on the page which models can be opened.
 
-Step 5 (opening a real model from the graph, and 3D) is not built.
+Step 5 is one experiment, not a general engine. See "Models you can open in 3D" below.
 
 ![An adapter selected in the units and conventions view](shots/adapter_c003.jpg)
 
@@ -41,6 +43,9 @@ the address to open straight on that record. The page loads nothing from the int
   hand-written layer, described below.
 - **Where answers could go**: every place one function's answer could be fed into
   another, with what each rests on; described below.
+- **Models you can open in 3D**: three sets of real numbers worked out with catalogue
+  functions, each drawn as its steps and each with the command that opens it in the 3D
+  viewer; described below.
 - **Filter** by kind of connection, by whether it was run or only read, by shelf, or to
   links that cross shelves.
 - **Look around** a selected dot: one step, two steps, or everything.
@@ -251,16 +256,145 @@ the Earth that nothing on the sheet produces. Longer chains need either more of 
 undescribed functions brought into the vocabulary, or new functions found for the 22
 dead ends.
 
+## Models you can open in 3D
+
+The plan's last step: "an experiment selected in the graph opens a real spatial
+representation of its data", beginning with one actual experiment. The 3D environment
+already existed: the viewer in [`fieldlab/`](../fieldlab/README.md), which opens a folder
+of results (a "bundle") and lets you drag a probe over it. So this step does three things:
+
+1. `data/experiments.json` describes a model by hand: which catalogue functions it runs,
+   named by sheet record and side, and what every argument of each one is fed.
+2. `export_experiment.py` does the sums for one such model and writes its bundle.
+3. The page gains a view of the models, and the viewer learned to draw a globe.
+
+![The model's card on the page](shots/model_globe.jpg)
+
+### The one exported from the graph: the Earth as a bar magnet
+
+A toy question with real functions. If the Earth's magnetism were a plain bar magnet at
+its centre, which way would a compass needle point at every place, how steeply would it
+dip, and how hard would that field push a cosmic-ray shower sideways? (That sideways
+push on the shower's charged particles is what makes it give off radio waves.)
+
+Every point of a grid over the globe, 2.5 degrees apart (10,585 points), goes through
+these, each run exactly as its author wrote it:
+
+| Step | Function | From | Fed | Gives |
+|---|---|---|---|---|
+| 1 | `calculate_azimuth` | an earthquake notebook (aradfarahani/Seismology) | the place, and the magnetic pole | the compass bearing to the pole: where the needle points |
+| 2 | `haversine` | the same notebook | the same | the distance to the pole, in kilometres |
+| 3 | `km2deg` | a seismology package (xumi1993/seispy) | step 2's kilometres | that distance as an angle |
+| 4 | one line written here | the textbook rule for a bar magnet | step 3's angle | how steeply the field dips |
+| 5 | `get_magnetic_field_vector_from_inc` | a cosmic-ray radio toolkit (nu-radio/radiotools) | the dip and the bearing, converted | the field as an arrow: east, north, up |
+| 6 | `get_lorentzforce_vector` | the same toolkit | the bearing, converted, and step 5's arrow | the push on a shower coming from the pole's direction, 45 degrees from overhead |
+| 7 | `degreesToCompass` | an ocean app (muhammadfahas/lautscan) | step 1's bearing | the bearing in words, such as NNW |
+
+The magnetic pole's position (80.8 N, 72.7 W) is not typed in: it is read from the
+constants in an aurora planner's file (mbeher2200/DarkHours). Two more steps are checks:
+a voyage simulator's function turns the bearing into an east step and a north step, which
+must line up with the field arrow, and two functions that place a point in space say
+where the viewer must draw each place.
+
+Four more functions are run alongside, to compare: the aurora planner's own bearing, a
+seismology course's bearing (which wants longitude first), a seismic-network tool that
+gives the distance as an angle directly, and a geophysics library's field arrow (north,
+east, down). In all, functions from nine repositories.
+
+**What came out.**
+
+- The independent versions agree everywhere on the globe, to rounding: three bearing
+  functions, two routes to the distance, two field arrows.
+- There is a band round the toy Earth where the push all but vanishes, because a shower
+  from that direction runs along the field. The push is under a tenth of the most
+  possible over 7.2% of the globe. The Pierre Auger cosmic-ray observatory in Argentina
+  sits almost exactly on that band: the toy gives 0.012 there. With the field actually
+  measured at Auger (see below) the same sum gives 0.168.
+- Then the same sums three more times, each with one mistake the sheet records:
+
+| Mistake | Sheet record | What it does to the map |
+|---|---|---|
+| The compass bearing handed to the cosmic-ray function as it stands | C003 | The push comes out more than a tenth wrong over 68% of the globe, in stripes. Nothing warns you. |
+| Latitude and longitude given in the other function's order | C065 | The needle points more than 10 degrees wrong over 81% of the globe. The strength of the push is untouched, so a check of strength alone would not catch it. |
+| The dip handed over without turning its sign | C010 | The field points into the sky where it should point into the ground. The map comes out upside down: wrong by more than a tenth over 95% of the globe. |
+
+![The push, converted properly](../fieldlab/shots/magnetic_globe/02_converted_push.png)
+
+![The same, with the bearing fed raw](../fieldlab/shots/magnetic_globe/03_raw_push.png)
+
+**Against the real field.** The cosmic-ray toolkit's file has the measured field at five
+detector sites written into it. The toy can be held against those:
+
+| Site | Needle, toy | Needle, measured | Dip, toy | Dip, measured | Whole arrow off by |
+|---|---|---|---|---|---|
+| LOFAR, Netherlands | 344.6° | 1.4° | 69.8° | 67.8° | 6.4° |
+| Pierre Auger, Argentina | 359.4° | 2.5° | −44.3° | −35.6° | 9.0° |
+| Summit Station, Greenland | 332.0° | 333.6° | 84.4° | 81.1° | 3.3° |
+| Moore's Bay, Antarctica | 51.1° | 147.1° | −85.0° | −80.1° | 11.6° |
+| South Pole | — | — | −85.4° | −72.2° | — |
+
+So a bar magnet gets the dip to within 2 to 13 degrees and can be badly out on which way
+the needle points (17 degrees at LOFAR, 96 at Moore's Bay). The sites' positions are not in any repository. I typed them in
+from general knowledge, to about a tenth of a degree.
+
+**One thing this turned up about the sheet.** C001 says the earthquake notebook's
+bearing and the aurora planner's are the same calculation, checked at 52 N. Over the
+whole globe they agree in the northern half only. In the southern half they are exactly
+half a turn apart, because the planner deliberately aims southern photographers at the
+southern pole. That is what its own comment says it does, so C001 is not wrong, but it
+holds for the northern half. Whether to say so on the sheet is yours to decide.
+
+**How it relates to the finding about chains.** Steps 2 to 6 are five in a row, four of
+them catalogue functions, which the rules above could not find. The row exists because
+one line written here turns step 3's angle into a dip, and because two joins were made
+by hand.
+The page says of every join what it rests on. In this model: two are sheet records (C044,
+C045), one is a sheet record with its adapter tried (C003), one follows from two records
+and was fed together in step 4 (C047 with C048), two were made by hand, and two go
+through the line written here.
+
+### The two built earlier
+
+The field lab's own two models are listed as well, each with what it rests on:
+
+- **Magma rising through a cold pipe** runs both functions of sheet record C055, with a
+  flow-and-heat solver written for it in between.
+- **A rock under the microscope, as a network** runs two catalogue functions that are
+  not on the connections sheet. The page says so.
+
+### Opening one
+
+A web page cannot start a program, so the page gives the command and a Copy button. With
+Godot 4.5, from the repository root:
+
+```
+godot --path fieldlab/viewer -- --bundle=magnetic_globe
+```
+
+Drag on the globe to move the white dot and read every number at that place, in all four
+cases side by side. The buttons at the top left switch the case and what the globe is
+coloured by. The box at the very top picks another model.
+
+### What the build checks
+
+`build_graph.py` refuses a model that names a function not on the sheet, leaves a
+function's argument unfed or feeds one it does not have, names an adapter that does not
+exist or does not start from what the earlier step gives, or hands one step's answer to
+the next in a way of writing the vocabulary says it does not take. Argument names are
+read from the vetted copies without running them. It also says in its report if a bundle
+was exported from a different version of the sheet, the vocabulary or `experiments.json`.
+
 ## Rebuild after the sheet changes
 
 ```
 python -I graph/build_graph.py            # writes graph/data/graph.generated.json, .js and graph.report.txt
 python -I graph/build_graph.py --check    # says whether those files are current
-python -I graph/tests/test_build_graph.py # 57 checks on the generator and the route finder
+python -I graph/tests/test_build_graph.py # 88 checks on the generator, the route finder and the models
 ```
 
 The generator reads the two CSV files in `data/`, plus `concepts.json`,
-`adapters.checked.json` and `routes.tried.json`, and writes only the three generated files. One line per sheet
+`adapters.checked.json`, `routes.tried.json`, `experiments.json` and each model's
+`bundle.json`, and writes only the three generated files. One line per sheet
 row, every column kept. The same inputs give the same bytes. It stops with a message
 naming the row if an ID is repeated, a kind is unknown, a row is the wrong width, or a
 repository is not in the master catalogue. It is as strict with the hand-written file: a
@@ -275,13 +409,22 @@ functions, then rebuild:
 ```
 blender/_work/venv/Scripts/python.exe -I graph/check_adapters.py
 blender/_work/venv/Scripts/python.exe -I graph/try_routes.py
+blender/_work/venv/Scripts/python.exe -I graph/export_experiment.py     # runs its 14 checks, then writes fieldlab/bundles/magnetic_globe (about 7 s)
 python -I graph/build_graph.py
 ```
 
-Both trial scripts take `--check`, which says whether the file on disk is what a fresh
-run would write. If either set of trials on disk was made against a different version of
-the sheet or the vocabulary, the generator says so in its report and exits with an error
-code.
+All three take `--check`, which says whether what is on disk is what a fresh run would
+write. If the trials or the exported bundle on disk were made against a different version
+of the sheet, the vocabulary or `experiments.json`, the generator says so in its report
+and exits with an error code. So `experiments.json` is edited first, the export run
+second, and the graph rebuilt last.
+
+After an export, the viewer's own checks and pictures (Godot 4.5):
+
+```
+godot --headless --path fieldlab/viewer -- --check --bundle=magnetic_globe
+godot --path fieldlab/viewer -- --bundle=magnetic_globe --shots=fieldlab/shots/magnetic_globe
+```
 
 A function's identity is its repository, file, line and name. Blender berry numbers are
 kept as a link but are not part of the identity, because they change when the blender
@@ -297,6 +440,8 @@ re-harvests. In `concepts.json` a function is named by a sheet record and a side
 | `check_adapters.py` | Runs each adapter on the two real functions it sits between. |
 | `try_routes.py` | Feeds each new lead together on the real functions. |
 | `catalogue.py` | Loads a catalogue function for the two trial scripts: Python from its vetted copy, JavaScript through the blender's locked-down runner. |
+| `export_experiment.py` | Does the sums for the bar-magnet Earth and writes its bundle into `fieldlab/bundles/magnetic_globe`. Knows that one experiment only. |
+| `data/experiments.json` | The models, described by hand. Never written by any script here. |
 | `data/concepts.json` | The hand-written layer. Never written by any script here. |
 | `data/adapters.checked.json` | Generated by `check_adapters.py`. Do not edit; rerun. |
 | `data/routes.tried.json` | Generated by `try_routes.py`. Do not edit; rerun. |
@@ -310,7 +455,7 @@ re-harvests. In `concepts.json` a function is named by a sheet record and a side
 
 Tested on 30 November 2026 against the sheet at 121 rows:
 
-- Generator and route finder: 57 checks pass. They cover commas, quotes, line breaks and non-English
+- Generator, route finder and models: 88 checks pass. They cover commas, quotes, line breaks and non-English
   letters in cells; identical output on repeat runs and when Git on Windows has changed
   the sheets' line ends; refusal of bad sheets; one edge per row with every column
   intact; all 121 records present once in the repository view; the plan's named records
@@ -324,16 +469,33 @@ Tested on 30 November 2026 against the sheet at 121 rows:
   there-and-back conversions are flagged; every new lead has a trial; argument names are
   read without running the file (the test file would stop Python if it were run); a
   `fills` naming an argument the function does not have is refused; and trials made
-  against another version of the sheet are flagged.
+  against another version of the sheet are flagged. For the models: they change nothing
+  that came before them; every function they name is on the sheet, or is said not to be;
+  twelve kinds of mistake in `experiments.json` are refused (again with a test file
+  that would stop Python if it were run); every grid file a bundle names is on disk; and
+  a bundle that is missing, or was exported from another version, is flagged.
+- The export: its 14 checks pass (the sheet's own number for C001, three bearing
+  functions against each other at every grid point, two routes to the distance, two field
+  arrows, the push against the answer worked out by hand, and two functions that place a
+  point in space). Run twice with the same result.
+- The viewer, in Godot 4.5.1 on this machine: its headless check passes on all three
+  bundles (for the globe: 72 probe readings match the export's to 3 parts in a million,
+  and 7 places are drawn where the two catalogue functions put them). A windowed run
+  saved the six pictures and passed three click tests (a click on the globe moves the
+  probe there, a click on empty space does not, dragging past the edge stops at the
+  rim). The two older models were run the same way afterwards and still pass.
 - Adapter trials and route trials: each run twice with identical output; the numbers
   above are from those runs.
-- Page, in a browser through the local server: it loads with no errors; search, all five
+- Page, in a browser through the local server: it loads with no errors; search, all six
   views, every filter, the one- and two-step neighbourhoods, the starting points, the
   list (records, or links in the routes view), keeping a record, a lead and a group with
   a note, pinning, the `#C044` address, addresses for the new kinds of thing (such as
   `#ad:compass-to-maths-angle`), and the cards for an idea, a quantity, a way of writing,
   an adapter, a function, a record with a trial, a lead with a trial and a group, all
-  behave as described.
+  behave as described. In the models view: opening each of the three models (from the
+  list, from a search, from an address such as `#x:magnetic-globe`, from a function's
+  card and from a record's card), clicking a step, an arrow between steps and a sheet
+  record's line, switching pictures, and keeping a model.
 
 Not tested:
 
@@ -342,8 +504,15 @@ Not tested:
   headless browser produced no output either way.
 - Saving and loading the kept list as a file (the buttons exist; only keeping in the
   browser was exercised).
+- The Copy button beside a model's command. Where I tested, the browser refused the
+  page the clipboard, and the button fell back to selecting the text and saying so.
+- The viewer's globe by hand. It was driven by its own script (pictures, three click
+  tests), not with a real mouse: turning the view, zooming, the tick boxes and the
+  scrolling side panels were not exercised.
+- The command printed on the page assumes `godot` is the name of the Godot 4.5 program
+  on your machine.
 - Dragging with a real mouse, a screen reader, colour-blind simulation, and any browser
-  other than the one built into the Claude app. The three newer views were driven by
+  other than the one built into the Claude app. The four newer views were driven by
   script there, not by hand.
 - The trials on any Python, numpy or Node but the ones on this machine.
 - Whether the groups' ordering matches what is actually worth doing. "Practical
@@ -357,6 +526,15 @@ Not tested:
   hand-written layer names and groups what is already there and adds conversions; the
   routes are leads worked out from both. An adapter or a lead that agreed on six test
   inputs is evidence about those inputs, not a proof, and neither is on the sheet.
+- The bar-magnet Earth is a toy. The real field is lumpier, as the five sites show; the
+  shower direction is one out of a whole sky; the field's strength is left out; and the
+  globe is drawn without coastlines, because the repository has no map data (adding some
+  would be a download). The sites' positions were typed in by me.
+- `export_experiment.py` knows one experiment. A second one needs its own sums written;
+  what is shared is the description in `experiments.json`, the bundle format and the
+  checks the build makes.
+- A model's joins made "by hand" or "by code written for the model" rest on nothing but
+  that model's own checks. They are not leads in the routes view and not on the sheet.
 - The route rules are simple on purpose. A lead may rest on one substitution, never two
   at once, and on at most two adapters. Adapters are followed only in the direction they
   were written, which is why two distance functions have nowhere to go.

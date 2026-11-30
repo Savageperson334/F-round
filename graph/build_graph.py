@@ -4,6 +4,9 @@ Reads   data/F_ROUND_CONNECTIONS.csv   one row per checked connection (the autho
         data/F_ROUND_MASTER_4100.csv   each repository's address, shelf and description
         graph/data/concepts.json       the hand-written vocabulary: ideas, quantities, conventions, adapters (optional)
         graph/data/adapters.checked.json   what check_adapters.py found when it tried each adapter (optional)
+        graph/data/routes.tried.json       what try_routes.py found when it fed each new lead together (optional)
+        graph/data/experiments.json        the hand-written models that can be opened in 3D (optional)
+        fieldlab/bundles/*/bundle.json     what each of those models wrote for the viewer, if it is there
 Writes  graph/data/graph.generated.json   the graph, for anything that wants to read it
         graph/data/graph.generated.js     the same, as a script the page loads (so it opens by double-click)
         graph/data/graph.report.txt       counts, warnings and the plan's named checks
@@ -37,10 +40,11 @@ OUT = os.path.join(HERE, "data")
 CONCEPTS = os.path.join(OUT, "concepts.json")
 CHECKS = os.path.join(OUT, "adapters.checked.json")
 TRIED = os.path.join(OUT, "routes.tried.json")
+EXPERIMENTS = os.path.join(OUT, "experiments.json")
 sys.path.insert(0, HERE)
 import routes  # noqa: E402
 
-SCHEMA = 3
+SCHEMA = 4
 TRIAL_VERDICTS = ("agrees", "agrees in part", "fails", "not run")
 ROLES = ("does", "uses")
 NATURES = {"unit": "a change of unit", "frame": "a change of axes or starting direction", "order": "a change of order",
@@ -432,12 +436,225 @@ def route(graph, tried_path=TRIED, root=ROOT):
     return graph
 
 
+def experiments(graph, path=EXPERIMENTS, root=ROOT):
+    """Add graph["experiments"]: models that can be opened in three dimensions (data/experiments.json).
+
+    Each one is checked against the sheet and the vocabulary: a function that is not on the
+    sheet, an argument left unfed or fed twice, an adapter that does not exist or does not
+    turn what one step gives into what the next takes, all stop the build with a message.
+    What each model wrote for the viewer is read from its bundle, if the bundle is there.
+    Nothing here touches the edges."""
+    written = read_json(path)
+    file = os.path.basename(path)
+    by_record = {e["id"]: e for e in graph["edges"]}
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    curated = graph["curated"]
+    described = curated["functions"]
+    adapters = {a["id"]: a for a in curated["adapters"]}
+    conventions = {c["id"]: c for c in curated["conventions"]}
+    links = {}
+    for link in graph["routes"]["links"]:
+        links[(link["from"], link["to"], tuple(link["adapters"]))] = link
+    grades = {g["grade"]: g["label"] for g in graph["routes"]["grades"]}
+
+    def function(ref, where):
+        found = re.fullmatch(r"(C\d{3,})\.([AB])", str(ref))
+        if not found:
+            raise BuildError("%s, %s: '%s' is not a record and a side, like C001.A" % (file, where, ref))
+        if found.group(1) not in by_record:
+            raise BuildError("%s, %s: %s is not on the connections sheet" % (file, where, found.group(1)))
+        return by_record[found.group(1)]["source" if found.group(2) == "A" else "target"]
+
+    def through(names, where):
+        for name in names:
+            if name not in adapters:
+                raise BuildError("%s, %s: there is no adapter called '%s' in concepts.json" % (file, where, name))
+        return list(names)
+
+    out, seen = [], set()
+    tally = {"steps": 0, "steps_run_by_a_function_on_the_sheet": 0, "arguments_fed": 0}
+    joins_by_basis = {}
+    notes = []
+    for x in written.get("experiments", []):
+        for key in ("id", "title", "question", "state", "bundle", "made_by"):
+            if not isinstance(x.get(key), str) or not x[key].strip():
+                raise BuildError("%s, %s: '%s' is missing or empty" % (file, x.get("id", "an experiment"), key))
+        if not x["id"].startswith("x:") or x["id"] in seen:
+            raise BuildError("%s: the id '%s' should start with 'x:' and be used once" % (file, x["id"]))
+        seen.add(x["id"])
+        settings = x.get("settings", {})
+        steps, step_ids, functions, joins = [], {}, [], []
+        for s in x.get("steps", []):
+            where = "%s, step '%s'" % (x["id"], s.get("id", "?"))
+            if not isinstance(s.get("id"), str) or s["id"] in step_ids:
+                raise BuildError("%s, %s: every step needs an id of its own" % (file, where))
+            if sum(1 for key in ("runs", "own", "catalogue") if key in s) != 1:
+                raise BuildError("%s, %s: a step is run by one of 'runs' (a function on the sheet), 'catalogue' (one that is not) or 'own' (code written for the model)" % (file, where))
+            step = {"id": s["id"], "says": s.get("says", ""), "feeds": [], "also_run": []}
+            tally["steps"] += 1
+
+            def source(value, argument, takes_fn):
+                """One thing a step is fed: where it comes from and, if both ends are typed, whether it fits."""
+                entry = value if isinstance(value, dict) else {"from": value}
+                origin = str(entry.get("from", ""))
+                fed = {"argument": argument, "from": origin, "through": through(entry.get("through", []), where), "change": entry.get("change", "")}
+                kind, _, name = origin.partition(":")
+                if kind == "grid" and name in ("latitude", "longitude"):
+                    fed["basis"] = "every place on the grid"
+                elif kind == "setting":
+                    if name not in settings:
+                        raise BuildError("%s, %s: there is no setting called '%s'" % (file, where, name))
+                    fed["basis"] = "a stated value: " + str(settings[name].get("from", ""))
+                elif kind == "step":
+                    if name not in step_ids:
+                        raise BuildError("%s, %s: it is fed from step '%s', which does not come before it" % (file, where, name))
+                    giver = step_ids[name]
+                    gives = described.get(giver.get("function"), {}).get("gives") if giver.get("function") else None
+                    takes = described.get(takes_fn, {}) if takes_fn else {}
+                    arrives = gives
+                    for adapter in fed["through"]:
+                        if arrives is not None and adapters[adapter]["from"] != arrives:
+                            raise BuildError("%s, %s: the adapter '%s' starts from '%s', but step '%s' gives '%s'" % (
+                                file, where, adapter, conventions[adapters[adapter]["from"]]["label"], name, conventions[arrives]["label"]))
+                        arrives = adapters[adapter]["to"]
+                    typed = bool(arrives and takes.get("takes") and argument in takes.get("fills", []))
+                    if typed and arrives not in takes["takes"]:
+                        raise BuildError("%s, %s: '%s' is fed '%s' but takes '%s'. Name an adapter, or make it a case that shows the mistake." % (
+                            file, where, argument, conventions[arrives]["label"], conventions[takes["takes"][0]]["label"]))
+                    fed["typed"] = typed
+                    link = links.get((giver.get("function"), takes_fn, tuple(fed["through"]))) if giver.get("function") and takes_fn else None
+                    if link:
+                        fed["link"] = link["id"]
+                        fed["basis"] = grades[link["grade"]]
+                        fed["records"] = link["records"]
+                        fed["trial"] = (link.get("trial") or {}).get("verdict", "")
+                    elif not giver.get("function") or not takes_fn:
+                        fed["basis"] = "Joined by code written for the model"
+                    else:
+                        fed["basis"] = "Joined by hand for this model"
+                    joins.append(fed["basis"])
+                else:
+                    raise BuildError("%s, %s: '%s' is not 'grid:latitude', 'grid:longitude', 'setting:<name>' or 'step:<id>'" % (file, where, origin))
+                return fed
+
+            if "runs" in s:
+                fn = function(s["runs"], where)
+                node = nodes[fn]
+                step.update({"function": fn, "named_as": s["runs"], "label": node["label"], "repository": node["repository"]})
+                functions.append({"id": fn, "step": s["id"], "as": "the step itself"})
+                tally["steps_run_by_a_function_on_the_sheet"] += 1
+                binds = s.get("binds")
+                if binds is not None:
+                    known = routes.arguments(root, node.get("berry"), node["label"])
+                    if known is None:
+                        raise BuildError("%s, %s: the arguments of %s cannot be read from its copy" % (file, where, node["label"]))
+                    names = [a["name"] for a in known]
+                    for argument in binds:
+                        if argument not in names:
+                            raise BuildError("%s, %s: %s has no argument called '%s' (it has: %s)" % (file, where, node["label"], argument, ", ".join(names)))
+                    unfed = [a["name"] for a in known if not a["optional"] and a["name"] not in binds]
+                    if unfed:
+                        raise BuildError("%s, %s: nothing is fed to %s of %s" % (file, where, ", ".join(unfed), node["label"]))
+                    step["feeds"] = [source(binds[a], a, fn) for a in names if a in binds]
+                    tally["arguments_fed"] += len(step["feeds"])
+                else:
+                    step["feeds"] = [source(origin, "", fn) for origin in s.get("takes", [])]
+            elif "catalogue" in s:
+                c = s["catalogue"]
+                if not os.path.exists(os.path.join(root, *str(c.get("berry", "")).split("/"))):
+                    raise BuildError("%s, %s: there is no vetted copy at %s" % (file, where, c.get("berry")))
+                step.update({"label": c["function"], "repository": c["repository"], "not_on_the_sheet": True})
+                step["feeds"] = [source(origin, "", None) for origin in s.get("takes", [])]
+            else:
+                step["own"] = s["own"]
+                step["feeds"] = [source(origin, "", None) for origin in s.get("takes", [])]
+            for extra in s.get("also_run", []):
+                fn = function(extra.get("runs"), where)
+                step["also_run"].append({"function": fn, "named_as": extra["runs"], "label": nodes[fn]["label"], "repository": nodes[fn]["repository"],
+                                         "through": through(extra.get("through", []), where), "why": extra.get("why", "")})
+                functions.append({"id": fn, "step": s["id"], "as": "run alongside, to compare"})
+            step_ids[s["id"]] = step
+            steps.append(step)
+        cases = []
+        for case in x.get("cases", []):
+            entry = {"id": case["id"], "label": case["label"], "note": case.get("note", "")}
+            if "record" in case:
+                if case["record"] not in by_record:
+                    raise BuildError("%s, %s, case '%s': %s is not on the connections sheet" % (file, x["id"], case["id"], case["record"]))
+                if case.get("step") not in step_ids:
+                    raise BuildError("%s, %s, case '%s': there is no step called '%s'" % (file, x["id"], case["id"], case.get("step")))
+                entry.update({"record": case["record"], "kind": by_record[case["record"]]["kind"], "step": case["step"]})
+            cases.append(entry)
+        for basis in joins:
+            joins_by_basis[basis] = joins_by_basis.get(basis, 0) + 1
+        name = x["bundle"].rstrip("/").split("/")[-1]
+        item = {"id": x["id"], "type": "experiment", "label": x["title"], "question": x["question"], "state": x["state"],
+                "bundle": x["bundle"], "made_by": x["made_by"], "open_with": "godot --path fieldlab/viewer -- --bundle=" + name,
+                "settings": [{"name": key, "value": value.get("value"), "read": value.get("read", ""), "of": value.get("of", ""), "unit": value.get("unit", ""), "from": value.get("from", "")}
+                             for key, value in settings.items()],
+                "steps": steps, "cases": cases, "functions": functions,
+                "records": sorted({s["named_as"].split(".")[0] for s in steps if "named_as" in s}
+                                  | {e["named_as"].split(".")[0] for s in steps for e in s["also_run"]}
+                                  | {r for s in steps for f in s["feeds"] for r in f.get("records", [])}
+                                  | {c["record"] for c in cases if "record" in c}),
+                "assumed": x.get("assumed", []), "left_out": x.get("left_out", ""), "pictures": [], "wrote": None, "bundle_state": "missing"}
+        shots = os.path.join(root, "fieldlab", "shots", name)
+        if os.path.isdir(shots):
+            item["pictures"] = ["../fieldlab/shots/%s/%s" % (name, f) for f in sorted(os.listdir(shots)) if f.endswith(".png")]
+        bundle_path = os.path.join(root, *x["bundle"].split("/"), "bundle.json")
+        if os.path.exists(bundle_path):
+            b = read_json(bundle_path)
+            made_from = b.get("made_from")
+            if made_from is None:
+                item["bundle_state"] = "written by its own model in the field lab"
+            elif (made_from.get("experiments_sha256") == digest(path) and made_from.get("concepts_sha256") == curated["sources"]["concepts"]["sha256"]
+                  and made_from.get("connections_sha256") == graph["sources"]["connections"]["sha256"]):
+                item["bundle_state"] = "current"
+            else:
+                item["bundle_state"] = "out of date"
+                notes.append("%s was exported from a different version of the sheet, the vocabulary or experiments.json. Run export_experiment.py again." % x["bundle"])
+            own = b.get("model_checks", [])
+            item["wrote"] = {
+                "title": b.get("title", ""), "blurb": b.get("blurb", ""),
+                "fields": [{"id": f["id"], "label": f["label"], "unit": f.get("unit", ""), "kind": f.get("kind", "model"), "made_by": f.get("made_by", "")} for f in b.get("fields", [])],
+                "cases": [{"id": c["id"], "label": c["label"], "note": c.get("note", ""), "record": c.get("record", ""),
+                           "summary": [{"label": r["label"], "value": r["value"], "unit": r.get("unit", ""), "kind": r.get("kind", "model")} for r in c.get("summary", [])]}
+                          for c in b.get("cases", [])],
+                "own_checks": len(own), "own_checks_passed": sum(1 for r in own if r.get("ok")),
+                "viewer_checks": len(b.get("probe_checks", [])) + len(b.get("globe_checks", [])) + len(b.get("node_checks", [])),
+                "table": b.get("table"), "sources": b.get("sources", []),
+            }
+        elif x["state"] == "exported from the graph":
+            notes.append("%s has not been exported yet. Run export_experiment.py." % x["bundle"])
+        out.append(item)
+    graph["experiments"] = {
+        "about": written.get("about", ""),
+        "written_by": written.get("written_by", ""),
+        "written": written.get("written", ""),
+        "sources": {"experiments": {"file": "graph/data/" + file, "sha256": digest(path)}},
+        "note": " ".join(notes),
+        "counts_not_counted_as_checked_records": {
+            "experiments": len(out),
+            "exported_from_the_graph": sum(1 for x in out if x["state"] == "exported from the graph"),
+            "steps": tally["steps"],
+            "steps_run_by_a_function_on_the_sheet": tally["steps_run_by_a_function_on_the_sheet"],
+            "arguments_fed": tally["arguments_fed"],
+            "joins_between_steps": sum(joins_by_basis.values()),
+            "joins_by_basis": dict(sorted(joins_by_basis.items())),
+        },
+        "items": out,
+    }
+    return graph
+
+
 def everything(connections_path=CONNECTIONS, master_path=MASTER):
-    """The whole build: the sheet, then the vocabulary, then the routes."""
+    """The whole build: the sheet, then the vocabulary, then the routes, then the models."""
     graph = build(connections_path, master_path)
     if os.path.exists(CONCEPTS):
         curate(graph)
         route(graph)
+        if os.path.exists(EXPERIMENTS):
+            experiments(graph)
     return graph
 
 
@@ -524,6 +741,26 @@ def report(graph):
         lines += ["  %-22s %d" % (verdict, count) for verdict, count in n["trials_by_verdict"].items()]
         if found["note"]:
             lines += ["  NOTE: " + found["note"]]
+            good = False
+    models = graph.get("experiments")
+    if models:
+        n = models["counts_not_counted_as_checked_records"]
+        lines += [
+            "",
+            "Models that can be opened in 3D (%s, written %s by %s)." % (models["sources"]["experiments"]["file"], models["written"], models["written_by"]),
+            "Not part of the sheet; none of it is counted above.",
+            "  %d models, %d of them exported from the graph" % (n["experiments"], n["exported_from_the_graph"]),
+            "  %d steps, %d of them run by a function on the sheet; %d arguments fed, none left unfed" % (
+                n["steps"], n["steps_run_by_a_function_on_the_sheet"], n["arguments_fed"]),
+            "  %d joins from one step into another, resting on:" % n["joins_between_steps"],
+        ]
+        lines += ["    %-38s %d" % (basis, count) for basis, count in n["joins_by_basis"].items()]
+        for x in models["items"]:
+            wrote = x["wrote"]
+            lines += ["  %s (%s): bundle %s%s" % (x["label"], x["id"], x["bundle_state"], "" if not wrote else "; %d of its own %d checks passed when it was written" % (
+                wrote["own_checks_passed"], wrote["own_checks"]))]
+        if models["note"]:
+            lines += ["  NOTE: " + models["note"]]
             good = False
     return "\n".join(lines) + "\n", good
 

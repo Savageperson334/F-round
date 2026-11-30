@@ -1,4 +1,4 @@
-F-round graph, schema 3
+F-round graph, schema 4
 built from data/F_ROUND_CONNECTIONS.csv (121 rows, sha256 3825cf71ee41...)
        and data/F_ROUND_MASTER_4100.csv (4169 rows, sha256 56bd2c9e5643...)
 
@@ -52,3 +52,17 @@ Route trials (graph/data/routes.tried.json): 20 links
   agrees in part         1
   fails                  0
   not run                0
+
+Models that can be opened in 3D (graph/data/experiments.json, written 2026-11-30 by Claude, by hand. Not reviewed by the owner.).
+Not part of the sheet; none of it is counted above.
+  3 models, 1 of them exported from the graph
+  15 steps, 10 of them run by a function on the sheet; 19 arguments fed, none left unfed
+  13 joins from one step into another, resting on:
+    Follows from two records               1
+    Joined by code written for the model   6
+    Joined by hand for this model          2
+    On the sheet                           3
+    Tried on this pair                     1
+  The Earth as a bar magnet (x:magnetic-globe): bundle current; 14 of its own 14 checks passed when it was written
+  Magma rising through a cold pipe (x:magma-conduit): bundle written by its own model in the field lab; 9 of its own 9 checks passed when it was written
+  A rock under the microscope, as a network (x:pore-network): bundle written by its own model in the field lab; 15 of its own 15 checks passed when it was written

@@ -147,7 +147,8 @@ class TheRealSheet(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.watched = (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS, bg.TRIED)
+        cls.watched = (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS, bg.TRIED, bg.EXPERIMENTS,
+                       os.path.join(bg.ROOT, "fieldlab", "bundles", "magnetic_globe", "bundle.json"))
         cls.before = {p: bg.digest(p) for p in cls.watched}
         cls.plain = json.dumps(bg.build(), sort_keys=True)
         cls.with_vocabulary = json.dumps(bg.curate(bg.build())["curated"], sort_keys=True)
@@ -208,6 +209,7 @@ class TheRealSheet(unittest.TestCase):
         with_it = dict(self.graph)
         curated = with_it.pop("curated")
         with_it.pop("routes")
+        with_it.pop("experiments")
         self.assertEqual(json.dumps(with_it, sort_keys=True), self.plain)
         self.assertEqual(self.graph["counts"]["checked_records"], 121)
         self.assertNotIn("curated", self.graph["counts"])
@@ -555,6 +557,196 @@ class Routes(unittest.TestCase):
             self.folder = folder
             graph = self.build(folder, self.rows(), [], trials=preview(lambda g: trials(g, "0" * 64)))
             self.assertIn("different version", graph["routes"]["note"])
+            self.assertFalse(bg.report(graph)[1])
+
+
+class ModelsOnTheRealSheet(unittest.TestCase):
+    """The models that can be opened in 3D, on the files as they stand."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.before = json.dumps(bg.route(bg.curate(bg.build())), sort_keys=True)
+        cls.graph = bg.everything()
+        cls.models = cls.graph["experiments"]
+        cls.by_id = {x["id"]: x for x in cls.models["items"]}
+        cls.nodes = {n["id"]: n for n in cls.graph["nodes"]}
+
+    def test_models_change_nothing_before_them(self):
+        without = dict(self.graph)
+        del without["experiments"]
+        self.assertEqual(json.dumps(without, sort_keys=True), self.before)
+        self.assertEqual(self.graph["counts"]["checked_records"], 121)
+
+    def test_every_function_named_is_on_the_sheet(self):
+        for x in self.models["items"]:
+            for f in x["functions"]:
+                self.assertIn(f["id"], self.nodes, x["id"])
+            for record in x["records"]:
+                self.assertIn(record, {e["id"] for e in self.graph["edges"]})
+
+    def test_the_globe_is_exported_and_current(self):
+        globe = self.by_id["x:magnetic-globe"]
+        self.assertEqual(globe["bundle_state"], "current", "run graph/export_experiment.py again")
+        self.assertEqual(self.models["note"], "")
+        self.assertEqual(globe["wrote"]["own_checks"], globe["wrote"]["own_checks_passed"])
+        self.assertGreater(globe["wrote"]["own_checks"], 10)
+        self.assertGreater(globe["wrote"]["viewer_checks"], 0)
+
+    def test_every_grid_the_bundle_names_is_on_disk(self):
+        for x in self.models["items"]:
+            folder = os.path.join(bg.ROOT, *x["bundle"].split("/"))
+            with open(os.path.join(folder, "bundle.json"), encoding="utf-8") as fh:
+                bundle = json.load(fh)
+            for case in bundle["cases"]:
+                for name in case["files"].values():
+                    self.assertTrue(os.path.exists(os.path.join(folder, name)), "%s: %s" % (x["id"], name))
+            for picture in x["pictures"]:
+                self.assertTrue(os.path.exists(os.path.join(bg.HERE, *picture.split("/"))), picture)
+
+    def test_each_mistake_shown_is_a_convention_record_on_the_sheet(self):
+        cases = [c for c in self.by_id["x:magnetic-globe"]["cases"] if "record" in c]
+        self.assertEqual([c["record"] for c in cases], ["C003", "C065", "C010"])
+        self.assertEqual({c["kind"] for c in cases}, {"Same quantity, different convention"})
+
+    def test_the_bearing_reaches_the_cosmic_ray_function_through_the_tried_adapter(self):
+        push = next(s for s in self.by_id["x:magnetic-globe"]["steps"] if s["id"] == "push")
+        fed = {f["argument"]: f for f in push["feeds"]}
+        self.assertEqual(sorted(fed), ["azimuth", "magnetic_field_vector", "zenith"])
+        self.assertEqual((fed["azimuth"]["through"], fed["azimuth"]["basis"], fed["azimuth"]["records"]), (["ad:compass-to-maths-angle"], "Tried on this pair", ["C003"]))
+        self.assertTrue(fed["azimuth"]["typed"])
+        self.assertEqual(fed["magnetic_field_vector"]["basis"], "Joined by hand for this model")
+
+    def test_the_magma_model_rests_on_its_sheet_record(self):
+        smooth = next(s for s in self.by_id["x:magma-conduit"]["steps"] if s["id"] == "smooth")
+        self.assertIn(("On the sheet", ["C055"]), [(f["basis"], f.get("records")) for f in smooth["feeds"]])
+
+    def test_a_function_not_on_the_sheet_is_said_to_be(self):
+        water = next(s for s in self.by_id["x:pore-network"]["steps"] if s["id"] == "water")
+        self.assertTrue(water["not_on_the_sheet"])
+        self.assertNotIn("function", water)
+
+
+class Models(Routes):
+    """The rules for experiments.json on small made-up sheets. The made-up file b0001_make.py would stop Python if it were run."""
+
+    FUNCTIONS = [{"is": "C002.B", "gives": "cv:degrees"}, {"is": "C001.B", "takes": ["cv:degrees"], "fills": ["angle"]},
+                 {"is": "C003.B", "takes": ["cv:radians"], "fills": ["angle"]}]
+    ADAPTERS = [{"id": "ad:d2r", "label": "Degrees to radians", "nature": "unit", "from": "cv:degrees", "to": "cv:radians", "rule": "Times pi over 180."},
+                {"id": "ad:r2d", "label": "Radians to degrees", "nature": "unit", "from": "cv:radians", "to": "cv:degrees", "rule": "Times 180 over pi."}]
+
+    def steps(self):
+        return [{"id": "first", "says": "Make it.", "runs": "C001.A", "binds": {"seed": "setting:seed"}},
+                {"id": "start", "says": "Make it again.", "runs": "C002.B", "binds": {"seed": "grid:latitude"}},
+                {"id": "plain", "says": "Take it as it is.", "runs": "C001.B", "binds": {"angle": "step:start"}},
+                {"id": "turn", "says": "Turn it.", "runs": "C003.B", "binds": {"angle": {"from": "step:start", "through": ["ad:d2r"]}, "weight": "setting:seed"}},
+                {"id": "sum", "says": "Add up.", "own": "one line", "takes": ["step:turn"]}]
+
+    def fold(self, folder, steps=None, bundle=None, **changes):
+        graph = self.build(folder, self.rows(), self.FUNCTIONS, self.ADAPTERS)
+        x = {"id": "x:test", "title": "A test", "question": "Does it?", "state": "exported from the graph", "bundle": "fieldlab/bundles/test", "made_by": "nothing",
+             "settings": {"seed": {"value": 1, "from": "chosen"}}, "steps": self.steps() if steps is None else steps,
+             "cases": [{"id": "right", "label": "Right"}, {"id": "wrong", "label": "Wrong", "record": "C003", "step": "turn"}]}
+        x.update(changes)
+        path = os.path.join(folder, "experiments.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"written_by": "test", "written": "2026-11-30", "about": "test", "experiments": [x]}, fh)
+        if bundle is not None:
+            where = os.path.join(folder, "fieldlab", "bundles", "test")
+            os.makedirs(where)
+            with open(os.path.join(where, "bundle.json"), "w", encoding="utf-8") as fh:
+                json.dump(bundle(graph, path), fh)
+        return bg.experiments(graph, path, root=folder)
+
+    def refused(self, saying, **changes):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(bg.BuildError) as caught:
+                self.fold(folder, **changes)
+            self.assertIn(saying, str(caught.exception))
+
+    def changed(self, step, **changes):
+        steps = self.steps()
+        next(s for s in steps if s["id"] == step).update(changes)
+        return steps
+
+    def test_a_good_file_is_folded_in_and_nothing_is_run(self):
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.fold(folder)
+            x = graph["experiments"]["items"][0]
+            feeds = {s["id"]: s["feeds"] for s in x["steps"]}
+            self.assertEqual(feeds["first"][0]["basis"], "a stated value: chosen")
+            self.assertEqual((feeds["plain"][0]["basis"], feeds["plain"][0]["records"], feeds["plain"][0]["typed"]), ("Follows from two records", ["C001", "C002"], True))
+            self.assertEqual((feeds["turn"][0]["basis"], feeds["turn"][0]["through"]), ("Fits with an adapter", ["ad:d2r"]))
+            self.assertEqual(feeds["sum"][0]["basis"], "Joined by code written for the model")
+            counts = graph["experiments"]["counts_not_counted_as_checked_records"]
+            self.assertEqual((counts["steps"], counts["steps_run_by_a_function_on_the_sheet"], counts["arguments_fed"], counts["joins_between_steps"]), (5, 4, 5, 3))
+            self.assertEqual(x["records"], ["C001", "C002", "C003"])
+            self.assertEqual(x["cases"][1]["kind"], "Same calculation")
+            self.assertEqual(len(graph["edges"]), 3)
+
+    def test_same_files_same_bytes(self):
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            self.assertEqual(json.dumps(self.fold(one)["experiments"]["items"]), json.dumps(self.fold(two)["experiments"]["items"]))
+
+    def test_a_function_not_on_the_sheet(self):
+        self.refused("C009 is not on the connections sheet", steps=self.changed("first", runs="C009.A"))
+
+    def test_an_argument_left_unfed(self):
+        self.refused("nothing is fed to weight of use", steps=self.changed("turn", binds={"angle": {"from": "step:start", "through": ["ad:d2r"]}}))
+
+    def test_an_argument_the_function_does_not_have(self):
+        self.refused("has no argument called 'angel'", steps=self.changed("plain", binds={"angle": "step:start", "angel": "step:start"}))
+
+    def test_an_optional_argument_may_be_left_alone(self):
+        with tempfile.TemporaryDirectory() as folder:      # take(angle, scale = 1): scale is not fed
+            self.assertEqual(len(self.fold(folder)["experiments"]["items"][0]["steps"][2]["feeds"]), 1)
+
+    def test_a_mismatch_with_no_adapter(self):
+        self.refused("is fed 'Degrees' but takes 'Radians'", steps=self.changed("turn", binds={"angle": "step:start", "weight": "setting:seed"}))
+
+    def test_an_adapter_that_starts_from_something_else(self):
+        self.refused("starts from 'Radians', but step 'start' gives 'Degrees'",
+                     steps=self.changed("turn", binds={"angle": {"from": "step:start", "through": ["ad:r2d"]}, "weight": "setting:seed"}))
+
+    def test_an_adapter_that_does_not_exist(self):
+        self.refused("no adapter called 'ad:nothing'", steps=self.changed("turn", binds={"angle": {"from": "step:start", "through": ["ad:nothing"]}, "weight": "setting:seed"}))
+
+    def test_fed_from_a_step_that_has_not_happened(self):
+        self.refused("does not come before it", steps=self.changed("plain", binds={"angle": "step:turn"}))
+
+    def test_a_setting_that_does_not_exist(self):
+        self.refused("no setting called 'speed'", steps=self.changed("first", binds={"seed": "setting:speed"}))
+
+    def test_a_source_of_no_known_kind(self):
+        self.refused("is not 'grid:latitude'", steps=self.changed("first", binds={"seed": "somewhere"}))
+
+    def test_a_step_run_by_two_things(self):
+        self.refused("a step is run by one of", steps=self.changed("sum", runs="C001.A"))
+
+    def test_a_case_naming_a_record_not_on_the_sheet(self):
+        self.refused("C077 is not on the connections sheet", cases=[{"id": "wrong", "label": "Wrong", "record": "C077", "step": "turn"}])
+
+    def test_a_copy_that_is_not_there(self):
+        self.refused("no vetted copy", steps=self.steps() + [{"id": "other", "says": "x", "catalogue": {"repository": "a/b", "function": "f", "berry": "blender/berries/none.py"}}])
+
+    def test_bundle_missing_current_and_out_of_date(self):
+        def made(sheet_hash=None):
+            return lambda graph, path: {"made_from": {"experiments_sha256": bg.digest(path), "concepts_sha256": graph["curated"]["sources"]["concepts"]["sha256"],
+                                                      "connections_sha256": sheet_hash or graph["sources"]["connections"]["sha256"]},
+                                        "title": "T", "cases": [], "fields": [], "model_checks": [{"ok": True}, {"ok": False}]}
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.fold(folder)
+            self.assertEqual(graph["experiments"]["items"][0]["bundle_state"], "missing")
+            self.assertIn("has not been exported yet", graph["experiments"]["note"])
+            self.assertFalse(bg.report(graph)[1])
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.fold(folder, bundle=made())
+            x = graph["experiments"]["items"][0]
+            self.assertEqual((x["bundle_state"], x["wrote"]["own_checks"], x["wrote"]["own_checks_passed"]), ("current", 2, 1))
+            self.assertEqual(graph["experiments"]["note"], "")
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.fold(folder, bundle=made("0" * 64))
+            self.assertEqual(graph["experiments"]["items"][0]["bundle_state"], "out of date")
+            self.assertIn("different version", graph["experiments"]["note"])
             self.assertFalse(bg.report(graph)[1])
 
 

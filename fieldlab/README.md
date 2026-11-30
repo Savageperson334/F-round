@@ -8,12 +8,20 @@ that shows any such bundle and lets you probe it.
 
 ![The rock model: half the pore space taken by oil](shots/pore_network/04_water_49_filled_with.png)
 
+A third bundle was added on 30 November 2026, exported from
+[the graph of checked connections](../graph/README.md#models-you-can-open-in-3d) rather
+than built by a model in this folder: a toy Earth with a bar magnet inside, worked out
+with functions from nine repositories. For it the viewer learned to draw a globe.
+
+![The bar-magnet Earth: how hard the field pushes a cosmic-ray shower sideways](shots/magnetic_globe/02_converted_push.png)
+
 ## What is here
 
 | Folder | What it is |
 |---|---|
 | `models/magma_conduit.py` | Magma rising through a cold pipe. Builds its bundle and runs its own checks. |
 | `models/pore_network.py` | A rock under the microscope turned into a network. Same. |
+| `bundles/magnetic_globe/` | The bar-magnet Earth. Written by `graph/export_experiment.py`, not by anything in this folder; described in the graph's README. About 0.5 MB. |
 | `bundles/` | What the models write: `bundle.json` plus number grids. Rebuilt by the models, about 8 MB together. |
 | `viewer/` | A small Godot 4.5 project that opens a bundle. It knows nothing about magma or rock. |
 | `shots/` | Pictures the viewer saved of itself. |
@@ -122,11 +130,16 @@ godot --path fieldlab/viewer                                                 # l
 godot --path fieldlab/viewer -- --bundle=pore_network                        # open one model directly
 godot --headless --path fieldlab/viewer -- --check --bundle=pore_network     # compare the viewer's readings with the model's
 godot --path fieldlab/viewer -- --bundle=pore_network --shots=<folder>       # save pictures and quit
+
+blender/_work/venv/Scripts/python.exe -I graph/export_experiment.py           # the bar-magnet Earth: checks, then the bundle (about 7 s)
+godot --path fieldlab/viewer -- --bundle=magnetic_globe                      # open it
 ```
 
-In the viewer: drag on either coloured sheet to move the probe, drag empty space to turn
-the view, scroll to zoom. Keys 1 to 3 pick the case, Tab the colouring, Space pauses the
-markers. The tick boxes hide the sheets or the network.
+In the viewer: drag on either coloured sheet (or on the globe) to move the probe, drag
+empty space to turn the view, scroll to zoom. Keys 1 to 4 pick the case, Tab the
+colouring, Space pauses the markers. The tick boxes hide the sheets, the network, the
+arrows or the place names. If a side panel has more to say than the window is tall, it
+scrolls.
 
 ## The bundle format
 
@@ -152,12 +165,34 @@ slowest, with NaN meaning "outside" (here: rock).
   viewer must reproduce.
 - `view`, `shots`: where the probe and camera start, and which pictures to take.
 
+Added for the globe, all optional, so the two older bundles are unchanged:
+
+- `shape`: `{"kind": "globe", "drawn_radius": 4}` says the bundle is a surface, not a
+  block. Its first two axes are then latitude and longitude in degrees and its third has
+  a single sample. The viewer draws one coloured skin on a ball with lines every 30
+  degrees, and the probe slides over it. The three parts of `vector` are read as north,
+  east and up at each place.
+- In a field: `wraps` (for a quantity that goes round, such as a bearing from 0 to 360,
+  so that a reading half-way between 359 and 1 is 0 and not 180), `names` (the reading
+  is one of a list of words, never blended), and the colour ramp `wheel`, whose two ends
+  match.
+- `marks`: named places, each drawn as a dot with its name.
+- `table`: a small table of the bundle's own, shown under the comparison.
+- `start_case`: which case to show first. In a case, `short` is its name in the
+  comparison table.
+- `globe_checks`: where the model says some places sit in space, which the viewer's own
+  placing must match.
+- `experiment`, `made_from`: which entry of `graph/data/experiments.json` the bundle was
+  exported from, and the fingerprints of the files it was made from.
+
 The solver never runs inside Godot. A model writes a bundle; the viewer only reads it.
 
 ## Not built yet
 
-From the brief: the planet with interchangeable physics, the signal bench, and the wider
-search for runnable chains. In the rock model: other transport laws on the same network
-(water flow, heat), topology tracked across thresholds (GUDHI), and a real scan in place
-of the made-up rock. The viewer reads grids, routes and networks; it has no reader for
-surface meshes yet.
+From the brief: the signal bench, and the wider search for runnable chains. The planet
+exists in one form only (a bar magnet's field on a globe, with four ways of joining the
+functions); its physics cannot yet be swapped for another. In the rock model: other
+transport laws on the same network (water flow, heat), topology tracked across thresholds
+(GUDHI), and a real scan in place of the made-up rock. The viewer reads grids, routes,
+networks and a globe; it has no reader for other surface meshes, and the globe is drawn
+without coastlines because the repository holds no map data.

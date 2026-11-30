@@ -29,9 +29,9 @@
   // The hand-written vocabulary (data/concepts.json, folded in by build_graph.py). It is kept apart
   // from the sheet's records everywhere on this page: its own views, its own thin grey lines, its own cards.
   const C = G.curated || null;
-  const HOME = { concept: "concepts", quantity: "conventions", convention: "conventions", adapter: "conventions" };
+  const HOME = { concept: "concepts", quantity: "conventions", convention: "conventions", adapter: "conventions", experiment: "models", step: "models" };
   const WORD = { concept: "shared idea", quantity: "quantity", convention: "way of writing", adapter: "adapter" };
-  const CURATED_COLOUR = { concept: "#d5dbe8", quantity: "#e9d8a6", convention: "#8f9bb3", adapter: "#1b1e25" };
+  const CURATED_COLOUR = { concept: "#d5dbe8", quantity: "#e9d8a6", convention: "#8f9bb3", adapter: "#1b1e25", experiment: "#ffd166", step: "#2a2e38" };
   const TIES = {
     member: "belongs to (not a checked connection)",
     does: "hand-written, not a checked connection: this function works this out",
@@ -65,6 +65,29 @@
       : centre.label + " (" + centre.repository.split("/").pop() + ") into " + others + " functions";
   }
   const short = (repo) => repo.split("/").pop();
+
+  // Models that can be opened in three dimensions (data/experiments.json, folded in by build_graph.py).
+  // Each is drawn as its steps in order: catalogue functions, and boxes for code written for the model.
+  // An arrow from one step into the next says what it rests on; only "On the sheet" is a checked connection.
+  const X = G.experiments || null;
+  const modelById = new Map(X ? X.items.map((x) => [x.id, x]) : []);
+  const stepNode = (x, s) => s.function || "step:" + x.id + ":" + s.id;
+  const modelsOf = new Map();       // function id -> the models that run it
+  if (X) {
+    for (const x of X.items) {
+      nodeById.set(x.id, x);
+      for (const s of x.steps) {
+        if (!s.function) nodeById.set(stepNode(x, s), { id: stepNode(x, s), type: "step", label: s.label ? s.label + " · " + short(s.repository) : s.own, model: x.id, step: s.id,
+          not_on_the_sheet: !!s.not_on_the_sheet, says: s.says });
+      }
+      for (const f of x.functions) {
+        if (!modelsOf.has(f.id)) modelsOf.set(f.id, []);
+        if (!modelsOf.get(f.id).includes(x)) modelsOf.get(f.id).push(x);
+      }
+    }
+  }
+  const JOIN = { "On the sheet": "sheet", "Tried on this pair": "pair", "Follows from two records": "implied", "Fits by the vocabulary": "fits", "Fits with an adapter": "adapter",
+    "Joined by code written for the model": "own", "Joined by hand for this model": "hand" };
 
   function adapterState(adapter) {
     const verdicts = adapter.tried_on.map((record) => C.checks[record].verdict);
@@ -143,7 +166,8 @@
       const n = nodeById.get(id);
       const data = { id, label: n.label, type: n.type, full: n.repository || n.label,
         colour: CURATED_COLOUR[n.type] || (n.type === "shelf" ? "#3a4050" : shelfColour(n.shelf)) };
-      if (n.type === "function" && (curated || state.view === "routes")) data.label = n.label + " · " + short(n.repository);
+      if (n.type === "function" && (curated || state.view === "routes" || state.view === "models")) data.label = n.label + " · " + short(n.repository);
+      if (state.view === "models") data.big = 1;
       if (n.type === "adapter") data.state = adapterState(n);
       nodes.set(id, { data });
     };
@@ -160,6 +184,25 @@
           verdict: l.trial ? l.trial.verdict : "" } });
       }
       shown = [];
+    } else if (state.view === "models" && X) {
+      for (const x of X.items) {
+        addNode(x.id);
+        for (const s of x.steps) {
+          const here = stepNode(x, s);
+          addNode(here);
+          tie("part:" + x.id + ">" + s.id, x.id, here, "part");
+          for (const f of s.feeds) {
+            if (!f.from.startsWith("step:")) continue;
+            const giver = x.steps.find((other) => other.id === f.from.slice(5));
+            edges.push({ data: { id: "J:" + x.id + ":" + s.id + ":" + (f.argument || giver.id), source: stepNode(x, giver), target: here, css: "join-" + JOIN[f.basis], width: 2.2,
+              model: x.id, join: f.basis + (f.records && f.records.length ? " (" + f.records.join(", ") + ")" : "") + (f.through.length ? ", through " + f.through.map((id) => nodeById.get(id).label).join(", then ") : "") } });
+          }
+          for (const extra of s.also_run) addNode(extra.function);
+        }
+      }
+      // The sheet's own records between the functions these models run are drawn as they are everywhere else.
+      shown = G.edges.filter((r) => nodes.has(r.source) && nodes.has(r.target));
+      for (const r of shown) edges.push({ data: { id: r.id, source: r.source, target: r.target, kind: r.kind, records: [r.id], width: 2.5, css: KINDS[r.kind].css } });
     } else if (curated) {
       if (state.view === "concepts") {
         for (const k of C.concepts) {
@@ -209,7 +252,7 @@
         edges.push({ data: { id: r.id, source: r.source, target: r.target, kind: r.kind, records: [r.id], width: 2.5, css: KINDS[r.kind].css } });
       }
     }
-    if (state.shelves && !curated) {
+    if (state.shelves && !curated && state.view !== "models") {
       for (const [id, n] of [...nodes]) {
         if (n.data.type !== "repository") continue;
         const shelf = "shelf:" + nodeById.get(id).shelf;
@@ -248,6 +291,12 @@
     { selector: 'node[type = "convention"]', style: { shape: "barrel", width: 28, height: 18, color: "#dfe2ea", "font-size": 11, "min-zoomed-font-size": 6, "text-wrap": "wrap", "text-max-width": 150 } },
     { selector: 'node[type = "adapter"]', style: { shape: "round-triangle", width: 20, height: 20, color: "#b9c0cf", "font-size": 10, "min-zoomed-font-size": 6, "border-width": 3, "border-color": "#9aa1ad",
       "text-wrap": "wrap", "text-max-width": 130 } },
+    // Models: a star for the model, a plain box for a step done by code written for it.
+    { selector: 'node[type = "experiment"]', style: { shape: "star", width: 40, height: 40, color: "#ffffff", "font-size": 18, "font-weight": "bold", "min-zoomed-font-size": 4,
+      "text-wrap": "wrap", "text-max-width": 220, "text-outline-width": 3 } },
+    { selector: 'node[type = "step"]', style: { shape: "rectangle", width: 22, height: 14, color: "#b9c0cf", "font-size": 10, "min-zoomed-font-size": 6, "border-width": 2, "border-color": "#9aa1ad",
+      "border-style": "dashed", "text-wrap": "wrap", "text-max-width": 150 } },
+    { selector: 'node[type = "function"][?big], node[type = "step"][?big]', style: { "font-size": 13, "min-zoomed-font-size": 5, "text-wrap": "wrap", "text-max-width": 150, "text-overflow-wrap": "anywhere" } },
     { selector: 'node[state = "agrees"]', style: { "border-color": "#5fd38d" } },
     { selector: 'node[state = "catalogue"]', style: { "border-color": "#6aa9ff" } },
     { selector: 'node[state = "part"], node[state = "close"]', style: { "border-color": "#f2b84b", "border-style": "dashed" } },
@@ -270,6 +319,14 @@
     { selector: 'edge[css = "route-adapter"]', style: { "line-color": "#e6e8ee", "line-style": "dashed", "line-dash-pattern": [2, 4],
       "target-arrow-color": "#e6e8ee", "target-arrow-shape": "vee", opacity: 0.8 } },
     { selector: 'edge[verdict = "agrees in part"], edge[verdict = "fails"]', style: { "line-color": "#ff6b6b", "target-arrow-color": "#ff6b6b" } },
+    // Inside a model: the arrow from one step into the next, drawn by what it rests on, as in the routes view.
+    { selector: 'edge[css = "part"]', style: { width: 1, "line-style": "dotted", "line-color": "#6c7484", opacity: 0.28 } },
+    { selector: 'edge[css = "join-sheet"]', style: { "line-color": "#5fd38d", "target-arrow-color": "#5fd38d", "target-arrow-shape": "triangle" } },
+    { selector: 'edge[css = "join-pair"]', style: { "line-color": "#f2b84b", "line-style": "dashed", "target-arrow-color": "#f2b84b", "target-arrow-shape": "triangle" } },
+    { selector: 'edge[css = "join-implied"], edge[css = "join-fits"], edge[css = "join-adapter"]', style: { "line-color": "#e6e8ee", "line-style": "dashed", "line-dash-pattern": [7, 4],
+      "target-arrow-color": "#e6e8ee", "target-arrow-shape": "vee", opacity: 0.8 } },
+    { selector: 'edge[css = "join-own"], edge[css = "join-hand"]', style: { "line-color": "#8a93a3", "line-style": "dashed", "line-dash-pattern": [2, 4],
+      "target-arrow-color": "#8a93a3", "target-arrow-shape": "vee", opacity: 0.85 } },
     { selector: 'edge[css = "feeds"]', style: { "line-color": "#5fd38d", "target-arrow-color": "#5fd38d", "target-arrow-shape": "triangle" } },
     { selector: 'edge[css = "same"]', style: { "line-color": "#6aa9ff" } },
     { selector: 'edge[css = "convention"]', style: { "line-color": "#f2b84b", "line-style": "dashed" } },
@@ -353,10 +410,43 @@
     return at;
   }
 
+  // The models view is laid out by rule too: one band per model, its steps left to right in the
+  // order they run, and a function run alongside for comparison under the step it is compared with.
+  function modelsLayout() {
+    const at = new Map();
+    let top = 0;
+    for (const x of X.items) {
+      // A step's column is how many steps its answer has already been through.
+      const depth = new Map();
+      for (const s of x.steps) {
+        depth.set(s.id, s.feeds.filter((f) => f.from.startsWith("step:")).reduce((most, f) => Math.max(most, depth.get(f.from.slice(5)) + 1), 0));
+      }
+      const filled = new Map();
+      let deepest = 0;
+      for (const s of x.steps) {
+        const column = depth.get(s.id), row = filled.get(column) || 0;
+        at.set(stepNode(x, s), { x: column * 178, y: top + row * 92 });
+        s.also_run.forEach((extra, n) => { if (!at.has(extra.function)) at.set(extra.function, { x: column * 178 + 26, y: top + (row + n + 1) * 92 }); });
+        filled.set(column, row + 1 + s.also_run.length);
+        deepest = Math.max(deepest, row + s.also_run.length);
+      }
+      at.set(x.id, { x: 356, y: top - 120 });          // the model's name sits over the middle of its steps
+      top += deepest * 92 + 330;
+    }
+    return at;
+  }
+
+  // Everything drawn for one model: its star, its steps, and what is run alongside them.
+  function modelNodes(x) {
+    const ids = new Set([x.id]);
+    for (const s of x.steps) { ids.add(stepNode(x, s)); for (const extra of s.also_run) ids.add(extra.function); }
+    return cy.nodes().filter((n) => ids.has(n.id()));
+  }
+
   function draw(relayout) {
     const built = buildElements();
     lastBuilt = built;
-    const byRule = curatedView() && C ? vocabularyLayout() : null;
+    const byRule = curatedView() && C ? vocabularyLayout() : state.view === "models" && X ? modelsLayout() : null;
     const fresh = byRule ? 0 : built.nodes.filter((n) => !positions().has(n.data.id)).length;
     for (const n of built.nodes) n.position = byRule && !positions().has(n.data.id) && byRule.has(n.data.id) ? byRule.get(n.data.id) : startPosition(n.data.id);
     if (!cy) {
@@ -367,6 +457,7 @@
         const records = event.target.data("records");
         if (records) choose({ type: "records", id: event.target.id(), records });
         else if (event.target.data("link")) choose({ type: "link", id: event.target.data("link") });
+        else if (event.target.data("model")) choose({ type: "node", id: event.target.data("model") });
       });
       cy.on("tap", (event) => { if (event.target === cy) choose(null); });
       cy.on("dragfree", "node", (event) => { pinned.add(event.target.id()); event.target.addClass("pinned"); remember(); });
@@ -410,6 +501,8 @@
       if (n.type === "quantity") return "Quantity (hand-written): " + n.label + " · written down " + n.conventions.length + " ways";
       if (n.type === "convention") return "One way of writing “" + nodeById.get(n.quantity).label + "”: " + n.label;
       if (n.type === "adapter") return "Adapter (hand-written): " + n.label + " · " + ADAPTER_STATE[adapterState(n)];
+      if (n.type === "experiment") return "A model you can open in 3D: " + n.label + " · " + n.steps.length + " steps · " + n.state;
+      if (n.type === "step") return "A step of “" + modelById.get(n.model).label + "” " + (n.not_on_the_sheet ? "run by a catalogue function that is not on the sheet" : "done by code written for the model") + ": " + n.says;
       return "Shelf: " + n.label + " · " + n.repositories.length + " repositories here";
     }
     const records = target.data("records");
@@ -417,6 +510,8 @@
       const l = linkById.get(target.data("link"));
       return linkTitle(l) + " · " + gradeLabel.get(l.grade).label + (l.trial ? " · tried: " + l.trial.verdict : "") + (checkedGrade(l) ? "" : " · a lead, not a checked connection");
     }
+    if (target.data("model")) return "One step's answer goes into the next · " + target.data("join") + (target.data("css") === "join-sheet" ? "" : " · not a checked connection");
+    if (target.data("css") === "part") return "A step of this model (not a checked connection)";
     if (!records) return TIES[target.data("css")] || TIES.member;
     return target.data("kind") + " · " + records.join(", ");
   }
@@ -427,6 +522,11 @@
       $("status").textContent = built.links.length + " links between " + built.nodes.length + " functions: " + (built.links.length - leads) + " rest on a sheet record, "
         + leads + " are leads worked out by rule." + (state.group ? " Showing one group only; press Everything to see the rest." : "")
         + " Solid green is on the sheet; dashes are leads. The filters on the left do not apply here.";
+      return;
+    }
+    if (state.view === "models") {
+      $("status").textContent = X.items.length + " models, each drawn as its steps from left to right. A star is a model; a dashed box is code written for it; everything else is a catalogue function."
+        + " Arrows say what goes into what: solid green rests on a sheet record, the rest do not. The filters on the left do not apply here.";
       return;
     }
     const lines = built.edges.filter((e) => e.data.records).length;
@@ -493,7 +593,9 @@
         draw(true);
       }
     }
-    if (what && cy && centre && what.type !== "group") {
+    if (what && cy && centre && what.type === "node" && modelById.has(what.id) && state.view === "models") {
+      cy.animate({ fit: { eles: modelNodes(modelById.get(what.id)), padding: 50 } }, { duration: 300 });      // a model is looked at whole
+    } else if (what && cy && centre && what.type !== "group") {
       const target = what.type === "node" || what.type === "link" ? cy.getElementById(what.id)
         : cy.edges().filter((e) => (e.data("records") || []).some((id) => what.records.includes(id)));
       if (target.nonempty()) cy.animate({ center: { eles: target }, zoom: Math.max(cy.zoom(), 0.9) }, { duration: 300 });
@@ -571,6 +673,7 @@
           : "No. It says how two things relate; it is not output going into input." }),
       ]),
       checkCard(record.id),
+      ...modelLinks(X ? X.items.filter((x) => x.records.includes(record.id)) : [], "Used in a model you can open: "),
       keepControls(record.id),
     ]);
   }
@@ -836,11 +939,192 @@
     }
   }
 
+  // ---- cards for models that can be opened in 3D ---------------------------------------------------
+
+  const basisChip = (basis) => el("span", { class: "chip grade-" + JOIN[basis], text: basis });
+
+  function pictureName(x, path) {
+    // A picture's file name says which case and which colouring it shows: 02_converted_push.png.
+    const stem = path.split("/").pop().replace(/\.png$/, "").replace(/^\d+_/, "");
+    const wrote = x.wrote || { cases: [], fields: [] };
+    const c = wrote.cases.filter((k) => stem.startsWith(k.id + "_")).sort((p, q) => q.id.length - p.id.length)[0];
+    const f = c && wrote.fields.find((k) => k.id === stem.slice(c.id.length + 1));
+    return c && f ? c.label + ", coloured by: " + f.label : stem.replace(/_/g, " ");
+  }
+
+  function pictures(x) {
+    if (!x.pictures.length) return null;
+    const safe = x.pictures.filter((p) => /^\.\.\/fieldlab\/shots\/[\w-]+\/[\w.-]+\.png$/.test(p));
+    if (!safe.length) return null;
+    const big = el("img", { class: "shot", src: safe[0], alt: "The viewer showing " + x.label + ": " + pictureName(x, safe[0]) });
+    const caption = el("p", { class: "muted small", text: pictureName(x, safe[0]) + ". A picture the viewer saved of itself." });
+    const strip = el("div", { class: "row shots" }, safe.map((p, i) => el("button", { type: "button", class: "thumb", "aria-pressed": String(i === 0), title: pictureName(x, p),
+      on: { click: (event) => {
+        big.setAttribute("src", p);
+        big.setAttribute("alt", "The viewer showing " + x.label + ": " + pictureName(x, p));
+        caption.textContent = pictureName(x, p) + ". A picture the viewer saved of itself.";
+        strip.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === event.currentTarget)));
+      } } }, [el("img", { src: p, alt: pictureName(x, p) })])));
+    return el("div", {}, [big, caption, safe.length > 1 ? strip : null]);
+  }
+
+  function copyBox(text) {
+    const field = el("input", { type: "text", class: "command", readonly: "", value: text, "aria-label": "The command that opens this model", on: { focus: (event) => event.target.select() } });
+    const said = el("span", { class: "muted small", text: "" });
+    const copy = () => {
+      field.select();
+      const done = () => { said.textContent = " Copied."; };
+      const failed = () => { said.textContent = " Select the text and copy it by hand."; };
+      try { navigator.clipboard.writeText(text).then(done, failed); } catch (problem) { failed(); }
+    };
+    return el("div", { class: "row" }, [field, el("button", { type: "button", class: "keep", text: "Copy", on: { click: copy } }), said]);
+  }
+
+  function fedLine(x, f) {
+    const kind = f.from.split(":")[0], name = f.from.slice(kind.length + 1);
+    const giver = kind === "step" ? x.steps.find((s) => s.id === name) : null;
+    const setting = kind === "setting" ? x.settings.find((s) => s.name === name) : null;
+    const from = giver ? "the answer of step " + (x.steps.indexOf(giver) + 1) + (giver.label ? " (" + giver.label + ")" : "")
+      : setting ? (setting.read ? setting.read + ", read from the function's own file" : setting.value + " " + setting.unit) + " (" + setting.from + ")"
+      : "every place on the grid (its " + name + ")";
+    return el("li", { class: "fed" }, [
+      f.argument ? el("code", { text: f.argument }) : null,
+      el("span", { text: (f.argument ? " is fed " : "Fed ") + from + (f.through.length ? ", through " : "") }),
+      ...f.through.map((id) => pick(id)),
+      f.change ? el("span", { text: (f.through.length ? "; " : ", changed on the way: ") + f.change }) : null,
+      giver ? el("span", { text: " " }) : null,
+      giver ? basisChip(f.basis) : null,
+      ...(f.records || []).map((id) => el("button", { type: "button", text: id, on: { click: () => chooseRecord(id, true) } })),
+      f.trial ? el("span", { class: "muted small", text: " fed together once: " + f.trial }) : null,
+    ]);
+  }
+
+  function stepCard(x, s, n) {
+    const who = s.function
+      ? [el("button", { type: "button", on: { click: () => choose({ type: "node", id: s.function }, true) } }, [el("code", { text: s.label })]), el("span", { class: "muted small", text: "  " + s.repository + " · run unmodified" })]
+      : s.label ? [el("code", { text: s.label }), el("span", { class: "muted small", text: "  " + s.repository + " · run unmodified · in the catalogue, but not on the connections sheet" })]
+      : [el("span", { class: "muted", text: "Code written for the model: " + s.own })];
+    return el("div", { class: "card" }, [
+      el("h4", {}, [el("span", { text: n + ". " + s.says })]),
+      el("p", {}, who),
+      s.feeds.length ? el("ul", { class: "feeds" }, s.feeds.map((f) => fedLine(x, f))) : null,
+      ...s.also_run.map((extra) => el("p", { class: "small" }, [
+        el("span", { class: "muted", text: "Run alongside, to compare: " }),
+        el("button", { type: "button", on: { click: () => choose({ type: "node", id: extra.function }, true) } }, [el("code", { text: extra.label })]),
+        el("span", { class: "muted", text: "  " + extra.repository + (extra.through.length ? ", through " + extra.through.map((id) => nodeById.get(id).label).join(", then ") : "") + ". " + extra.why }),
+      ])),
+    ]);
+  }
+
+  function caseCard(x, c) {
+    const defined = x.cases.find((k) => k.id === c.id) || {};
+    return el("div", { class: "card" + (c.record ? " proposed" : "") }, [
+      el("h4", {}, [el("span", { text: c.label }), c.record ? chip(recordById.get(c.record).kind) : null]),
+      el("div", { class: "muted small", text: c.note }),
+      c.record ? el("p", { class: "small" }, [el("span", { class: "muted", text: "The mistake is the one on record " }),
+        el("button", { type: "button", text: c.record, on: { click: () => chooseRecord(c.record, true) } }),
+        el("span", { class: "muted", text: defined.step ? ", made at step " + (x.steps.findIndex((s) => s.id === defined.step) + 1) + "." : "." })]) : null,
+      el("dl", {}, c.summary.flatMap((r) => [el("dt", { text: r.label + (r.kind === "real" ? " (catalogue code)" : "") }), el("dd", { text: (r.value + " " + r.unit).trim() })])),
+    ]);
+  }
+
+  function inspectModel(x, box) {
+    const w = x.wrote;
+    const joins = x.steps.flatMap((s) => s.feeds.filter((f) => f.from.startsWith("step:")));
+    const counted = new Map();
+    for (const f of joins) counted.set(f.basis, (counted.get(f.basis) || 0) + 1);
+    box.append(
+      el("h2", { text: x.label }),
+      el("p", {}, [el("span", { class: "chip", text: "A model you can open in 3D" }), el("span", { class: "muted small", text: "  " + x.state })]),
+      el("p", { text: x.question }),
+      el("p", { class: "muted small", text: "Described by hand in graph/data/experiments.json (" + X.written_by + "). A model is not a checked connection and adds nothing to the sheet's count." }),
+      pictures(x),
+      el("h3", { text: "Open it" }),
+      el("p", { class: "small", text: "A web page cannot start a program. With Godot 4.5 installed, run this from the repository's folder, then drag the white dot over the model to read every number at that spot:" }),
+      copyBox(x.open_with),
+      el("p", { class: "muted small", text: "It reads " + x.bundle + ", written by " + x.made_by + ". "
+        + (x.bundle_state === "current" ? "That folder matches the sheet and the hand-written layer as they stand."
+          : x.bundle_state === "out of date" ? "That folder was written from an older version of the sheet or the hand-written layer: run the export again."
+          : x.bundle_state === "missing" ? "That folder is not there yet: run the export." : "It was " + x.bundle_state + ".") }),
+    );
+    if (w) {
+      box.append(
+        el("h3", { text: "What came out" }),
+        el("p", { class: "muted small", text: w.blurb }),
+        ...w.cases.map((c) => caseCard(x, c)),
+      );
+      if (w.table) {
+        box.append(el("h3", { text: w.table.title }),
+          el("table", { class: "plain" }, [
+            el("thead", {}, [el("tr", {}, w.table.columns.map((t) => el("th", { text: t, scope: "col" })))]),
+            el("tbody", {}, w.table.rows.map((row) => el("tr", {}, row.map((cell) => el("td", { text: cell }))))),
+          ]),
+          w.table.note ? el("p", { class: "muted small", text: w.table.note }) : null);
+      }
+      box.append(
+        el("h3", { text: "What you can colour it by" }),
+        el("ul", { class: "feeds" }, w.fields.map((f) => el("li", {}, [el("span", { text: f.label + (f.unit ? " (" + f.unit + ")" : "") + ": " }),
+          el("span", { class: "muted small", text: f.made_by + (f.kind === "real" ? ". Catalogue code, run unmodified." : f.kind === "library" ? ". An installed scientific library." : ". Worked out by the model's own code.") })]))),
+      );
+    }
+    box.append(
+      el("h3", { text: "How it is put together (" + x.steps.length + " steps)" }),
+      joins.length ? el("p", { class: "small" }, [el("span", { class: "muted", text: joins.length + " times one step's answer goes into another. They rest on: " }),
+        ...[...counted].flatMap(([basis, count]) => [basisChip(basis), el("span", { class: "muted", text: " " + count + "  " })])]) : null,
+      el("p", { class: "muted small", text: "Only “On the sheet” is a checked connection. Every argument of every function is listed with what it is fed; the build refuses a model that leaves one out." }),
+      ...x.steps.map((s, i) => stepCard(x, s, i + 1)),
+    );
+    if (w) {
+      box.append(el("h3", { text: "What was checked" }),
+        el("p", { class: "small", text: w.own_checks_passed + " of the model's own " + w.own_checks + " checks passed when the folder was written (known answers, and independent functions compared with each other). "
+          + "The viewer then compares " + w.viewer_checks + " of its own readings and placings with the model's." }));
+    }
+    if (x.assumed.length) box.append(el("h3", { text: "Assumed" }), el("ul", { class: "feeds" }, x.assumed.map((line) => el("li", { text: line }))));
+    if (x.left_out) box.append(el("h3", { text: "Left out" }), el("p", { text: x.left_out }));
+    if (w && w.sources.length) {
+      box.append(el("h3", { text: "Catalogue code it runs" }),
+        el("ul", { class: "feeds" }, w.sources.map((s) => el("li", {}, [
+          nodeById.has("repo:" + s.repo) ? el("button", { type: "button", text: s.repo, on: { click: () => choose({ type: "node", id: "repo:" + s.repo }, true) } }) : el("span", { text: s.repo }),
+          el("span", { class: "muted small", text: " (" + s.licence + "): " + s.used })]))));
+    }
+    if (x.records.length) {
+      box.append(el("h3", { text: "Sheet records it draws on (" + x.records.length + ")" }),
+        el("p", { class: "row" }, x.records.map((id) => el("button", { type: "button", text: id, title: recordById.get(id).record["What they share"], on: { click: () => chooseRecord(id, true) } }))));
+    }
+    box.append(keepControls(x.id));
+  }
+
+  // On a function's or a record's card: the models that use it.
+  function modelLinks(models, lead) {
+    if (!models.length) return [];
+    return [el("p", { class: "small" }, [el("span", { class: "muted", text: lead }),
+      ...models.map((x) => el("button", { type: "button", class: "keep", text: x.label, on: { click: () => choose({ type: "node", id: x.id }, true) } }))])];
+  }
+
+  function inspectModels(box) {
+    const n = X.counts_not_counted_as_checked_records;
+    box.append(
+      el("h2", { text: "Models you can open" }),
+      el("p", { class: "muted", text: "Real numbers worked out with catalogue functions, written to a folder the 3D viewer in fieldlab/ opens. Each is drawn here as its steps, left to right. None of this is a checked connection." }),
+      el("p", { text: n.experiments + " models. " + n.exported_from_the_graph + " was exported from this graph: its steps are named by sheet record, and the adapters between them are the ones tried earlier." }),
+      ...X.items.map((x) => el("div", { class: "card" }, [
+        el("h4", {}, [el("span", { text: x.label })]),
+        el("div", { class: "muted small", text: x.state + " · " + x.steps.length + " steps" }),
+        el("p", { class: "small", text: x.question }),
+        el("button", { type: "button", class: "keep", text: "Show this model", on: { click: () => choose({ type: "node", id: x.id }, true) } }),
+      ])),
+      el("h3", { text: "Reading the arrows" }),
+      ...Object.keys(JOIN).filter((basis) => n.joins_by_basis[basis]).map((basis) => el("p", { class: "small" }, [basisChip(basis), el("span", { class: "muted", text: "  " + n.joins_by_basis[basis]
+        + (n.joins_by_basis[basis] === 1 ? " arrow" : " arrows") })])),
+      el("p", { class: "muted small", text: "The coloured lines between functions are the sheet's own records, the same as in the other views." }),
+    );
+  }
+
   function setView(view) {
     state.view = view;
     state.focus = null;
     state.group = null;
-    if (curatedView() || view === "routes") state.only = null;
+    if (curatedView() || view === "routes" || view === "models") state.only = null;
     selected = null;
     syncControls();
     draw(true);
@@ -862,6 +1146,7 @@
       return;
     }
     if (!selected && state.view === "routes" && R) { inspectRoutes(box); return; }
+    if (!selected && state.view === "models" && X) { inspectModels(box); return; }
     if (!selected) {
       const n = C && C.counts_not_counted_as_checked_records;
       box.append(
@@ -883,6 +1168,12 @@
             + " new places one function's answer could be fed into another, each run once on the real functions, and " + R.experiments.length + " groups worth trying side by side." }),
           el("div", { class: "row" }, [el("button", { type: "button", class: "keep", text: "Show where answers could go", on: { click: () => setView("routes") } })]),
         ]) : null,
+        X ? el("div", { class: "card proposed" }, [
+          el("h4", {}, [el("span", { text: "Models you can open in 3D" })]),
+          el("div", { class: "muted small", text: X.items.length + " sets of real numbers worked out with catalogue functions, each with a folder the 3D viewer opens. One was put together from this graph: "
+            + "a toy Earth with a bar magnet inside, and what three recorded mistakes do to it." }),
+          el("div", { class: "row" }, [el("button", { type: "button", class: "keep", text: "Show the models", on: { click: () => setView("models") } })]),
+        ]) : null,
         el("h3", { text: "Starting points" }),
         ...SEEDS.map((seed) => el("div", { class: "card" }, [
           el("h4", {}, [el("span", { text: seed.title })]),
@@ -903,6 +1194,7 @@
       return;
     }
     const n = nodeById.get(selected.id);
+    if (n.type === "experiment" || n.type === "step") { inspectModel(n.type === "step" ? modelById.get(n.model) : n, box); return; }
     if (HOME[n.type]) { inspectCurated(n, box); return; }
     if (n.type === "repository") {
       box.append(
@@ -922,6 +1214,7 @@
         el("p", { class: "muted", text: n.shelf + " · " + n.language }),
         el("p", {}, [link(n.file + (n.line ? ", line " + n.line : ""), n.source_url), n.berry ? el("span", { class: "muted", text: " · " }) : null, n.berry ? link("copy kept here", "../" + n.berry) : null]),
         el("p", { class: "muted small", text: "The line number is where the function was when it was copied; the project may have moved on since." }),
+        ...modelLinks(modelsOf.get(n.id) || [], "Run, unmodified, by a model you can open: "),
         ...functionVocabulary(n.id),
         ...functionRoutes(n.id),
       );
@@ -946,7 +1239,7 @@
 
   // ---- search ----------------------------------------------------------------------------------------
 
-  const nodeText = (n) => [n.label, n.repository, n.shelf, n.file, n.description, n.about, n.rule, n.dimension].filter(Boolean).join(" ").toLowerCase();
+  const nodeText = (n) => [n.label, n.repository, n.shelf, n.file, n.description, n.about, n.rule, n.dimension, n.question, n.says].filter(Boolean).join(" ").toLowerCase();
   const recordText = (r) => Object.values(r.record).join(" ").toLowerCase();
   const matches = (text, words) => words.every((w) => text.includes(w));
 
@@ -978,6 +1271,12 @@
           add(WORD[n.type], n.label, () => choose({ type: "node", id: n.id }, true));
           shown++;
         }
+      }
+    }
+    if (X) {
+      for (const x of X.items.filter((item) => matches(nodeText(item) + " " + item.steps.map((s) => s.says).join(" ").toLowerCase(), words))) {
+        add("model", x.label, () => choose({ type: "node", id: x.id }, true));
+        shown++;
       }
     }
     if (!shown) list.append(el("li", { class: "muted small", text: "Nothing on the sheet matches." }));
@@ -1047,10 +1346,11 @@
     list.replaceChildren();
     if (!kept.items.length) list.append(el("li", { class: "muted small", text: "Nothing yet. Each connection, lead and group has a Keep for later button." }));
     for (const item of kept.items) {
-      const record = recordById.get(item.id), l = linkById.get(item.id), group = groupById.get(item.id);
-      const what = record ? item.id : l ? "lead" : group ? "group" : item.id;
-      const text = record ? record.record["What they share"] : l ? linkTitle(l) : group ? groupTitle(group) : "(no longer listed)";
-      const open = () => { if (record) chooseRecord(item.id, true); else if (l) choose({ type: "link", id: l.id }, true); else if (group) choose({ type: "group", id: group.id }); };
+      const record = recordById.get(item.id), l = linkById.get(item.id), group = groupById.get(item.id), model = modelById.get(item.id);
+      const what = record ? item.id : l ? "lead" : group ? "group" : model ? "model" : item.id;
+      const text = record ? record.record["What they share"] : l ? linkTitle(l) : group ? groupTitle(group) : model ? model.label : "(no longer listed)";
+      const open = () => { if (record) chooseRecord(item.id, true); else if (l) choose({ type: "link", id: l.id }, true); else if (group) choose({ type: "group", id: group.id });
+        else if (model) choose({ type: "node", id: model.id }, true); };
       list.append(el("li", {}, [el("button", { type: "button", on: { click: open } },
         [el("span", { class: "what", text: what }), el("span", { text }), item.note ? el("div", { class: "muted small", text: "“" + item.note + "”" }) : null])]));
     }
@@ -1086,7 +1386,7 @@
   function syncControls() {
     document.querySelectorAll('input[name="view"]').forEach((r) => { r.checked = r.value === state.view; });
     $("shelves").checked = state.shelves;
-    $("shelves").disabled = curatedView() || state.view === "routes";
+    $("shelves").disabled = curatedView() || state.view === "routes" || state.view === "models";
     $("flagged").checked = state.flagged;
     $("leads").checked = state.leads;
     $("flagged").disabled = $("leads").disabled = state.view !== "routes" || !!state.group;
@@ -1116,13 +1416,14 @@
     document.querySelectorAll('input[name="view"]').forEach((r) => {
       if (!C && (r.value === "concepts" || r.value === "conventions")) r.disabled = true;
       if (!R && r.value === "routes") r.disabled = true;
+      if (!X && r.value === "models") r.disabled = true;
       r.addEventListener("change", () => setView(r.value));
     });
     $("flagged").addEventListener("change", (e) => { state.flagged = e.target.checked; draw(true); });
     $("leads").addEventListener("change", (e) => { state.leads = e.target.checked; draw(true); });
     if (C) {
       const n = C.counts_not_counted_as_checked_records;
-      $("vocabulary-note").textContent = "The last three are layers added on top of the sheet, not checked records: " + n.concepts + " ideas, " + n.conventions + " ways of writing "
+      $("vocabulary-note").textContent = "The last four are layers added on top of the sheet, not checked records: " + n.concepts + " ideas, " + n.conventions + " ways of writing "
         + n.quantities + " quantities, " + n.adapters + " adapters.";
     }
     $("shelves").addEventListener("change", (e) => { state.shelves = e.target.checked; draw(true); });

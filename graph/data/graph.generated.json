@@ -1,5 +1,5 @@
 {
- "schema": 3,
+ "schema": 4,
  "sources": {
   "connections": {
    "file": "data/F_ROUND_CONNECTIONS.csv",
@@ -19232,5 +19232,1390 @@
    }
   },
   "note": ""
+ },
+ "experiments": {
+  "about": "Models that can be opened in three dimensions. Each one names the catalogue functions it runs (as a sheet record and a side, like C001.A), what every argument of each function is fed, and the folder of results it writes for the field lab's viewer. Nothing here is a checked connection and nothing here is counted among the sheet's records.",
+  "written_by": "Claude, by hand. Not reviewed by the owner.",
+  "written": "2026-11-30",
+  "sources": {
+   "experiments": {
+    "file": "graph/data/experiments.json",
+    "sha256": "2109f496e945212285bda008787ccbc8a7a4e4ee7717d5b38ff7f21cedf12fac"
+   }
+  },
+  "note": "",
+  "counts_not_counted_as_checked_records": {
+   "experiments": 3,
+   "exported_from_the_graph": 1,
+   "steps": 15,
+   "steps_run_by_a_function_on_the_sheet": 10,
+   "arguments_fed": 19,
+   "joins_between_steps": 13,
+   "joins_by_basis": {
+    "Follows from two records": 1,
+    "Joined by code written for the model": 6,
+    "Joined by hand for this model": 2,
+    "On the sheet": 3,
+    "Tried on this pair": 1
+   }
+  },
+  "items": [
+   {
+    "id": "x:magnetic-globe",
+    "type": "experiment",
+    "label": "The Earth as a bar magnet",
+    "question": "If the Earth's magnetism were a plain bar magnet at its centre, which way would a compass needle point at every place, how steeply would it dip, and how hard would that field push a cosmic-ray shower sideways? And what do three convention mistakes recorded on the sheet do to the answer?",
+    "state": "exported from the graph",
+    "bundle": "fieldlab/bundles/magnetic_globe",
+    "made_by": "graph/export_experiment.py",
+    "open_with": "godot --path fieldlab/viewer -- --bundle=magnetic_globe",
+    "settings": [
+     {
+      "name": "grid_step",
+      "value": 2.5,
+      "read": "",
+      "of": "",
+      "unit": "degrees",
+      "from": "chosen here"
+     },
+     {
+      "name": "pole_latitude",
+      "value": null,
+      "read": "GM_POLE_LAT",
+      "of": "C001.B",
+      "unit": "degrees north",
+      "from": "a constant in the aurora planner's own file"
+     },
+     {
+      "name": "pole_longitude",
+      "value": null,
+      "read": "GM_POLE_LON",
+      "of": "C001.B",
+      "unit": "degrees east",
+      "from": "a constant in the aurora planner's own file"
+     },
+     {
+      "name": "shower_tilt",
+      "value": 45,
+      "read": "",
+      "of": "",
+      "unit": "degrees from straight overhead",
+      "from": "chosen here"
+     },
+     {
+      "name": "depth",
+      "value": 0,
+      "read": "",
+      "of": "",
+      "unit": "km",
+      "from": "chosen here: the surface"
+     }
+    ],
+    "steps": [
+     {
+      "id": "bearing",
+      "says": "Which way is the magnetic pole from here? On a bar-magnet Earth that is where a compass needle points.",
+      "feeds": [
+       {
+        "argument": "lat1",
+        "from": "grid:latitude",
+        "through": [],
+        "change": "",
+        "basis": "every place on the grid"
+       },
+       {
+        "argument": "lon1",
+        "from": "grid:longitude",
+        "through": [],
+        "change": "",
+        "basis": "every place on the grid"
+       },
+       {
+        "argument": "lat2",
+        "from": "setting:pole_latitude",
+        "through": [],
+        "change": "",
+        "basis": "a stated value: a constant in the aurora planner's own file"
+       },
+       {
+        "argument": "lon2",
+        "from": "setting:pole_longitude",
+        "through": [],
+        "change": "",
+        "basis": "a stated value: a constant in the aurora planner's own file"
+       }
+      ],
+      "also_run": [
+       {
+        "function": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+        "named_as": "C001.B",
+        "label": "look_bearing",
+        "repository": "mbeher2200/DarkHours",
+        "through": [],
+        "why": "The aurora planner's own version of the same bearing. It aims at the nearer of the two magnetic poles, so it should agree in the northern half and be exactly half a turn away in the southern half."
+       },
+       {
+        "function": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+        "named_as": "C065.B",
+        "label": "azimuth",
+        "repository": "mnky9800n/Python-course-materials-for-seismology-students",
+        "through": [
+         "ad:latitude-first-to-longitude-first"
+        ],
+        "why": "A second seismology course's version, which wants longitude first."
+       }
+      ],
+      "function": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+      "named_as": "C001.A",
+      "label": "calculate_azimuth",
+      "repository": "aradfarahani/Seismology"
+     },
+     {
+      "id": "distance",
+      "says": "How far is the magnetic pole from here, over the surface?",
+      "feeds": [
+       {
+        "argument": "lat1",
+        "from": "grid:latitude",
+        "through": [],
+        "change": "",
+        "basis": "every place on the grid"
+       },
+       {
+        "argument": "lon1",
+        "from": "grid:longitude",
+        "through": [],
+        "change": "",
+        "basis": "every place on the grid"
+       },
+       {
+        "argument": "lat2",
+        "from": "setting:pole_latitude",
+        "through": [],
+        "change": "",
+        "basis": "a stated value: a constant in the aurora planner's own file"
+       },
+       {
+        "argument": "lon2",
+        "from": "setting:pole_longitude",
+        "through": [],
+        "change": "",
+        "basis": "a stated value: a constant in the aurora planner's own file"
+       }
+      ],
+      "also_run": [],
+      "function": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+      "named_as": "C019.A",
+      "label": "haversine",
+      "repository": "aradfarahani/Seismology"
+     },
+     {
+      "id": "arc",
+      "says": "That distance as an angle at the Earth's centre.",
+      "feeds": [
+       {
+        "argument": "km",
+        "from": "step:distance",
+        "through": [],
+        "change": "",
+        "typed": true,
+        "link": "L:77984fd42d",
+        "basis": "Follows from two records",
+        "records": [
+         "C047",
+         "C048"
+        ],
+        "trial": "agrees"
+       }
+      ],
+      "also_run": [
+       {
+        "function": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+        "named_as": "C023.B",
+        "label": "haversine",
+        "repository": "seisman/HinetPy",
+        "through": [],
+        "why": "A Japanese seismic-network tool that gives the angle directly, with no kilometres in between."
+       }
+      ],
+      "function": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+      "named_as": "C048.B",
+      "label": "km2deg",
+      "repository": "xumi1993/seispy"
+     },
+     {
+      "id": "dip",
+      "says": "How steeply the field dips below level. The textbook rule for a bar magnet: the tangent of the dip is twice the tangent of the magnetic latitude.",
+      "feeds": [
+       {
+        "argument": "",
+        "from": "step:arc",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by code written for the model"
+       }
+      ],
+      "also_run": [],
+      "own": "one line written here, from the textbook rule"
+     },
+     {
+      "id": "field",
+      "says": "The direction of the magnetic field as an arrow: so much east, so much north, so much up.",
+      "feeds": [
+       {
+        "argument": "inclination",
+        "from": "step:dip",
+        "through": [],
+        "change": "degrees to radians, and the sign turned over: this function counts a dip as upwards (the adapter trial for C010 found that)",
+        "typed": false,
+        "basis": "Joined by code written for the model"
+       },
+       {
+        "argument": "declination",
+        "from": "step:bearing",
+        "through": [
+         "ad:degrees-to-radians"
+        ],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by hand for this model"
+       }
+      ],
+      "also_run": [
+       {
+        "function": "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos",
+        "named_as": "C010.A",
+        "label": "dircos",
+        "repository": "fatiando/fatiando",
+        "through": [
+         "ad:north-east-down-to-east-north-up"
+        ],
+        "why": "A geophysics library's version, which takes degrees and answers north, east, down."
+       }
+      ],
+      "function": "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc",
+      "named_as": "C010.B",
+      "label": "get_magnetic_field_vector_from_inc",
+      "repository": "nu-radio/radiotools"
+     },
+     {
+      "id": "push",
+      "says": "A cosmic-ray shower comes in from the direction of the magnetic pole, tilted 45 degrees from overhead. How hard does the field push its charged particles sideways, as a share of the most it could? That push is what makes the shower give off radio waves.",
+      "feeds": [
+       {
+        "argument": "zenith",
+        "from": "setting:shower_tilt",
+        "through": [],
+        "change": "degrees to radians",
+        "basis": "a stated value: chosen here"
+       },
+       {
+        "argument": "azimuth",
+        "from": "step:bearing",
+        "through": [
+         "ad:compass-to-maths-angle"
+        ],
+        "change": "",
+        "typed": true,
+        "link": "L:7ce371f4af",
+        "basis": "Tried on this pair",
+        "records": [
+         "C003"
+        ],
+        "trial": ""
+       },
+       {
+        "argument": "magnetic_field_vector",
+        "from": "step:field",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by hand for this model"
+       }
+      ],
+      "also_run": [],
+      "function": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+      "named_as": "C003.B",
+      "label": "get_lorentzforce_vector",
+      "repository": "nu-radio/radiotools"
+     },
+     {
+      "id": "words",
+      "says": "The bearing as one of sixteen compass names.",
+      "feeds": [
+       {
+        "argument": "deg",
+        "from": "step:bearing",
+        "through": [],
+        "change": "",
+        "typed": true,
+        "link": "L:4fa65f6bc8",
+        "basis": "On the sheet",
+        "records": [
+         "C044"
+        ],
+        "trial": ""
+       }
+      ],
+      "also_run": [],
+      "function": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+      "named_as": "C044.B",
+      "label": "degreesToCompass",
+      "repository": "muhammadfahas/lautscan"
+     },
+     {
+      "id": "needle",
+      "says": "The bearing as an east step and a north step. Used as a check: it must point the same way as the level part of the field arrow.",
+      "feeds": [
+       {
+        "argument": "angle",
+        "from": "step:bearing",
+        "through": [],
+        "change": "",
+        "typed": true,
+        "link": "L:9d8715bb36",
+        "basis": "On the sheet",
+        "records": [
+         "C045"
+        ],
+        "trial": ""
+       }
+      ],
+      "also_run": [],
+      "function": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+      "named_as": "C045.B",
+      "label": "geographic_angle_to_xy",
+      "repository": "mtomasini/PytheasSimulator"
+     },
+     {
+      "id": "place",
+      "says": "Where each place sits in space, in kilometres from the Earth's centre. Used to check that the viewer draws places where these two functions put them.",
+      "feeds": [
+       {
+        "argument": "lons",
+        "from": "grid:longitude",
+        "through": [],
+        "change": "",
+        "basis": "every place on the grid"
+       },
+       {
+        "argument": "lats",
+        "from": "grid:latitude",
+        "through": [],
+        "change": "",
+        "basis": "every place on the grid"
+       },
+       {
+        "argument": "depths",
+        "from": "setting:depth",
+        "through": [],
+        "change": "",
+        "basis": "a stated value: chosen here: the surface"
+       }
+      ],
+      "also_run": [
+       {
+        "function": "fn:xumi1993/seispy:seispy/geo.py#L234:spherical2cartesian",
+        "named_as": "C009.B",
+        "label": "spherical2cartesian",
+        "repository": "xumi1993/seispy",
+        "through": [],
+        "why": "A research package's version of the same sum."
+       }
+      ],
+      "function": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L98:spherical_to_cartesian",
+      "named_as": "C009.A",
+      "label": "spherical_to_cartesian",
+      "repository": "mnky9800n/Python-course-materials-for-seismology-students"
+     }
+    ],
+    "cases": [
+     {
+      "id": "converted",
+      "label": "Converted properly",
+      "note": "Every answer is converted before it is handed on."
+     },
+     {
+      "id": "raw",
+      "label": "Bearing fed raw",
+      "note": "The compass bearing, in degrees clockwise from north, is handed to the cosmic-ray function as it stands. That function reads it as radians anticlockwise from east. It runs and gives no warning.",
+      "record": "C003",
+      "kind": "Same quantity, different convention",
+      "step": "push"
+     },
+     {
+      "id": "swapped",
+      "label": "Lat and long swapped",
+      "note": "The second seismology course's bearing function is given latitude first, the order the first one uses. It wants longitude first. It runs and gives no warning.",
+      "record": "C065",
+      "kind": "Same quantity, different convention",
+      "step": "bearing"
+     },
+     {
+      "id": "dip_sign",
+      "label": "Dip sign left as it was",
+      "note": "The dip is handed over counted downwards, the way the geophysics library counts it. The cosmic-ray toolkit counts it upwards, so the field comes out pointing into the sky where it should point into the ground.",
+      "record": "C010",
+      "kind": "Same quantity, different convention",
+      "step": "field"
+     }
+    ],
+    "functions": [
+     {
+      "id": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+      "step": "bearing",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+      "step": "bearing",
+      "as": "run alongside, to compare"
+     },
+     {
+      "id": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+      "step": "bearing",
+      "as": "run alongside, to compare"
+     },
+     {
+      "id": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+      "step": "distance",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+      "step": "arc",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+      "step": "arc",
+      "as": "run alongside, to compare"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc",
+      "step": "field",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos",
+      "step": "field",
+      "as": "run alongside, to compare"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+      "step": "push",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+      "step": "words",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+      "step": "needle",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L98:spherical_to_cartesian",
+      "step": "place",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:xumi1993/seispy:seispy/geo.py#L234:spherical2cartesian",
+      "step": "place",
+      "as": "run alongside, to compare"
+     }
+    ],
+    "records": [
+     "C001",
+     "C003",
+     "C009",
+     "C010",
+     "C019",
+     "C023",
+     "C044",
+     "C045",
+     "C047",
+     "C048",
+     "C065"
+    ],
+    "assumed": [
+     "The Earth's magnetism is a plain bar magnet at the centre (a centred dipole). The real field is lumpier: see the five sites.",
+     "The magnetic pole is where the aurora planner's own file puts it.",
+     "The shower comes from the direction of that pole, 45 degrees from overhead. One direction out of a whole sky.",
+     "The push is given as a share of the most possible. The field's strength, which also varies from place to place, is left out.",
+     "The Earth is a ball of radius 6371 km, as in the two functions that place points on it."
+    ],
+    "left_out": "The real lumpy field, the field's strength, every other arrival direction, the part of a shower's radio signal that does not come from the magnetic push, and height above the ground.",
+    "pictures": [
+     "../fieldlab/shots/magnetic_globe/01_converted_bearing.png",
+     "../fieldlab/shots/magnetic_globe/02_converted_push.png",
+     "../fieldlab/shots/magnetic_globe/03_raw_push.png",
+     "../fieldlab/shots/magnetic_globe/04_dip_sign_push.png",
+     "../fieldlab/shots/magnetic_globe/05_swapped_bearing.png",
+     "../fieldlab/shots/magnetic_globe/06_converted_dip.png"
+    ],
+    "wrote": {
+     "title": "The Earth as a bar magnet",
+     "blurb": "A toy Earth with a bar magnet inside, worked out with functions from nine repositories. One right way to join them, and three mistakes the sheet records.",
+     "fields": [
+      {
+       "id": "bearing",
+       "label": "Needle bearing",
+       "unit": "°",
+       "kind": "real",
+       "made_by": "aradfarahani/Seismology calculate_azimuth, run unmodified: the bearing from each place to the magnetic pole"
+      },
+      {
+       "id": "dip",
+       "label": "Dip below level",
+       "unit": "°",
+       "kind": "model",
+       "made_by": "the bar-magnet rule, one line written here, on a distance from two catalogue functions"
+      },
+      {
+       "id": "push",
+       "label": "Sideways push, 0 to 1",
+       "unit": "",
+       "kind": "real",
+       "made_by": "nu-radio/radiotools get_lorentzforce_vector, run unmodified, on a shower from the pole's direction 45° from overhead"
+      },
+      {
+       "id": "off",
+       "label": "Push points off by",
+       "unit": "°",
+       "kind": "model",
+       "made_by": "the angle between this case's push and the properly converted one, worked out here"
+      },
+      {
+       "id": "words",
+       "label": "Bearing in words",
+       "unit": "",
+       "kind": "real",
+       "made_by": "muhammadfahas/lautscan degreesToCompass, run unmodified on the bearing"
+      }
+     ],
+     "cases": [
+      {
+       "id": "converted",
+       "label": "Converted properly",
+       "note": "Every answer is converted before it is handed on.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Three bearing functions agree within",
+         "value": 1e-09,
+         "unit": "°",
+         "kind": "real"
+        },
+        {
+         "label": "Two distance routes agree within",
+         "value": 1e-09,
+         "unit": "° of arc",
+         "kind": "real"
+        },
+        {
+         "label": "Two field-arrow functions agree within",
+         "value": 1e-09,
+         "unit": "of its length",
+         "kind": "real"
+        },
+        {
+         "label": "Furthest from a measured field (Moore's Bay)",
+         "value": 11.6,
+         "unit": "°",
+         "kind": "model"
+        },
+        {
+         "label": "Push under 0.1 on",
+         "value": 7.17,
+         "unit": "% of globe",
+         "kind": "model"
+        }
+       ]
+      },
+      {
+       "id": "raw",
+       "label": "Bearing fed raw",
+       "note": "The compass bearing, in degrees clockwise from north, is handed to the cosmic-ray function as it stands. That function reads it as radians anticlockwise from east. It runs and gives no warning.",
+       "record": "C003",
+       "summary": [
+        {
+         "label": "Push wrong by over 0.1 on",
+         "value": 67.6,
+         "unit": "% of globe",
+         "kind": "model"
+        },
+        {
+         "label": "Largest push error",
+         "value": 0.999,
+         "unit": "",
+         "kind": "model"
+        },
+        {
+         "label": "Push direction over 10° off on",
+         "value": 93.2,
+         "unit": "% of globe",
+         "kind": "model"
+        },
+        {
+         "label": "Needle over 10° off on",
+         "value": 0.0,
+         "unit": "% of globe",
+         "kind": "model"
+        }
+       ]
+      },
+      {
+       "id": "swapped",
+       "label": "Lat and long swapped",
+       "note": "The second seismology course's bearing function is given latitude first, the order the first one uses. It wants longitude first. It runs and gives no warning.",
+       "record": "C065",
+       "summary": [
+        {
+         "label": "Push wrong by over 0.1 on",
+         "value": 0.0,
+         "unit": "% of globe",
+         "kind": "model"
+        },
+        {
+         "label": "Largest push error",
+         "value": 0.0,
+         "unit": "",
+         "kind": "model"
+        },
+        {
+         "label": "Push direction over 10° off on",
+         "value": 80.8,
+         "unit": "% of globe",
+         "kind": "model"
+        },
+        {
+         "label": "Needle over 10° off on",
+         "value": 80.8,
+         "unit": "% of globe",
+         "kind": "model"
+        }
+       ]
+      },
+      {
+       "id": "dip_sign",
+       "label": "Dip sign left as it was",
+       "note": "The dip is handed over counted downwards, the way the geophysics library counts it. The cosmic-ray toolkit counts it upwards, so the field comes out pointing into the sky where it should point into the ground.",
+       "record": "C010",
+       "summary": [
+        {
+         "label": "Push wrong by over 0.1 on",
+         "value": 95.3,
+         "unit": "% of globe",
+         "kind": "model"
+        },
+        {
+         "label": "Largest push error",
+         "value": 1.0,
+         "unit": "",
+         "kind": "model"
+        },
+        {
+         "label": "Push direction over 10° off on",
+         "value": 55.2,
+         "unit": "% of globe",
+         "kind": "model"
+        },
+        {
+         "label": "Needle over 10° off on",
+         "value": 0.0,
+         "unit": "% of globe",
+         "kind": "model"
+        }
+       ]
+      }
+     ],
+     "own_checks": 14,
+     "own_checks_passed": 14,
+     "viewer_checks": 31,
+     "table": {
+      "title": "This toy against the real field at five sites",
+      "columns": [
+       "",
+       "Needle",
+       "real",
+       "Dip",
+       "real",
+       "Off by"
+      ],
+      "rows": [
+       [
+        "LOFAR",
+        "344.6°",
+        "1.4°",
+        "69.8°",
+        "67.8°",
+        "6.4°"
+       ],
+       [
+        "Auger",
+        "359.4°",
+        "2.5°",
+        "-44.3°",
+        "-35.6°",
+        "9.0°"
+       ],
+       [
+        "Summit",
+        "332.0°",
+        "333.6°",
+        "84.4°",
+        "81.1°",
+        "3.3°"
+       ],
+       [
+        "Moore's Bay",
+        "51.1°",
+        "147.1°",
+        "-85.0°",
+        "-80.1°",
+        "11.6°"
+       ],
+       [
+        "South Pole",
+        "—",
+        "—",
+        "-85.4°",
+        "-72.2°",
+        "—"
+       ]
+      ],
+      "note": "Real: the measured field written into the cosmic-ray toolkit's own file. Off by: the angle between the two whole arrows. The sites' positions were typed in here."
+     },
+     "sources": [
+      {
+       "repo": "aradfarahani/Seismology",
+       "licence": "MIT",
+       "used": "calculate_azimuth, haversine run unmodified"
+      },
+      {
+       "repo": "mbeher2200/DarkHours",
+       "licence": "MIT",
+       "used": "look_bearing run unmodified"
+      },
+      {
+       "repo": "mnky9800n/Python-course-materials-for-seismology-students",
+       "licence": "MIT",
+       "used": "azimuth, spherical_to_cartesian run unmodified"
+      },
+      {
+       "repo": "xumi1993/seispy",
+       "licence": "GPL-3.0",
+       "used": "km2deg, spherical2cartesian run unmodified"
+      },
+      {
+       "repo": "seisman/HinetPy",
+       "licence": "MIT",
+       "used": "haversine run unmodified"
+      },
+      {
+       "repo": "nu-radio/radiotools",
+       "licence": "GPL-3.0",
+       "used": "get_magnetic_field_vector_from_inc, get_lorentzforce_vector run unmodified"
+      },
+      {
+       "repo": "fatiando/fatiando",
+       "licence": "BSD-3-Clause",
+       "used": "dircos run unmodified"
+      },
+      {
+       "repo": "muhammadfahas/lautscan",
+       "licence": "MIT",
+       "used": "degreesToCompass run unmodified"
+      },
+      {
+       "repo": "mtomasini/PytheasSimulator",
+       "licence": "MIT",
+       "used": "geographic_angle_to_xy run unmodified"
+      }
+     ]
+    },
+    "bundle_state": "current"
+   },
+   {
+    "id": "x:magma-conduit",
+    "type": "experiment",
+    "label": "Magma rising through a cold pipe",
+    "question": "How does molten rock flow up a pipe whose wall is cold, when cooling makes it thicker?",
+    "state": "built earlier in the field lab",
+    "bundle": "fieldlab/bundles/magma_conduit",
+    "made_by": "fieldlab/models/magma_conduit.py",
+    "open_with": "godot --path fieldlab/viewer -- --bundle=magma_conduit",
+    "settings": [],
+    "steps": [
+     {
+      "id": "thickness",
+      "says": "How thick the melt is at each temperature, by a geologist's notebook.",
+      "feeds": [],
+      "also_run": [],
+      "function": "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity",
+      "named_as": "C055.A",
+      "label": "calculate_viscosity",
+      "repository": "GeoBen93/Viscosity_of_magmatic_melts"
+     },
+     {
+      "id": "flow",
+      "says": "A flow-and-heat solver for the pipe.",
+      "feeds": [
+       {
+        "argument": "",
+        "from": "step:thickness",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by code written for the model"
+       }
+      ],
+      "also_run": [],
+      "own": "written for the field lab"
+     },
+     {
+      "id": "smooth",
+      "says": "Whether the flow is smooth or turbulent, by a weather-balloon project's pipe test.",
+      "feeds": [
+       {
+        "argument": "",
+        "from": "step:thickness",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "link": "L:1a4b9af40e",
+        "basis": "On the sheet",
+        "records": [
+         "C055"
+        ],
+        "trial": ""
+       },
+       {
+        "argument": "",
+        "from": "step:flow",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by code written for the model"
+       }
+      ],
+      "also_run": [],
+      "function": "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe",
+      "named_as": "C055.B",
+      "label": "reynolds_pipe",
+      "repository": "patrickscottbest/balloonwars"
+     }
+    ],
+    "cases": [],
+    "functions": [
+     {
+      "id": "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity",
+      "step": "thickness",
+      "as": "the step itself"
+     },
+     {
+      "id": "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe",
+      "step": "smooth",
+      "as": "the step itself"
+     }
+    ],
+    "records": [
+     "C055"
+    ],
+    "assumed": [],
+    "left_out": "",
+    "pictures": [
+     "../fieldlab/shots/magma_conduit/01_fast_temperature.png",
+     "../fieldlab/shots/magma_conduit/02_between_temperature.png",
+     "../fieldlab/shots/magma_conduit/03_between_log_viscosity.png",
+     "../fieldlab/shots/magma_conduit/04_slow_temperature.png",
+     "../fieldlab/shots/magma_conduit/05_between_age.png",
+     "../fieldlab/shots/magma_conduit/06_fast_speed_along.png"
+    ],
+    "wrote": {
+     "title": "Magma rising through a cold pipe",
+     "blurb": "One rock, one pipe, one push from below. The sums allow three different flows.",
+     "fields": [
+      {
+       "id": "temperature",
+       "label": "Temperature",
+       "unit": "K",
+       "kind": "model",
+       "made_by": "this model's heat sum"
+      },
+      {
+       "id": "log_viscosity",
+       "label": "Thickness (viscosity)",
+       "unit": "Pa s",
+       "kind": "real",
+       "made_by": "GeoBen93/Viscosity_of_magmatic_melts calculate_viscosity, run unmodified on the temperature here"
+      },
+      {
+       "id": "speed_along",
+       "label": "Speed up the pipe",
+       "unit": "m/s",
+       "kind": "model",
+       "made_by": "this model's flow sum"
+      },
+      {
+       "id": "age",
+       "label": "Time since entering",
+       "unit": "days",
+       "kind": "model",
+       "made_by": "this model"
+      }
+     ],
+     "cases": [
+      {
+       "id": "slow",
+       "label": "Slow and cold",
+       "note": "The melt creeps. It is as cold as the wall a short way up and hundreds of times thicker than it went in.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Melt passing",
+         "value": 0.0004777,
+         "unit": "m³/s",
+         "kind": "model"
+        },
+        {
+         "label": "Average speed",
+         "value": 3.801e-05,
+         "unit": "m/s",
+         "kind": "model"
+        },
+        {
+         "label": "Push needed",
+         "value": 8.829,
+         "unit": "MPa",
+         "kind": "model"
+        },
+        {
+         "label": "Temperature caught at the top",
+         "value": 500.0,
+         "unit": "°C",
+         "kind": "model"
+        },
+        {
+         "label": "Time to rise up the centre",
+         "value": 404.0,
+         "unit": "days",
+         "kind": "model"
+        },
+        {
+         "label": "Nine tenths of the melt passes within",
+         "value": 1.65,
+         "unit": "m of the centre at the top (1.65 m if nothing had cooled)",
+         "kind": "model"
+        },
+        {
+         "label": "Reynolds number at the bottom",
+         "value": 0.00163,
+         "unit": "",
+         "kind": "real"
+        },
+        {
+         "label": "Reynolds number at the top",
+         "value": 8.17e-09,
+         "unit": "",
+         "kind": "real"
+        }
+       ]
+      },
+      {
+       "id": "between",
+       "label": "In between",
+       "note": "A balance that cannot last: a little faster and it stays hotter, runnier and speeds up; a little slower and it cools and stalls.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Melt passing",
+         "value": 0.003779,
+         "unit": "m³/s",
+         "kind": "model"
+        },
+        {
+         "label": "Average speed",
+         "value": 0.0003007,
+         "unit": "m/s",
+         "kind": "model"
+        },
+        {
+         "label": "Push needed",
+         "value": 8.829,
+         "unit": "MPa",
+         "kind": "model"
+        },
+        {
+         "label": "Temperature caught at the top",
+         "value": 533.8,
+         "unit": "°C",
+         "kind": "model"
+        },
+        {
+         "label": "Time to rise up the centre",
+         "value": 12.2,
+         "unit": "days",
+         "kind": "model"
+        },
+        {
+         "label": "Nine tenths of the melt passes within",
+         "value": 1.53,
+         "unit": "m of the centre at the top (1.65 m if nothing had cooled)",
+         "kind": "model"
+        },
+        {
+         "label": "Reynolds number at the bottom",
+         "value": 0.0129,
+         "unit": "",
+         "kind": "real"
+        },
+        {
+         "label": "Reynolds number at the top",
+         "value": 3.58e-07,
+         "unit": "",
+         "kind": "real"
+        }
+       ]
+      },
+      {
+       "id": "fast",
+       "label": "Fast and hot",
+       "note": "The melt outruns the cold. Only a thin skin against the wall has time to chill.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Melt passing",
+         "value": 41.61,
+         "unit": "m³/s",
+         "kind": "model"
+        },
+        {
+         "label": "Average speed",
+         "value": 3.311,
+         "unit": "m/s",
+         "kind": "model"
+        },
+        {
+         "label": "Push needed",
+         "value": 8.829,
+         "unit": "MPa",
+         "kind": "model"
+        },
+        {
+         "label": "Temperature caught at the top",
+         "value": 899.4,
+         "unit": "°C",
+         "kind": "model"
+        },
+        {
+         "label": "Time to rise up the centre",
+         "value": 5.42,
+         "unit": "minutes",
+         "kind": "model"
+        },
+        {
+         "label": "Nine tenths of the melt passes within",
+         "value": 1.33,
+         "unit": "m of the centre at the top (1.65 m if nothing had cooled)",
+         "kind": "model"
+        },
+        {
+         "label": "Reynolds number at the bottom",
+         "value": 142.0,
+         "unit": "",
+         "kind": "real"
+        },
+        {
+         "label": "Reynolds number at the top",
+         "value": 141.0,
+         "unit": "",
+         "kind": "real"
+        }
+       ]
+      }
+     ],
+     "own_checks": 9,
+     "own_checks_passed": 9,
+     "viewer_checks": 12,
+     "table": null,
+     "sources": [
+      {
+       "repo": "GeoBen93/Viscosity_of_magmatic_melts",
+       "licence": "MIT",
+       "used": "calculate_viscosity run unmodified; rock analysis and constants read from its notebook"
+      },
+      {
+       "repo": "patrickscottbest/balloonwars",
+       "licence": "GPL-3.0",
+       "used": "reynolds_pipe run unmodified"
+      }
+     ]
+    },
+    "bundle_state": "written by its own model in the field lab"
+   },
+   {
+    "id": "x:pore-network",
+    "type": "experiment",
+    "label": "A rock under the microscope, as a network",
+    "question": "Does the formula a well logger uses to tell water from oil hold on a rock it has never seen?",
+    "state": "built earlier in the field lab",
+    "bundle": "fieldlab/bundles/pore_network",
+    "made_by": "fieldlab/models/pore_network.py",
+    "open_with": "godot --path fieldlab/viewer -- --bundle=pore_network",
+    "settings": [],
+    "steps": [
+     {
+      "id": "rock",
+      "says": "A made-up porous rock, cut into pores and throats, with current and oil worked out on it.",
+      "feeds": [],
+      "also_run": [],
+      "own": "PoreSpy and OpenPNM, two installed scientific libraries, driven by the field lab's model"
+     },
+     {
+      "id": "water",
+      "says": "Archie's law: the share of water, from the rock's electrical resistance.",
+      "feeds": [
+       {
+        "argument": "",
+        "from": "step:rock",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by code written for the model"
+       }
+      ],
+      "also_run": [],
+      "label": "archie_sw",
+      "repository": "agilescientific/bruges",
+      "not_on_the_sheet": true
+     },
+     {
+      "id": "pores",
+      "says": "The pore fraction, from the rock's density.",
+      "feeds": [
+       {
+        "argument": "",
+        "from": "step:rock",
+        "through": [],
+        "change": "",
+        "typed": false,
+        "basis": "Joined by code written for the model"
+       }
+      ],
+      "also_run": [],
+      "label": "density_to_porosity",
+      "repository": "agilescientific/bruges",
+      "not_on_the_sheet": true
+     }
+    ],
+    "cases": [],
+    "functions": [],
+    "records": [],
+    "assumed": [],
+    "left_out": "",
+    "pictures": [
+     "../fieldlab/shots/pore_network/01_water_100_voltage.png",
+     "../fieldlab/shots/pore_network/02_water_100_voltage_voxels.png",
+     "../fieldlab/shots/pore_network/03_water_70_current.png",
+     "../fieldlab/shots/pore_network/04_water_49_filled_with.png",
+     "../fieldlab/shots/pore_network/05_water_49_current.png"
+    ],
+    "wrote": {
+     "title": "A rock under the microscope, as a network",
+     "blurb": "A made-up sandstone, its pores mapped as a network, then filled with oil step by step to test the formula oil-well loggers use.",
+     "fields": [
+      {
+       "id": "voltage",
+       "label": "Voltage, on the network",
+       "unit": "V",
+       "kind": "library",
+       "made_by": "OpenPNM's conduction sum on the network PoreSpy cut from the picture"
+      },
+      {
+       "id": "voltage_voxels",
+       "label": "Voltage, on every voxel",
+       "unit": "V",
+       "kind": "library",
+       "made_by": "PoreSpy's direct sum on the picture itself, no network"
+      },
+      {
+       "id": "current",
+       "label": "Current through each pore",
+       "unit": "µA",
+       "kind": "library",
+       "made_by": "OpenPNM, from the voltages and each throat's conductance"
+      },
+      {
+       "id": "filled_with",
+       "label": "Filled with",
+       "unit": "",
+       "kind": "library",
+       "made_by": "OpenPNM's invasion sum: oil enters the widest gaps first"
+      }
+     ],
+     "cases": [
+      {
+       "id": "water_100",
+       "label": "All water",
+       "note": "Every pore holds salty water. Current threads through the whole network.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Water's true share of the pore space",
+         "value": 100.0,
+         "unit": "%",
+         "kind": "library"
+        },
+        {
+         "label": "Rock's resistivity",
+         "value": 1.508,
+         "unit": "ohm m",
+         "kind": "library"
+        },
+        {
+         "label": "Times more resistant than when full of water",
+         "value": 1.0,
+         "unit": "",
+         "kind": "library"
+        },
+        {
+         "label": "Pore fraction, as a density log would give it",
+         "value": 35.0,
+         "unit": "%",
+         "kind": "real"
+        },
+        {
+         "label": "Water share by Archie's law, textbook settings",
+         "value": 104.0,
+         "unit": "%",
+         "kind": "real"
+        },
+        {
+         "label": "Water share by Archie's law, tuned on this rock full of water",
+         "value": 100.0,
+         "unit": "%",
+         "kind": "real"
+        }
+       ]
+      },
+      {
+       "id": "water_70",
+       "label": "70% water",
+       "note": "Oil has taken the widest pores, 30% of the space. Current has to squeeze through what water is left.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Water's true share of the pore space",
+         "value": 69.7,
+         "unit": "%",
+         "kind": "library"
+        },
+        {
+         "label": "Rock's resistivity",
+         "value": 3.27,
+         "unit": "ohm m",
+         "kind": "library"
+        },
+        {
+         "label": "Times more resistant than when full of water",
+         "value": 2.17,
+         "unit": "",
+         "kind": "library"
+        },
+        {
+         "label": "Pore fraction, as a density log would give it",
+         "value": 35.0,
+         "unit": "%",
+         "kind": "real"
+        },
+        {
+         "label": "Water share by Archie's law, textbook settings",
+         "value": 70.7,
+         "unit": "%",
+         "kind": "real"
+        },
+        {
+         "label": "Water share by Archie's law, tuned on this rock full of water",
+         "value": 67.9,
+         "unit": "%",
+         "kind": "real"
+        }
+       ]
+      },
+      {
+       "id": "water_49",
+       "label": "49% water",
+       "note": "Oil has taken the widest pores, 51% of the space. Current has to squeeze through what water is left.",
+       "record": "",
+       "summary": [
+        {
+         "label": "Water's true share of the pore space",
+         "value": 49.3,
+         "unit": "%",
+         "kind": "library"
+        },
+        {
+         "label": "Rock's resistivity",
+         "value": 6.317,
+         "unit": "ohm m",
+         "kind": "library"
+        },
+        {
+         "label": "Times more resistant than when full of water",
+         "value": 4.19,
+         "unit": "",
+         "kind": "library"
+        },
+        {
+         "label": "Pore fraction, as a density log would give it",
+         "value": 35.0,
+         "unit": "%",
+         "kind": "real"
+        },
+        {
+         "label": "Water share by Archie's law, textbook settings",
+         "value": 50.8,
+         "unit": "%",
+         "kind": "real"
+        },
+        {
+         "label": "Water share by Archie's law, tuned on this rock full of water",
+         "value": 48.9,
+         "unit": "%",
+         "kind": "real"
+        }
+       ]
+      }
+     ],
+     "own_checks": 15,
+     "own_checks_passed": 15,
+     "viewer_checks": 32,
+     "table": null,
+     "sources": [
+      {
+       "repo": "agilescientific/bruges",
+       "licence": "Apache-2.0",
+       "used": "archie_sw and density_to_porosity, run unmodified (catalogue)"
+      },
+      {
+       "repo": "PMEAL/porespy 3.3.1",
+       "licence": "MIT",
+       "used": "library: rock generator, SNOW2 network extraction, direct voxel solver"
+      },
+      {
+       "repo": "PMEAL/OpenPNM 3.6.6",
+       "licence": "MIT",
+       "used": "library: conduction and oil invasion on the network"
+      }
+     ]
+    },
+    "bundle_state": "written by its own model in the field lab"
+   }
+  ]
  }
 }

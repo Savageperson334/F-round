@@ -3,6 +3,9 @@ extends Node3D
 ## routes with moving markers, a probe you can drag, and a chart. Every word, unit and
 ## number on screen comes from the bundle; nothing in this file knows about magma.
 ##
+## A bundle whose "shape" is a globe is drawn as a ball instead of a box: one coloured
+## skin, arrows standing on it, and a probe that slides over it.
+##
 ##   godot --path fieldlab/viewer                           look around
 ##   godot --path fieldlab/viewer -- --shots=<folder>       save a set of pictures and quit
 ##   godot --headless --path fieldlab/viewer -- --check     compare readings with the bundle's own and quit
@@ -38,6 +41,10 @@ var clock := 0.0
 var loop_days := 1.0
 var playing := true
 
+var radius := 4.0            # drawn radius, when the bundle is a globe
+var arrow_rows := ROWS
+var arrow_columns := COLUMNS
+var marks: Array = []        # named places from the bundle: their dots and labels
 var size := Vector3.ONE      # drawn size of the three axes: x = first axis (drawn upright), y, z
 var unit := Vector3.ONE      # drawn length per real length, per axis
 var yaw := 0.7
@@ -107,6 +114,11 @@ func _ready() -> void:
 		return
 	cases = bundle.meta["cases"]
 	fields = bundle.meta["fields"]
+	if bundle.globe:
+		var shape: Dictionary = bundle.meta["shape"]
+		radius = float(shape.get("drawn_radius", 4.0))
+		arrow_rows = 11
+		arrow_columns = 24
 	if check:
 		get_tree().quit(run_checks())
 		return
@@ -124,7 +136,12 @@ func _ready() -> void:
 	build_world()
 	build_network()
 	build_ui()
-	choose_case(cases.size() - 1)
+	var start := cases.size() - 1
+	for c in cases.size():
+		var entry: Dictionary = cases[c]
+		if str(entry["id"]) == str(bundle.meta.get("start_case", "")):
+			start = c
+	choose_case(start)
 	if shots != "":
 		take_shots(shots)
 
@@ -137,7 +154,29 @@ func shelf() -> String:
 # ---- the 3D part ------------------------------------------------------------------------------------
 
 func place(f0: float, f1: float, f2: float) -> Vector3:
+	if bundle.globe:
+		return upward(f0, f1) * radius
 	return Vector3((f1 - 0.5) * size.y, f0 * size.x, (f2 - 0.5) * size.z)
+
+
+## On a globe: the direction from the centre out through a place. North pole up; longitude 0
+## faces +z and east is to the right of it, so the globe is not drawn mirrored.
+func upward(f0: float, f1: float) -> Vector3:
+	var lat := deg_to_rad(lerpf(bundle.lows.x, bundle.highs.x, f0))
+	var lon := deg_to_rad(lerpf(bundle.lows.y, bundle.highs.y, f1))
+	return Vector3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon))
+
+
+## On a globe: which way north and east run at a place.
+func northward(f0: float, f1: float) -> Vector3:
+	var lat := deg_to_rad(lerpf(bundle.lows.x, bundle.highs.x, f0))
+	var lon := deg_to_rad(lerpf(bundle.lows.y, bundle.highs.y, f1))
+	return Vector3(-sin(lat) * sin(lon), cos(lat), -sin(lat) * cos(lon))
+
+
+func eastward(f1: float) -> Vector3:
+	var lon := deg_to_rad(lerpf(bundle.lows.y, bundle.highs.y, f1))
+	return Vector3(cos(lon), 0.0, -sin(lon))
 
 
 func build_ramps() -> void:
@@ -147,9 +186,14 @@ func build_ramps() -> void:
 	var green := Gradient.new()
 	green.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
 	green.colors = PackedColorArray([Color("#440154"), Color("#3b528b"), Color("#21918c"), Color("#5ec962"), Color("#fde725")])
+	# For a quantity that goes round: the two ends are the same colour.
+	var wheel := Gradient.new()
+	wheel.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	wheel.colors = PackedColorArray([Color("#f0e442"), Color("#d55e00"), Color("#3b1f5c"), Color("#2f8fd6"), Color("#f0e442")])
+	var named := {"heat": heat, "green": green, "wheel": wheel}
 	for n in fields.size():
 		var field: Dictionary = fields[n]
-		ramps[n] = heat if str(field.get("ramp", "heat" if n == 0 else "green")) == "heat" else green
+		ramps[n] = named.get(str(field.get("ramp", "heat" if n == 0 else "green")), green)
 
 
 func flat(colour: Color) -> StandardMaterial3D:
@@ -181,16 +225,84 @@ func sheet(mesh: Mesh, image: Image) -> MeshInstance3D:
 	return node
 
 
-func tag(text: String, at: Vector3) -> void:
+func tag(text: String, at: Vector3, points: int = 40) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
-	label.font_size = 40
+	label.font_size = points
 	label.pixel_size = 0.0055
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color(0.75, 0.78, 0.84)
 	label.outline_size = 8
 	label.position = at
 	add_child(label)
+	return label
+
+
+## The globe's skin: one corner per sample, so the picture laid over it lines up with the data.
+func ball_mesh() -> ArrayMesh:
+	var n := bundle.counts
+	var points := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var corners := PackedInt32Array()
+	for i in n.x:
+		for j in n.y:
+			var f0 := float(i) / (n.x - 1)
+			var f1 := float(j) / (n.y - 1)
+			points.append(place(f0, f1, 0.0))
+			uvs.append(Vector2(f1, 1.0 - f0))
+	for i in n.x - 1:
+		for j in n.y - 1:
+			var a := i * n.y + j
+			corners.append_array(PackedInt32Array([a, a + n.y, a + 1, a + 1, a + n.y, a + n.y + 1]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = corners
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## Lines of latitude and longitude every 30 degrees, just clear of the skin.
+func globe_lines() -> void:
+	var points := PackedVector3Array()
+	var lift := radius * 1.004
+	for degrees in range(-60, 61, 30):
+		var f0 := bundle.fraction(0, degrees)
+		for s in 72:
+			points.append(upward(f0, s / 72.0) * lift)
+			points.append(upward(f0, (s + 1) / 72.0) * lift)
+	for degrees in range(-180, 180, 30):
+		var f1 := bundle.fraction(1, degrees)
+		for s in 36:
+			points.append(upward(s / 36.0, f1) * lift)
+			points.append(upward((s + 1) / 36.0, f1) * lift)
+	var net := MeshInstance3D.new()
+	net.mesh = lines(points, Color(1, 1, 1, 0.2))
+	add_child(net)
+	tag("N", Vector3(0, radius * 1.1, 0))
+	tag("S", Vector3(0, -radius * 1.1, 0))
+
+
+## Named places from the bundle, each a dot with its name.
+func build_marks() -> void:
+	var listed: Array = bundle.meta.get("marks", [])
+	for item: Dictionary in listed:
+		var at: Array = item["at"]
+		var spot := place(bundle.fraction(0, float(at[0])), bundle.fraction(1, float(at[1])), bundle.fraction(2, float(at[2])))
+		var dot := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.05
+		ball.height = 0.1
+		ball.radial_segments = 10
+		ball.rings = 5
+		dot.mesh = ball
+		dot.material_override = flat(Color.WHITE)
+		dot.position = spot * (1.004 if bundle.globe else 1.0)
+		add_child(dot)
+		marks.append(dot)
+		marks.append(tag(str(item["label"]), spot * (1.06 if bundle.globe else 1.0) + (Vector3.ZERO if bundle.globe else Vector3(0, 0.2, 0)), 34))
 
 
 func build_world() -> void:
@@ -201,35 +313,43 @@ func build_world() -> void:
 	var n := bundle.counts
 	long_image = Image.create(n.y, n.x, false, Image.FORMAT_RGB8)
 	cross_image = Image.create(n.y, n.z, false, Image.FORMAT_RGB8)
-	var quad := QuadMesh.new()
-	quad.size = Vector2(size.y, size.x)
-	long_sheet = sheet(quad, long_image)
+	if bundle.globe:
+		long_sheet = sheet(ball_mesh(), long_image)
+	else:
+		var quad := QuadMesh.new()
+		quad.size = Vector2(size.y, size.x)
+		long_sheet = sheet(quad, long_image)
 	long_texture = long_sheet.get_meta("texture")
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size.y, size.z)
 	cross_sheet = sheet(plane, cross_image)
 	cross_texture = cross_sheet.get_meta("texture")
+	cross_sheet.visible = not bundle.globe       # a globe has one skin and nothing to cut across
 
-	# The box the data lives in.
-	var corners := PackedVector3Array()
-	for a in 2:
-		for b in 2:
-			corners.append(place(0, a, b))
-			corners.append(place(1, a, b))
-			corners.append(place(a, 0, b))
-			corners.append(place(a, 1, b))
-			corners.append(place(a, b, 0))
-			corners.append(place(a, b, 1))
-	var box := MeshInstance3D.new()
-	box.mesh = lines(corners, Color(0.6, 0.64, 0.72, 0.45))
-	add_child(box)
+	if bundle.globe:
+		globe_lines()
+	else:
+		# The box the data lives in.
+		var corners := PackedVector3Array()
+		for a in 2:
+			for b in 2:
+				corners.append(place(0, a, b))
+				corners.append(place(1, a, b))
+				corners.append(place(a, 0, b))
+				corners.append(place(a, 1, b))
+				corners.append(place(a, b, 0))
+				corners.append(place(a, b, 1))
+		var box := MeshInstance3D.new()
+		box.mesh = lines(corners, Color(0.6, 0.64, 0.72, 0.45))
+		add_child(box)
 
-	var axes: Array = bundle.meta["axes"]
-	var first: Dictionary = axes[0]
-	var second: Dictionary = axes[1]
-	tag("%s %s" % [nice(bundle.lows.x), first["unit"]], place(0, 0, 1) + Vector3(-0.45, 0.0, 0.3))
-	tag("%s %s" % [nice(bundle.highs.x), first["unit"]], place(1, 0, 1) + Vector3(-0.45, 0.0, 0.3))
-	tag("%s %s %s" % [nice(bundle.highs.y - bundle.lows.y), second["unit"], second.get("short", second["name"])], place(0, 0.5, 1) + Vector3(0, -0.35, 0.3))
+		var axes: Array = bundle.meta["axes"]
+		var first: Dictionary = axes[0]
+		var second: Dictionary = axes[1]
+		tag("%s %s" % [nice(bundle.lows.x), first["unit"]], place(0, 0, 1) + Vector3(-0.45, 0.0, 0.3))
+		tag("%s %s" % [nice(bundle.highs.x), first["unit"]], place(1, 0, 1) + Vector3(-0.45, 0.0, 0.3))
+		tag("%s %s %s" % [nice(bundle.highs.y - bundle.lows.y), second["unit"], second.get("short", second["name"])], place(0, 0.5, 1) + Vector3(0, -0.35, 0.3))
+	build_marks()
 
 	arrows = MultiMeshInstance3D.new()
 	var cone := CylinderMesh.new()
@@ -241,7 +361,7 @@ func build_world() -> void:
 	arrows.multimesh = MultiMesh.new()
 	arrows.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	arrows.multimesh.mesh = cone
-	arrows.multimesh.instance_count = ROWS * COLUMNS
+	arrows.multimesh.instance_count = arrow_rows * arrow_columns
 	arrows.material_override = flat(Color(1, 1, 1, 0.9))
 	add_child(arrows)
 
@@ -445,6 +565,16 @@ func blend(a: float, b: float, t: float) -> float:
 func refresh_sheets() -> void:
 	var g := bundle.grid(case_id(), field_id(field_i))
 	var n := bundle.counts
+	if bundle.globe:
+		probe_ball.position = place(p0, p1, 0.0)
+		if g.size() != bundle.cells():
+			long_image.fill(ROCK.darkened(0.5))
+		else:
+			for i in n.x:
+				for j in n.y:
+					long_image.set_pixel(j, n.x - 1 - i, colour(g[(i * n.y + j) * n.z]))
+		long_texture.update(long_image)
+		return
 	long_sheet.position = Vector3(0, size.x / 2, (p2 - 0.5) * size.z)
 	cross_sheet.position = Vector3(0, p0 * size.x, 0)
 	probe_ball.position = place(p0, p1, p2)
@@ -479,9 +609,19 @@ func top_speed() -> float:
 	if not tops.has(case_i):
 		var parts: Array = bundle.meta["vector"]["components"]
 		var top := 0.0
-		for v in bundle.grid(case_id(), str(parts[0])):
-			if not is_nan(v):
-				top = maxf(top, absf(v))
+		if bundle.globe:
+			# No part of the arrow is special on a globe: take the longest whole arrow.
+			var a := bundle.grid(case_id(), str(parts[0]))
+			var b := bundle.grid(case_id(), str(parts[1]))
+			var c := bundle.grid(case_id(), str(parts[2]))
+			if a.size() == b.size() and a.size() == c.size():
+				for n in a.size():
+					if not is_nan(a[n]):
+						top = maxf(top, sqrt(a[n] * a[n] + b[n] * b[n] + c[n] * c[n]))
+		else:
+			for v in bundle.grid(case_id(), str(parts[0])):
+				if not is_nan(v):
+					top = maxf(top, absf(v))
 		tops[case_i] = top
 	var known: float = tops[case_i]
 	return known
@@ -496,9 +636,34 @@ func refresh_arrows() -> void:
 	var g1 := bundle.grid(case_id(), str(parts[1]))
 	var g2 := bundle.grid(case_id(), str(parts[2]))
 	var top := maxf(top_speed(), 1e-30)
-	var longest := 0.92 * size.x / ROWS
 	var mm := arrows.multimesh
 	var n := 0
+	if bundle.globe:
+		# The three parts are along the axes: north, east, up at each place. Each arrow stands on
+		# its middle, clear of the skin, so one pointing into the ground can still be seen.
+		var reach := radius * 0.12
+		for a in arrow_rows:
+			for b in arrow_columns:
+				var f0 := (a + 1.0) / (arrow_rows + 1)
+				var f1 := (b + 0.5) / arrow_columns
+				var v0 := bundle.sample(g0, f0, f1, 0.0)
+				var v1 := bundle.sample(g1, f0, f1, 0.0)
+				var v2 := bundle.sample(g2, f0, f1, 0.0)
+				var speed := 0.0 if is_nan(v0) else sqrt(v0 * v0 + v1 * v1 + v2 * v2)
+				var where := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), HIDDEN)
+				if speed > top * 0.004:
+					var out := upward(f0, f1)
+					var up := (northward(f0, f1) * v0 + eastward(f1) * v1 + out * v2).normalized()
+					var side := up.cross(out)
+					if side.length() < 0.01:
+						side = up.cross(eastward(f1))
+					side = side.normalized()
+					var length := maxf(reach * speed / top, 0.05)
+					where = Transform3D(Basis(side * 0.05, up * length, side.cross(up) * 0.05), out * (radius + length * 0.5 + 0.03))
+				mm.set_instance_transform(n, where)
+				n += 1
+		return
+	var longest := 0.92 * size.x / ROWS
 	for a in ROWS:
 		for b in COLUMNS:
 			var f0 := (a + 0.5) / ROWS
@@ -574,7 +739,7 @@ func _process(delta: float) -> void:
 	move_markers()
 	if clock_text != null:
 		clock_text.text = "Markers leave the bottom in waves. Clock: %s." % how_long(clock)
-	var target := Vector3(0, size.x * 0.5, 0)
+	var target := Vector3.ZERO if bundle.globe else Vector3(0, size.x * 0.5, 0)
 	camera.position = target + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
 	camera.look_at(target, Vector3.UP)
 
@@ -609,6 +774,9 @@ func choose_field(n: int) -> void:
 	kind = str(field["scale"])
 	ramp = ramps[field_i]
 	span = range_of(case_i, field_i)
+	# Names are not amounts: do not smear one into the next.
+	var skin: StandardMaterial3D = long_sheet.material_override
+	skin.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST if field.has("names") else BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	var texture := GradientTexture2D.new()
 	texture.gradient = ramp
 	texture.width = 256
@@ -632,7 +800,10 @@ func amount(v: float, field: Dictionary) -> String:
 		return "%s K (%s °C)" % [nice(v), nice(v - 273.15)]
 	if str(field["unit"]) == "days":
 		return how_long(v)
-	return "%s %s" % [nice(v), field["unit"]]
+	if field.has("names"):
+		var names: Array = field["names"]
+		return str(names[clampi(roundi(v), 0, names.size() - 1)])
+	return ("%s %s" % [nice(v), field["unit"]]).strip_edges()
 
 
 func set_probe(f0: float, f1: float, f2: float) -> void:
@@ -649,7 +820,8 @@ func set_probe(f0: float, f1: float, f2: float) -> void:
 func reading(c: int, f: int) -> String:
 	var entry: Dictionary = cases[c]
 	var field: Dictionary = fields[f]
-	var v := bundle.sample(bundle.grid(str(entry["id"]), str(field["id"])), p0, p1, p2)
+	var g := bundle.grid(str(entry["id"]), str(field["id"]))
+	var v := bundle.nearest(g, p0, p1, p2) if field.has("names") else bundle.sample(g, p0, p1, p2, float(field.get("wraps", 0.0)))
 	if is_nan(v):
 		return "—"
 	if str(field["scale"]) == "power of ten":
@@ -662,6 +834,8 @@ func refresh_readout() -> void:
 	var at := bundle.real(p0, p1, p2)
 	var text := ""
 	for a in 3:
+		if bundle.counts[a] < 2:
+			continue
 		var axis: Dictionary = axes[a]
 		text += "%s: [b]%s %s[/b]\n" % [str(axis["name"]).capitalize().left(1) + str(axis["name"]).substr(1), nice(at[a]), axis["unit"]]
 	var inside := not is_nan(bundle.sample(bundle.grid(case_id(), field_id(0)), p0, p1, p2))
@@ -686,7 +860,7 @@ func refresh_readout() -> void:
 	var table := "[table=%d]" % (cases.size() + 1)
 	table += "[cell][/cell]"
 	for c: Dictionary in cases:
-		table += "[cell][color=%s]%s  [/color][/cell]" % [DIM, c["label"]]
+		table += "[cell][color=%s]%s  [/color][/cell]" % [DIM, c.get("short", c["label"])]
 	for f in fields.size():
 		var field: Dictionary = fields[f]
 		table += "[cell][color=%s]%s  [/color][/cell]" % [DIM, field["label"]]
@@ -698,6 +872,17 @@ func refresh_readout() -> void:
 func hit(at: Vector2, only: String) -> String:
 	var from := camera.project_ray_origin(at)
 	var along := camera.project_ray_normal(at)
+	if bundle.globe:
+		# Where the line of sight first meets the ball. While dragging, a miss follows the nearest edge.
+		var half := from.dot(along)
+		var inside := half * half - (from.length_squared() - radius * radius)
+		if inside < 0.0 and only == "":
+			return ""
+		var spot := (from + along * (-half - sqrt(maxf(inside, 0.0)))).normalized()
+		var lat := rad_to_deg(asin(clampf(spot.y, -1.0, 1.0)))
+		var lon := rad_to_deg(atan2(spot.x, spot.z))
+		set_probe(bundle.fraction(0, lat), bundle.fraction(1, lon), 0.0)
+		return "long"
 	var best := ""
 	var nearest := INF
 	var found := Vector3(p0, p1, p2)
@@ -727,7 +912,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var click := event as InputEventMouseButton
 		if click.button_index == MOUSE_BUTTON_WHEEL_UP and click.pressed:
-			distance = maxf(4.0, distance * 0.9)
+			distance = maxf(radius * 1.5 if bundle.globe else 4.0, distance * 0.9)
 		elif click.button_index == MOUSE_BUTTON_WHEEL_DOWN and click.pressed:
 			distance = minf(45.0, distance * 1.1)
 		elif click.button_index == MOUSE_BUTTON_LEFT:
@@ -801,9 +986,14 @@ func column(layer: CanvasLayer, on_left: bool, width: float) -> VBoxContainer:
 	panel.offset_right = width if on_left else 0.0
 	panel.name = "LeftPanel" if on_left else "RightPanel"
 	layer.add_child(panel)
+	# If a bundle has more to say than the window is tall, the column scrolls rather than losing its end.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 7)
-	panel.add_child(box)
+	scroll.add_child(box)
 	return box
 
 
@@ -853,7 +1043,8 @@ func build_ui() -> void:
 		left.add_child(picker)
 	words(left, str(bundle.meta["title"]), 20)
 	words(left, str(bundle.meta["blurb"]), 13, grey)
-	var case_row := HBoxContainer.new()
+	var case_row := GridContainer.new()
+	case_row.columns = cases.size() if cases.size() <= 3 else 2
 	case_row.name = "Cases"
 	left.add_child(case_row)
 	var case_group := ButtonGroup.new()
@@ -871,7 +1062,7 @@ func build_ui() -> void:
 	summary_text = rich(left, 13)
 	summary_text.name = "Summary"
 
-	words(left, "Colour the sheets by", 13, grey)
+	words(left, "Colour the globe by" if bundle.globe else "Colour the sheets by", 13, grey)
 	var field_grid := GridContainer.new()
 	field_grid.columns = 2
 	field_grid.name = "Fields"
@@ -905,7 +1096,9 @@ func build_ui() -> void:
 	for entry: Dictionary in cases:
 		var paths: Array = entry.get("paths", [])
 		has_routes = has_routes or not paths.is_empty()
-	var layers := [["Sheets", [long_sheet, cross_sheet]]]
+	var layers := [["Globe", [long_sheet]]] if bundle.globe else [["Sheets", [long_sheet, cross_sheet]]]
+	if not marks.is_empty():
+		layers.append(["Places", marks])
 	if net_nodes != null:
 		var net: Dictionary = bundle.meta["network"]
 		layers.append([str(net.get("layer_name", "Network")), [net_nodes, net_edges]])
@@ -929,7 +1122,7 @@ func build_ui() -> void:
 		toggles.add_child(box)
 	if has_routes:
 		clock_text = words(left, "", 12, grey)
-	var squash := unit.y / unit.x
+	var squash := 1.0 if bundle.globe else unit.y / unit.x
 	if squash > 1.5:
 		words(left, "Drawn squashed: really %s times taller than this." % nice(snappedf(squash, 1.0)), 12, grey)
 	var used := {}
@@ -952,12 +1145,32 @@ func build_ui() -> void:
 
 	var right := column(layer, false, 372)
 	words(right, "The probe", 17)
-	words(right, "Drag on either coloured sheet to move the white dot. Drag empty space to turn the view; scroll to zoom.", 12, grey)
+	if bundle.globe:
+		words(right, "Drag on the globe to move the white dot. Drag empty space, or hold the right button, to turn the view; scroll to zoom.", 12, grey)
+	else:
+		words(right, "Drag on either coloured sheet to move the white dot. Drag empty space to turn the view; scroll to zoom.", 12, grey)
 	probe_text = rich(right, 13)
 	probe_text.name = "Probe"
 	words(right, str(bundle.meta.get("compare_title", "The same spot in each case")), 13, grey)
 	compare_text = rich(right, 12)
 	compare_text.name = "Compare"
+	# A small table of the bundle's own, if it has one.
+	var extra: Dictionary = bundle.meta.get("table", {})
+	if not extra.is_empty():
+		words(right, str(extra["title"]), 13, grey)
+		var listed := rich(right, 12)
+		listed.name = "Table"
+		var heads: Array = extra["columns"]
+		var body := "[table=%d]" % heads.size()
+		for head: String in heads:
+			body += "[cell][color=%s]%s  [/color][/cell]" % [DIM, head]
+		var lines_of: Array = extra["rows"]
+		for line: Array in lines_of:
+			for cell: String in line:
+				body += "[cell]%s  [/cell]" % cell
+		listed.text = body + "[/table]"
+		if extra.has("note"):
+			words(right, str(extra["note"]), 12, grey)
 	chart = Chart.new()
 	chart.name = "Chart"
 	chart.custom_minimum_size = Vector2(0, 226)
@@ -1020,7 +1233,11 @@ func run_checks() -> int:
 		var point: Array = probe["point"]
 		var values: Dictionary = probe["values"]
 		for field: String in values:
-			var got := bundle.sample(bundle.grid(str(probe["case"]), field), bundle.fraction(0, float(point[0])), bundle.fraction(1, float(point[1])), bundle.fraction(2, float(point[2])))
+			var wraps := 0.0
+			for described: Dictionary in fields:
+				if str(described["id"]) == field:
+					wraps = float(described.get("wraps", 0.0))
+			var got := bundle.sample(bundle.grid(str(probe["case"]), field), bundle.fraction(0, float(point[0])), bundle.fraction(1, float(point[1])), bundle.fraction(2, float(point[2])), wraps)
 			var want := float(values[field])
 			worst = maxf(worst, absf(got - want) / maxf(absf(want), 1e-30))
 			compared += 1
@@ -1044,6 +1261,28 @@ func run_checks() -> int:
 	var round_trip := absf(bundle.fraction(0, back.x) - 0.25) < 1e-6 and absf(bundle.fraction(2, back.z) - 1.0) < 1e-6
 	fails += 0 if round_trip else 1
 	print("VIEW %s a spot turned into real units and back lands where it started" % ("ok  " if round_trip else "FAIL"))
+
+	if bundle.globe:
+		# The model says where some places sit in space (x through 0 E on the equator, y through
+		# 90 E, z through the north pole). The viewer must draw them in those directions.
+		var placed: Array = bundle.meta.get("globe_checks", [])
+		var furthest := 0.0
+		for item: Dictionary in placed:
+			var at: Array = item["at"]
+			var xyz: Array = item["xyz_km"]
+			var said := Vector3(float(xyz[1]), float(xyz[2]), float(xyz[0])).normalized()
+			furthest = maxf(furthest, said.distance_to(upward(bundle.fraction(0, float(at[0])), bundle.fraction(1, float(at[1])))))
+		var placed_right := not placed.is_empty() and furthest < 1e-5
+		fails += 0 if placed_right else 1
+		print("VIEW %s places are drawn where the model's own functions put them in space (%d places, furthest off %s of the radius)" % ["ok  " if placed_right else "FAIL", placed.size(), nice(furthest)])
+		var frame_ok := true
+		for spot: Vector2 in [Vector2(0.3, 0.2), Vector2(0.8, 0.6), Vector2(0.5, 0.95)]:
+			var out := upward(spot.x, spot.y)
+			var north := northward(spot.x, spot.y)
+			var east := eastward(spot.y)
+			frame_ok = frame_ok and absf(north.dot(out)) < 1e-5 and absf(east.dot(out)) < 1e-5 and east.cross(north).distance_to(out) < 1e-5 and north.y > 0.0
+		fails += 0 if frame_ok else 1
+		print("VIEW %s north, east and up at a place are square to each other, with north towards the pole" % ("ok  " if frame_ok else "FAIL"))
 
 	var net: Dictionary = bundle.meta.get("network", {})
 	var nodes: Array = net.get("nodes", [])
@@ -1104,6 +1343,23 @@ func take_shots(folder: String) -> void:
 		var file := folder.path_join("%02d_%s_%s.png" % [n + 1, shot[0], field_id(int(shot[1]))])
 		get_viewport().get_texture().get_image().save_png(file)
 		print("SHOT ", file)
+	if bundle.globe:
+		# Clicking: aim at a place on the side facing the camera and see that the probe lands on it.
+		var want := Vector2(bundle.fraction(0, rad_to_deg(pitch) + 12.0), bundle.fraction(1, rad_to_deg(yaw) + 17.0))
+		set_probe(0.1, 0.1, 0.0)
+		await get_tree().process_frame
+		var touched := hit(camera.unproject_position(place(want.x, want.y, 0.0)), "")
+		var landed := touched == "long" and absf(p0 - want.x) < 0.002 and absf(p1 - want.y) < 0.002
+		print("VIEW %s a click on the globe moves the probe to that place" % ("ok  " if landed else "FAIL"))
+		var before := Vector2(p0, p1)
+		touched = hit(Vector2(get_viewport().get_visible_rect().size.x * 0.5, 2.0), "")
+		print("VIEW %s a click on empty space leaves the probe alone" % ("ok  " if touched == "" and before == Vector2(p0, p1) else "FAIL"))
+		# Dragging off the edge keeps the probe on the globe, at its rim.
+		touched = hit(Vector2(get_viewport().get_visible_rect().size.x * 0.5, 2.0), "long")
+		var rim := place(p0, p1, 0.0).normalized().dot((camera.position).normalized())
+		print("VIEW %s dragging past the edge leaves the probe on the rim" % ("ok  " if touched == "long" and rim > 0.0 and rim < 0.5 else "FAIL"))
+		get_tree().quit()
+		return
 	# Clicking: aim at a known spot on each sheet and see that the probe lands on it.
 	set_probe(0.5, 0.5, 0.5)
 	await get_tree().process_frame
