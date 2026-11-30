@@ -147,8 +147,9 @@ class TheRealSheet(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.before = {p: bg.digest(p) for p in (bg.CONNECTIONS, bg.MASTER)}
-        cls.graph = bg.build()
+        cls.before = {p: bg.digest(p) for p in (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS)}
+        cls.plain = json.dumps(bg.build(), sort_keys=True)
+        cls.graph = bg.curate(bg.build())
         cls.by_id = {e["id"]: e for e in cls.graph["edges"]}
 
     def test_one_edge_per_row_and_ids_unique(self):
@@ -195,9 +196,156 @@ class TheRealSheet(unittest.TestCase):
                 self.assertEqual(fh.read(), text, name + " is out of date: run python -I graph/build_graph.py")
 
     def test_building_leaves_the_sheets_alone(self):
-        bg.outputs(bg.build())
-        after = {p: bg.digest(p) for p in (bg.CONNECTIONS, bg.MASTER)}
+        bg.outputs(bg.curate(bg.build()))
+        after = {p: bg.digest(p) for p in (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS)}
         self.assertEqual(self.before, after)
+
+    # ---- the hand-written vocabulary, on the real files --------------------------------------------
+
+    def test_vocabulary_changes_nothing_that_came_from_the_sheet(self):
+        with_it = dict(self.graph)
+        curated = with_it.pop("curated")
+        self.assertEqual(json.dumps(with_it, sort_keys=True), self.plain)
+        self.assertEqual(self.graph["counts"]["checked_records"], 121)
+        self.assertNotIn("curated", self.graph["counts"])
+        self.assertTrue(curated["about"])
+
+    def test_every_vocabulary_reference_lands(self):
+        curated = self.graph["curated"]
+        nodes = {n["id"] for n in self.graph["nodes"] if n["type"] == "function"}
+        quantities = {q["id"] for q in curated["quantities"]}
+        conventions = {c["id"]: c for c in curated["conventions"]}
+        concepts = {k["id"] for k in curated["concepts"]}
+        adapters = {a["id"] for a in curated["adapters"]}
+        for convention in conventions.values():
+            self.assertIn(convention["quantity"], quantities)
+            self.assertTrue(set(convention["given_by"] + convention["taken_by"]) <= nodes)
+        for key, described in curated["functions"].items():
+            self.assertIn(key, nodes)
+            self.assertTrue(described["concept"] is None or described["concept"] in concepts)
+            self.assertTrue(set(described["takes"] + ([described["gives"]] if described["gives"] else [])) <= set(conventions))
+        for adapter in curated["adapters"]:
+            self.assertEqual(conventions[adapter["from"]]["quantity"], conventions[adapter["to"]]["quantity"])
+            self.assertTrue(set(adapter["done_by"]) <= nodes)
+            self.assertTrue(adapter["done_by"] or adapter["tried_on"], adapter["id"] + " has nothing behind it")
+        for record, check in curated["checks"].items():
+            self.assertIn(record, self.by_id)
+            self.assertTrue(set(check["adapters"]) <= adapters)
+
+    def test_no_adapter_is_proposed_for_a_false_friend(self):
+        for record in self.graph["curated"]["checks"]:
+            self.assertNotEqual(self.by_id[record]["kind"], "Same word, different quantity", record)
+
+    def test_the_plans_azimuth_example(self):
+        """Earthquake, aurora and textbook bearings share one way of writing a bearing; the cosmic-ray toolkit needs a conversion."""
+        curated = self.graph["curated"]
+        names = {n["id"]: n["repository"] for n in self.graph["nodes"] if n["type"] == "function"}
+        compass = next(c for c in curated["conventions"] if c["id"] == "cv:bearing.degrees-clockwise-from-north")
+        self.assertEqual({names[f] for f in compass["given_by"]}, {"aradfarahani/Seismology", "mbeher2200/DarkHours",
+                                                                  "mnky9800n/Python-course-materials-for-seismology-students"})
+        self.assertEqual({names[f] for f in compass["taken_by"]}, {"muhammadfahas/lautscan", "mtomasini/PytheasSimulator"})
+        radio = next(c for c in curated["conventions"] if c["id"] == "cv:bearing.radians-anticlockwise-from-east")
+        self.assertEqual({names[f] for f in radio["taken_by"]}, {"nu-radio/radiotools"})
+        self.assertEqual(radio["adapters_to_here"], ["ad:compass-to-maths-angle"])
+        self.assertEqual(curated["checks"]["C003"]["verdict"], "agrees")
+
+    def test_checks_were_made_against_this_sheet(self):
+        self.assertEqual(self.graph["curated"]["note"], "")
+
+
+class Vocabulary(unittest.TestCase):
+    """The hand-written file is checked as strictly as the sheet."""
+
+    def graph(self, folder):
+        connections = sheet(folder, "c.csv", bg.COLUMNS, [row(), row(ID="C002", Kind="Same quantity, different convention")])
+        return bg.build(connections, master(folder), berries=folder)
+
+    def written(self, folder, **changes):
+        text = {"written_by": "test", "written": "2026-11-30", "about": "test",
+                "quantities": [{"id": "q:angle", "label": "An angle"}],
+                "conventions": [{"id": "cv:degrees", "quantity": "q:angle", "label": "Degrees"}, {"id": "cv:radians", "quantity": "q:angle", "label": "Radians"}],
+                "concepts": [{"id": "k:turn", "label": "Turning", "quantities": ["q:angle"]}],
+                "functions": [{"is": "C001.A", "concept": "k:turn", "gives": "cv:degrees"}, {"is": "C001.B", "concept": "k:turn", "role": "uses", "takes": ["cv:radians"]}],
+                "adapters": [{"id": "ad:d2r", "label": "Degrees to radians", "nature": "unit", "from": "cv:degrees", "to": "cv:radians", "rule": "Times pi over 180."}]}
+        text.update(changes)
+        path = os.path.join(folder, "concepts.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(text, fh)
+        return path
+
+    def checks(self, folder, graph, **changes):
+        check = {"record": "C002", "adapters": ["ad:d2r"], "functions": [], "fed": "", "without": "", "with": "", "cases": 1,
+                 "closeness": "exactly", "measure": "", "verdict": "agrees", "note": ""}
+        check.update(changes)
+        path = os.path.join(folder, "checks.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"schema": 1, "connections_sha256": graph["sources"]["connections"]["sha256"], "checks": [check]}, fh)
+        return path
+
+    def refused(self, saying, checks=None, **changes):
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.graph(folder)
+            with self.assertRaises(bg.BuildError) as caught:
+                bg.curate(graph, self.written(folder, **changes), self.checks(folder, graph, **(checks or {})))
+            self.assertIn(saying, str(caught.exception))
+
+    def test_a_good_file_is_folded_in_beside_the_edges(self):
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.graph(folder)
+            edges = json.dumps(graph["edges"])
+            bg.curate(graph, self.written(folder), self.checks(folder, graph))
+            self.assertEqual(json.dumps(graph["edges"]), edges)
+            curated = graph["curated"]
+            self.assertEqual(curated["adapters"][0]["tried_on"], ["C002"])
+            self.assertEqual(curated["concepts"][0]["records"], ["C001", "C002"])
+            self.assertEqual([f["role"] for f in curated["concepts"][0]["functions"]], ["does", "uses"])
+            self.assertEqual(curated["counts_not_counted_as_checked_records"]["convention_records_with_an_adapter_check"], 1)
+
+    def test_same_files_same_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = self.graph(folder)
+            second = self.graph(folder)
+            written, checks = self.written(folder), self.checks(folder, first)
+            self.assertEqual(bg.outputs(bg.curate(first, written, checks)), bg.outputs(bg.curate(second, written, checks)))
+
+    def test_function_named_by_a_record_not_on_the_sheet(self):
+        self.refused("C900 is not on the connections sheet", functions=[{"is": "C900.A", "concept": "k:turn"}])
+
+    def test_function_described_twice(self):
+        self.refused("are the same function", functions=[{"is": "C001.A", "concept": "k:turn"}, {"is": "C002.A", "concept": "k:turn"}])
+
+    def test_convention_of_an_unknown_quantity(self):
+        self.refused("there is no quantity called", conventions=[{"id": "cv:degrees", "quantity": "q:nothing", "label": "Degrees"}])
+
+    def test_adapter_to_an_unknown_convention(self):
+        self.refused("there is no convention called", adapters=[{"id": "ad:d2r", "label": "x", "nature": "unit", "from": "cv:degrees", "to": "cv:miles", "rule": "x"}])
+
+    def test_adapter_between_two_quantities(self):
+        self.refused("two different quantities",
+                     quantities=[{"id": "q:angle", "label": "An angle"}, {"id": "q:length", "label": "A length"}],
+                     conventions=[{"id": "cv:degrees", "quantity": "q:angle", "label": "Degrees"}, {"id": "cv:radians", "quantity": "q:length", "label": "Radians"}])
+
+    def test_adapter_with_nothing_behind_it(self):
+        self.refused("an adapter needs one or the other", checks={"adapters": []})
+
+    def test_id_used_twice(self):
+        self.refused("used twice", concepts=[{"id": "k:turn", "label": "Turning"}, {"id": "k:turn", "label": "Again"}])
+
+    def test_check_naming_an_unknown_adapter(self):
+        self.refused("there is no adapter called", checks={"adapters": ["ad:missing"]})
+
+    def test_checks_from_another_version_of_the_sheet_are_flagged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            graph = self.graph(folder)
+            checks = self.checks(folder, graph)
+            with open(checks, encoding="utf-8") as fh:
+                stale = json.load(fh)
+            stale["connections_sha256"] = "0" * 64
+            with open(checks, "w", encoding="utf-8") as fh:
+                json.dump(stale, fh)
+            bg.curate(graph, self.written(folder), checks)
+            self.assertIn("different version of the sheet", graph["curated"]["note"])
+            self.assertFalse(bg.report(graph)[1])
 
 
 if __name__ == "__main__":

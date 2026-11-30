@@ -1,5 +1,5 @@
 window.F_ROUND_GRAPH = {
- "schema": 1,
+ "schema": 2,
  "sources": {
   "connections": {
    "file": "data/F_ROUND_CONNECTIONS.csv",
@@ -12540,5 +12540,2777 @@ window.F_ROUND_GRAPH = {
    "target": "shelf:Molecular shapes and crystal lattices",
    "kind": "on shelf"
   }
- ]
+ ],
+ "curated": {
+  "about": "A small vocabulary written by hand around the plan's nine starting points: shared ideas, the quantities they deal in, the different ways of writing each quantity down, and the conversions between those ways. It was written from the sheet's rows and from reading each function's code. It is not part of the connections sheet, it has not been reviewed by the repository's owner, and build_graph.py never writes to it.",
+  "written_by": "Claude",
+  "written": "2026-11-30",
+  "sources": {
+   "concepts": {
+    "file": "graph/data/concepts.json",
+    "sha256": "c1be21ed414652f0f1392a742ff3b6f6ff928e85e14b6d610a246de016d27f69"
+   },
+   "checks": {
+    "file": "graph/data/adapters.checked.json",
+    "sha256": "15fe307913aa4de8f4798dfb79968d0755e13268f9d401830a8533e998f7bfc0"
+   }
+  },
+  "note": "",
+  "counts_not_counted_as_checked_records": {
+   "quantities": 12,
+   "conventions": 37,
+   "concepts": 18,
+   "adapters": 26,
+   "functions_described": 65,
+   "adapter_checks": 20,
+   "by_verdict": {
+    "agrees": 17,
+    "agrees in part": 1,
+    "close, not exact": 1,
+    "not run": 1
+   },
+   "adapters_done_by_a_catalogue_function": 6,
+   "convention_records_on_the_sheet": 30,
+   "convention_records_with_an_adapter_check": 19
+  },
+  "convention_records_without_an_adapter": [
+   "C013",
+   "C014",
+   "C028",
+   "C035",
+   "C038",
+   "C051",
+   "C062",
+   "C074",
+   "C077",
+   "C095",
+   "C100"
+  ],
+  "natures": {
+   "unit": "a change of unit",
+   "frame": "a change of axes or starting direction",
+   "order": "a change of order",
+   "constant": "a different constant",
+   "sign": "a change of sign",
+   "partial": "works only in part",
+   "lossy": "close but never exact",
+   "creative": "a mapping to play with, not a unit conversion"
+  },
+  "quantities": [
+   {
+    "id": "q:bearing",
+    "type": "quantity",
+    "label": "Direction along the ground",
+    "dimension": "angle",
+    "about": "Which way something lies, as an angle: a bearing, a heading, an azimuth. Every field writes it down differently: from north or from east, clockwise or anticlockwise, degrees or radians.",
+    "conventions": [
+     "cv:bearing.degrees-clockwise-from-north",
+     "cv:bearing.radians-clockwise-from-north",
+     "cv:bearing.radians-anticlockwise-from-east"
+    ]
+   },
+   {
+    "id": "q:places",
+    "type": "quantity",
+    "label": "Two places on the Earth",
+    "dimension": "four angles",
+    "about": "Two latitudes and two longitudes: what a distance or bearing function is given.",
+    "conventions": [
+     "cv:places.latitude-longitude-degrees",
+     "cv:places.longitude-latitude-degrees",
+     "cv:places.radians-latitudes-first"
+    ]
+   },
+   {
+    "id": "q:surface-distance",
+    "type": "quantity",
+    "label": "Distance over the Earth's surface",
+    "dimension": "length, or angle at the Earth's centre",
+    "about": "How far apart two places are along the ground. In kilometres it depends on which Earth radius the code assumes.",
+    "conventions": [
+     "cv:distance.km-radius-6371",
+     "cv:distance.km-radius-6360",
+     "cv:distance.km-radius-6371.0088",
+     "cv:distance.km-radius-6373",
+     "cv:distance.km-radius-6378.1",
+     "cv:distance.degrees-of-arc"
+    ]
+   },
+   {
+    "id": "q:direction-3d",
+    "type": "quantity",
+    "label": "A direction in three dimensions",
+    "dimension": "three numbers, or two angles",
+    "about": "An arrow in space, as x, y, z or as two angles. Which axis is which, and where the angles start, is the convention.",
+    "conventions": [
+     "cv:direction.xyz-angle-from-x",
+     "cv:direction.xyz-angle-from-y",
+     "cv:direction.north-east-down",
+     "cv:direction.east-north-up",
+     "cv:angles.vertical-then-horizon-radians",
+     "cv:angles.distance-vertical-horizon-half",
+     "cv:angles.distance-horizon-degrees-vertical-radians"
+    ]
+   },
+   {
+    "id": "q:flat-point",
+    "type": "quantity",
+    "label": "A point on a flat sheet",
+    "dimension": "two numbers",
+    "about": "A point as across-and-up, or as a distance and an angle.",
+    "conventions": [
+     "cv:flat.x-y",
+     "cv:flat.polar-from-x",
+     "cv:flat.polar-from-vertical"
+    ]
+   },
+   {
+    "id": "q:perspective",
+    "type": "quantity",
+    "label": "The perspective of a 3-D view",
+    "dimension": "sixteen numbers",
+    "about": "The table of numbers that makes far things small on a screen.",
+    "conventions": [
+     "cv:perspective.degrees-four-rows",
+     "cv:perspective.radians-flat-list"
+    ]
+   },
+   {
+    "id": "q:log-ratio",
+    "type": "quantity",
+    "label": "How many times bigger, on a logarithmic scale",
+    "dimension": "none",
+    "about": "A ratio turned into a number that adds where the ratio multiplies: decibels, semitones.",
+    "conventions": [
+     "cv:ratio.decibels",
+     "cv:ratio.semitones",
+     "cv:ratio.minus-decibels"
+    ]
+   },
+   {
+    "id": "q:sample",
+    "type": "quantity",
+    "label": "A value scaled to fill a 16-bit number",
+    "dimension": "none",
+    "about": "A sound sample or a pixel, stretched to use the whole range of a 16-bit whole number.",
+    "conventions": [
+     "cv:sample.signed-16",
+     "cv:sample.unsigned-16"
+    ]
+   },
+   {
+    "id": "q:bell-width",
+    "type": "quantity",
+    "label": "Width of a bell curve",
+    "dimension": "same as the curve's horizontal axis",
+    "about": "How wide a bell curve is. There are two common meanings of the number, a factor of the square root of 2 apart.",
+    "conventions": [
+     "cv:width.e-fold",
+     "cv:width.standard-deviation"
+    ]
+   },
+   {
+    "id": "q:light",
+    "type": "quantity",
+    "label": "Brightness of one colour channel",
+    "dimension": "none (0 to 1)",
+    "about": "How bright red, green or blue is: either as a physical amount of light, or as the number a screen is sent.",
+    "conventions": [
+     "cv:light.linear",
+     "cv:light.screen-value"
+    ]
+   },
+   {
+    "id": "q:viscosity",
+    "type": "quantity",
+    "label": "Viscosity: how thick a fluid is",
+    "dimension": "pressure times time",
+    "about": "Resistance to flowing. Honey has more than water; cool magma has enormously more than hot.",
+    "conventions": [
+     "cv:viscosity.pascal-seconds",
+     "cv:viscosity.as-the-constants-give"
+    ]
+   },
+   {
+    "id": "q:shear-stiffness",
+    "type": "quantity",
+    "label": "Shear stiffness of rock",
+    "dimension": "pressure",
+    "about": "How hard rock resists being sheared sideways: density times shear-wave speed squared.",
+    "conventions": [
+     "cv:stiffness.pascals",
+     "cv:stiffness.gigapascals"
+    ]
+   }
+  ],
+  "conventions": [
+   {
+    "id": "cv:bearing.degrees-clockwise-from-north",
+    "type": "convention",
+    "label": "Degrees, clockwise from north",
+    "quantity": "q:bearing",
+    "about": "A compass bearing: 0 is north, 90 east, 180 south, 270 west.",
+    "given_by": [
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth"
+    ],
+    "taken_by": [
+     "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+     "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass"
+    ],
+    "adapters_from_here": [
+     "ad:compass-to-maths-angle",
+     "ad:degrees-to-radians"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:bearing.radians-clockwise-from-north",
+    "type": "convention",
+    "label": "Radians, clockwise from north",
+    "quantity": "q:bearing",
+    "about": "The same compass bearing in radians: 0 is north, a quarter turn (1.5708) is east.",
+    "given_by": [],
+    "taken_by": [
+     "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:degrees-to-radians"
+    ]
+   },
+   {
+    "id": "cv:bearing.radians-anticlockwise-from-east",
+    "type": "convention",
+    "label": "Radians, anticlockwise from east",
+    "quantity": "q:bearing",
+    "about": "The mathematician's angle: 0 is east, a quarter turn (1.5708) is north.",
+    "given_by": [],
+    "taken_by": [
+     "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:compass-to-maths-angle"
+    ]
+   },
+   {
+    "id": "cv:places.latitude-longitude-degrees",
+    "type": "convention",
+    "label": "Latitude then longitude, in degrees",
+    "quantity": "q:places",
+    "about": "First place's latitude, first place's longitude, second place's latitude, second place's longitude.",
+    "given_by": [],
+    "taken_by": [
+     "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+     "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine",
+     "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+     "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+     "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+     "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km",
+     "fn:waidyanatha/openeew-seismology:utils/plot_event.py#L27:globe_distance"
+    ],
+    "adapters_from_here": [
+     "ad:latitude-first-to-longitude-first",
+     "ad:places-to-radians-latitudes-first"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:places.longitude-latitude-degrees",
+    "type": "convention",
+    "label": "Longitude then latitude, in degrees",
+    "quantity": "q:places",
+    "about": "The same four numbers with each pair the other way round.",
+    "given_by": [],
+    "taken_by": [
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:latitude-first-to-longitude-first"
+    ]
+   },
+   {
+    "id": "cv:places.radians-latitudes-first",
+    "type": "convention",
+    "label": "Radians, both latitudes then both longitudes",
+    "quantity": "q:places",
+    "about": "The four numbers in radians, grouped by kind instead of by place.",
+    "given_by": [],
+    "taken_by": [
+     "fn:lmizrahi/etas:etas/inversion.py#L320:haversine"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:places-to-radians-latitudes-first"
+    ]
+   },
+   {
+    "id": "cv:distance.km-radius-6371",
+    "type": "convention",
+    "label": "Kilometres, Earth radius 6371 km",
+    "quantity": "q:surface-distance",
+    "about": "The usual mean radius. Most of the catalogue's distance functions use it.",
+    "given_by": [
+     "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+     "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+     "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+     "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+     "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km"
+    ],
+    "taken_by": [
+     "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg"
+    ],
+    "adapters_from_here": [
+     "ad:earth-radius-6371-to-6360",
+     "ad:earth-radius-6371-to-6373",
+     "ad:earth-radius-6371-to-6378.1",
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "adapters_to_here": [
+     "ad:degrees-of-arc-to-kilometres",
+     "ad:earth-radius-6360-to-6371",
+     "ad:earth-radius-6371.0088-to-6371"
+    ]
+   },
+   {
+    "id": "cv:distance.km-radius-6360",
+    "type": "convention",
+    "label": "Kilometres, Earth radius 6360 km",
+    "quantity": "q:surface-distance",
+    "about": "About 1 part in 580 shorter than the usual answer.",
+    "given_by": [
+     "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:earth-radius-6360-to-6371"
+    ],
+    "adapters_to_here": [
+     "ad:earth-radius-6371-to-6360"
+    ]
+   },
+   {
+    "id": "cv:distance.km-radius-6371.0088",
+    "type": "convention",
+    "label": "Kilometres, Earth radius 6371.0088 km",
+    "quantity": "q:surface-distance",
+    "about": "The mean radius to four more figures. About 1 part in 724,000 longer.",
+    "given_by": [
+     "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:earth-radius-6371.0088-to-6371"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:distance.km-radius-6373",
+    "type": "convention",
+    "label": "Kilometres, Earth radius 6373 km",
+    "quantity": "q:surface-distance",
+    "about": "About 1 part in 3,200 longer than the usual answer.",
+    "given_by": [
+     "fn:waidyanatha/openeew-seismology:utils/plot_event.py#L27:globe_distance"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:earth-radius-6371-to-6373"
+    ]
+   },
+   {
+    "id": "cv:distance.km-radius-6378.1",
+    "type": "convention",
+    "label": "Kilometres, Earth radius 6378.1 km",
+    "quantity": "q:surface-distance",
+    "about": "The radius at the equator. About 1 part in 900 longer.",
+    "given_by": [
+     "fn:lmizrahi/etas:etas/inversion.py#L320:haversine"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:earth-radius-6371-to-6378.1"
+    ]
+   },
+   {
+    "id": "cv:distance.degrees-of-arc",
+    "type": "convention",
+    "label": "Degrees of arc",
+    "quantity": "q:surface-distance",
+    "about": "The angle the two places make at the Earth's centre. Seismologists measure distance this way; it needs no radius.",
+    "given_by": [
+     "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+     "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg"
+    ],
+    "taken_by": [
+     "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+     "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km"
+    ],
+    "adapters_from_here": [
+     "ad:degrees-of-arc-to-kilometres"
+    ],
+    "adapters_to_here": [
+     "ad:kilometres-to-degrees-of-arc"
+    ]
+   },
+   {
+    "id": "cv:direction.xyz-angle-from-x",
+    "type": "convention",
+    "label": "x, y, z, with the horizon angle counted from x",
+    "quantity": "q:direction-3d",
+    "about": "x = sin(tilt) cos(turn), y = sin(tilt) sin(turn), z = cos(tilt). Angles in radians.",
+    "given_by": [
+     "fn:bqpseismology/seismology:src/seismology/source.py#L107:spherical_to_cartesian",
+     "fn:hvasbath/beat:beat/models/distributions.py#L225:cartesian_from_polar",
+     "fn:nu-radio/radiotools:radiotools/helper.py#L229:spherical_to_cartesian"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:swap-x-and-y"
+    ]
+   },
+   {
+    "id": "cv:direction.xyz-angle-from-y",
+    "type": "convention",
+    "label": "x, y, z, with the horizon angle counted from y",
+    "quantity": "q:direction-3d",
+    "about": "The same arrow with x and y changed over: x = sin(tilt) sin(turn), y = sin(tilt) cos(turn).",
+    "given_by": [
+     "fn:glumpy/glumpy:examples/earth.py#L15:spheric_to_cartesian"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:swap-x-and-y"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:direction.north-east-down",
+    "type": "convention",
+    "label": "North, east, down; angles in degrees",
+    "quantity": "q:direction-3d",
+    "about": "The geophysicist's frame for a magnetic field: dip counted downwards, compass angle from north.",
+    "given_by": [
+     "fn:fatiando/fatiando:fatiando/utils.py#L285:ang2vec",
+     "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:north-east-down-to-east-north-up"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:direction.east-north-up",
+    "type": "convention",
+    "label": "East, north, up; angles in radians",
+    "quantity": "q:direction-3d",
+    "about": "The frame the cosmic-ray toolkit uses: x east, y north, and (to make its answer fit) dip counted upwards.",
+    "given_by": [
+     "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:north-east-down-to-east-north-up"
+    ]
+   },
+   {
+    "id": "cv:angles.vertical-then-horizon-radians",
+    "type": "convention",
+    "label": "Angle from the vertical, then angle round the horizon, in radians",
+    "quantity": "q:direction-3d",
+    "about": "Two angles, the horizon one good all the way round.",
+    "given_by": [
+     "fn:nu-radio/radiotools:radiotools/helper.py#L241:cartesian_to_spherical"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:drop-the-distance",
+     "ad:reorder-angles"
+    ]
+   },
+   {
+    "id": "cv:angles.distance-vertical-horizon-half",
+    "type": "convention",
+    "label": "Distance, angle from the vertical, horizon angle for positive x only",
+    "quantity": "q:direction-3d",
+    "about": "Three numbers in radians. The horizon angle is worked out in a way that cannot tell the front from the back, so it is half a turn out when x is negative.",
+    "given_by": [
+     "fn:davofis/computational_seismology:Aki_Rich_sol/double_coupled.ipynb:cart2sph"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:drop-the-distance"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:angles.distance-horizon-degrees-vertical-radians",
+    "type": "convention",
+    "label": "Distance, horizon angle in degrees, angle from the vertical in radians",
+    "quantity": "q:direction-3d",
+    "about": "Three numbers, with the two angles in different units.",
+    "given_by": [
+     "fn:xaviermouy/ecosound:ecosound/localization/archive/initial_tes.py#L185:cartesian2spherical"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:reorder-angles"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:flat.x-y",
+    "type": "convention",
+    "label": "Across and up (x, y)",
+    "quantity": "q:flat-point",
+    "about": "Plain coordinates.",
+    "given_by": [
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+     "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+     "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart"
+    ],
+    "taken_by": [
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar"
+    ],
+    "adapters_from_here": [
+     "ad:x-y-to-polar"
+    ],
+    "adapters_to_here": [
+     "ad:polar-to-x-y"
+    ]
+   },
+   {
+    "id": "cv:flat.polar-from-x",
+    "type": "convention",
+    "label": "Distance and angle, the angle anticlockwise from the x axis",
+    "quantity": "q:flat-point",
+    "about": "The usual polar coordinates, in radians.",
+    "given_by": [
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar"
+    ],
+    "taken_by": [
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+     "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart"
+    ],
+    "adapters_from_here": [
+     "ad:angle-from-vertical",
+     "ad:polar-to-x-y"
+    ],
+    "adapters_to_here": [
+     "ad:x-y-to-polar"
+    ]
+   },
+   {
+    "id": "cv:flat.polar-from-vertical",
+    "type": "convention",
+    "label": "Distance and angle, the angle from the vertical",
+    "quantity": "q:flat-point",
+    "about": "The telescope tool's version: the angle is counted from straight up.",
+    "given_by": [],
+    "taken_by": [
+     "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:angle-from-vertical"
+    ]
+   },
+   {
+    "id": "cv:perspective.degrees-four-rows",
+    "type": "convention",
+    "label": "View angle in degrees; answer as four rows of four",
+    "quantity": "q:perspective",
+    "about": "The view angle is always the up-and-down one.",
+    "given_by": [
+     "fn:glumpy/glumpy:examples/tutorial/glut-cube.py#L72:perspective"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:perspective-degrees-rows-to-radians-list"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:perspective.radians-flat-list",
+    "type": "convention",
+    "label": "View angle in radians; answer as one list of sixteen",
+    "quantity": "q:perspective",
+    "about": "On a view taller than it is wide, the angle is applied to the narrower side instead.",
+    "given_by": [
+     "fn:rabbit-ear/rabbit-ear:src/math/matrix4.js#L317:makePerspectiveMatrix4"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:perspective-degrees-rows-to-radians-list"
+    ]
+   },
+   {
+    "id": "cv:ratio.decibels",
+    "type": "convention",
+    "label": "Decibels",
+    "quantity": "q:log-ratio",
+    "about": "Ten times the base-10 logarithm of a power ratio. A doubling is 3.0103.",
+    "given_by": [
+     "fn:nu-radio/radiotools:radiotools/helper.py#L13:linear_to_dB"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:semitones-to-decibels",
+     "ad:turn-the-sign-over"
+    ]
+   },
+   {
+    "id": "cv:ratio.semitones",
+    "type": "convention",
+    "label": "Semitones",
+    "quantity": "q:log-ratio",
+    "about": "Twelve times the base-2 logarithm of a frequency ratio. A doubling is 12, one octave.",
+    "given_by": [
+     "fn:ideoforms/isobar:isobar/util.py#L204:frequency_ratio_to_midi_semitones"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:semitones-to-decibels"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:ratio.minus-decibels",
+    "type": "convention",
+    "label": "Decibels with the sign turned over (PSNR)",
+    "quantity": "q:log-ratio",
+    "about": "An image-quality score: a smaller error gives a bigger number.",
+    "given_by": [
+     "fn:kaist-ami/Paint-it:nvdiff_render/util.py#L68:mse_to_psnr"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:turn-the-sign-over"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:sample.signed-16",
+    "type": "convention",
+    "label": "-32767 to 32767 (sound)",
+    "quantity": "q:sample",
+    "about": "Loudness from -1 to 1 times 32767, the fraction cut off.",
+    "given_by": [
+     "fn:david-rx/BioLingual:CLAP/src/laion_clap/training/data.py#L97:float32_to_int16",
+     "fn:timsainb/noisereduce:noisereduce/utils.py#L12:float32_to_int16"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:signed-to-unsigned-16-bit"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:sample.unsigned-16",
+    "type": "convention",
+    "label": "0 to 65535 (image)",
+    "quantity": "q:sample",
+    "about": "Brightness from 0 to 1 times 65535, rounded to the nearest.",
+    "given_by": [
+     "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/plugins/utils.py#L24:normalized_to_uint16"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:signed-to-unsigned-16-bit"
+    ]
+   },
+   {
+    "id": "cv:width.e-fold",
+    "type": "convention",
+    "label": "Width where the curve is exp(-(x/width)²)",
+    "quantity": "q:bell-width",
+    "about": "At one width from the centre the curve has fallen to 0.368 of its height.",
+    "given_by": [],
+    "taken_by": [
+     "fn:fatiando/fatiando:fatiando/utils.py#L508:gaussian"
+    ],
+    "adapters_from_here": [
+     "ad:bell-width"
+    ],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:width.standard-deviation",
+    "type": "convention",
+    "label": "Standard deviation: the curve is exp(-x²/(2·width²))",
+    "quantity": "q:bell-width",
+    "about": "At one width from the centre the curve has fallen to 0.607 of its height.",
+    "given_by": [],
+    "taken_by": [
+     "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/utils/optimization.py#L53:gaussian_1d"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:bell-width"
+    ]
+   },
+   {
+    "id": "cv:light.linear",
+    "type": "convention",
+    "label": "Linear light",
+    "quantity": "q:light",
+    "about": "Proportional to the physical amount of light. Twice the number is twice the light.",
+    "given_by": [
+     "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear"
+    ],
+    "taken_by": [
+     "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode",
+     "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+     "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb"
+    ],
+    "adapters_from_here": [
+     "ad:light-to-screen-value"
+    ],
+    "adapters_to_here": [
+     "ad:screen-value-to-light"
+    ]
+   },
+   {
+    "id": "cv:light.screen-value",
+    "type": "convention",
+    "label": "Screen value (sRGB)",
+    "quantity": "q:light",
+    "about": "The number stored in an image file and sent to a screen. It follows a curve, so half the number is about a fifth of the light.",
+    "given_by": [
+     "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+     "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb"
+    ],
+    "taken_by": [
+     "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear"
+    ],
+    "adapters_from_here": [
+     "ad:screen-value-to-light"
+    ],
+    "adapters_to_here": [
+     "ad:light-to-screen-value"
+    ]
+   },
+   {
+    "id": "cv:viscosity.pascal-seconds",
+    "type": "convention",
+    "label": "Pascal-seconds",
+    "quantity": "q:viscosity",
+    "about": "The standard unit. Water is about 0.001.",
+    "given_by": [],
+    "taken_by": [
+     "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe"
+    ],
+    "adapters_from_here": [],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:viscosity.as-the-constants-give",
+    "type": "convention",
+    "label": "Whatever unit the model's constants are for",
+    "quantity": "q:viscosity",
+    "about": "The function does not state a unit. The sheet's record leaves it open.",
+    "given_by": [
+     "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": []
+   },
+   {
+    "id": "cv:stiffness.pascals",
+    "type": "convention",
+    "label": "Pascals (from metres per second and kilograms per cubic metre)",
+    "quantity": "q:shear-stiffness",
+    "about": "Standard units in, standard unit out.",
+    "given_by": [
+     "fn:fatiando/fatiando:fatiando/seismic/elastic_moduli.py#L52:lame_mu"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [],
+    "adapters_to_here": [
+     "ad:rock-units-to-si"
+    ]
+   },
+   {
+    "id": "cv:stiffness.gigapascals",
+    "type": "convention",
+    "label": "Gigapascals (from kilometres per second and grams per cubic centimetre)",
+    "quantity": "q:shear-stiffness",
+    "about": "The units rock physicists usually type. The sum is the same; the answer is a thousand million times smaller as a number.",
+    "given_by": [
+     "fn:agilescientific/in-bruges:notebooks_dev/Fluidsubs_from_ezygeo-ai_for_checking.ipynb:msat"
+    ],
+    "taken_by": [],
+    "adapters_from_here": [
+     "ad:rock-units-to-si"
+    ],
+    "adapters_to_here": []
+   }
+  ],
+  "concepts": [
+   {
+    "id": "k:bearing-between-places",
+    "type": "concept",
+    "label": "Bearing from one place to another",
+    "about": "Which way to face at the first place to look along the shortest path to the second (seismologists call it the azimuth). The same formula turns up for earthquakes and their stations, for where to point a camera at the aurora, and for ships.",
+    "quantities": [
+     "q:bearing",
+     "q:places"
+    ],
+    "functions": [
+     {
+      "id": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+      "role": "does"
+     },
+     {
+      "id": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+      "role": "does"
+     },
+     {
+      "id": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+      "role": "does"
+     },
+     {
+      "id": "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+      "role": "uses"
+     },
+     {
+      "id": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+      "role": "uses"
+     },
+     {
+      "id": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+      "role": "uses"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+      "role": "uses"
+     }
+    ],
+    "records": [
+     "C001",
+     "C002",
+     "C003",
+     "C044",
+     "C045",
+     "C046",
+     "C065"
+    ]
+   },
+   {
+    "id": "k:great-circle-distance",
+    "type": "concept",
+    "label": "Distance between two places over the Earth",
+    "about": "The shortest distance along the ground (the haversine formula). Nine versions are on the sheet, written for earthquakes, lightning, fossils, shipwrecks and satellite tracks over the ocean, and between them they use five different sizes for the Earth.",
+    "quantities": [
+     "q:surface-distance",
+     "q:places"
+    ],
+    "functions": [
+     {
+      "id": "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+      "role": "does"
+     },
+     {
+      "id": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+      "role": "does"
+     },
+     {
+      "id": "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine",
+      "role": "does"
+     },
+     {
+      "id": "fn:lmizrahi/etas:etas/inversion.py#L320:haversine",
+      "role": "does"
+     },
+     {
+      "id": "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+      "role": "does"
+     },
+     {
+      "id": "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+      "role": "does"
+     },
+     {
+      "id": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+      "role": "does"
+     },
+     {
+      "id": "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km",
+      "role": "does"
+     },
+     {
+      "id": "fn:waidyanatha/openeew-seismology:utils/plot_event.py#L27:globe_distance",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C019",
+     "C020",
+     "C021",
+     "C022",
+     "C023",
+     "C024",
+     "C047",
+     "C070",
+     "C071",
+     "C072",
+     "C073"
+    ]
+   },
+   {
+    "id": "k:arc-and-kilometres",
+    "type": "concept",
+    "label": "Degrees of arc and kilometres",
+    "about": "Changing a distance between kilometres along the ground and the angle at the Earth's centre.",
+    "quantities": [
+     "q:surface-distance"
+    ],
+    "functions": [
+     {
+      "id": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+      "role": "does"
+     },
+     {
+      "id": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+      "role": "does"
+     },
+     {
+      "id": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C049",
+     "C050"
+    ]
+   },
+   {
+    "id": "k:angles-to-xyz",
+    "type": "concept",
+    "label": "Two angles turned into x, y, z",
+    "about": "The step from 'tilted this much, turned this much' to an arrow in space. Earthquake sources, cosmic-ray showers, the magnetic field, planets and a spinning globe all need it, and each picks its own axes.",
+    "quantities": [
+     "q:direction-3d"
+    ],
+    "functions": [
+     {
+      "id": "fn:bqpseismology/seismology:src/seismology/source.py#L107:spherical_to_cartesian",
+      "role": "does"
+     },
+     {
+      "id": "fn:fatiando/fatiando:fatiando/utils.py#L285:ang2vec",
+      "role": "does"
+     },
+     {
+      "id": "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos",
+      "role": "does"
+     },
+     {
+      "id": "fn:glumpy/glumpy:examples/earth.py#L15:spheric_to_cartesian",
+      "role": "does"
+     },
+     {
+      "id": "fn:hvasbath/beat:beat/models/distributions.py#L225:cartesian_from_polar",
+      "role": "does"
+     },
+     {
+      "id": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L98:spherical_to_cartesian",
+      "role": "does"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L229:spherical_to_cartesian",
+      "role": "does"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc",
+      "role": "does"
+     },
+     {
+      "id": "fn:tjyank/orrery-tui:orrery/stellar/coords.py#L33:equatorial_xyz",
+      "role": "does"
+     },
+     {
+      "id": "fn:xumi1993/seispy:seispy/geo.py#L234:spherical2cartesian",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C004",
+     "C005",
+     "C006",
+     "C009",
+     "C010",
+     "C041",
+     "C066"
+    ]
+   },
+   {
+    "id": "k:xyz-to-angles",
+    "type": "concept",
+    "label": "x, y, z turned back into angles",
+    "about": "The reverse step. The versions disagree on order, on units, and one of them on which side a point is.",
+    "quantities": [
+     "q:direction-3d"
+    ],
+    "functions": [
+     {
+      "id": "fn:davofis/computational_seismology:Aki_Rich_sol/double_coupled.ipynb:cart2sph",
+      "role": "does"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L241:cartesian_to_spherical",
+      "role": "does"
+     },
+     {
+      "id": "fn:xaviermouy/ecosound:ecosound/localization/archive/initial_tes.py#L185:cartesian2spherical",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C017",
+     "C018"
+    ]
+   },
+   {
+    "id": "k:polar-on-a-sheet",
+    "type": "concept",
+    "label": "Distance and angle on a flat sheet",
+    "about": "A point as how far and which way, and back again: used to lay out a network diagram in a circle, to draw a fold pattern, and to describe a telescope's field.",
+    "quantities": [
+     "q:flat-point"
+    ],
+    "functions": [
+     {
+      "id": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+      "role": "does"
+     },
+     {
+      "id": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+      "role": "does"
+     },
+     {
+      "id": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+      "role": "does"
+     },
+     {
+      "id": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C007",
+     "C008",
+     "C067"
+    ]
+   },
+   {
+    "id": "k:perspective",
+    "type": "concept",
+    "label": "Perspective for a 3-D scene",
+    "about": "The table of sixteen numbers that makes distant things small.",
+    "quantities": [
+     "q:perspective"
+    ],
+    "functions": [
+     {
+      "id": "fn:glumpy/glumpy:examples/tutorial/glut-cube.py#L72:perspective",
+      "role": "does"
+     },
+     {
+      "id": "fn:rabbit-ear/rabbit-ear:src/math/matrix4.js#L317:makePerspectiveMatrix4",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C080"
+    ]
+   },
+   {
+    "id": "k:log-ratio",
+    "type": "concept",
+    "label": "A ratio on a logarithmic scale",
+    "about": "Decibels for a radio signal, semitones for a musical interval, a quality score for an image: all the logarithm of a ratio, times a constant.",
+    "quantities": [
+     "q:log-ratio"
+    ],
+    "functions": [
+     {
+      "id": "fn:ideoforms/isobar:isobar/util.py#L204:frequency_ratio_to_midi_semitones",
+      "role": "does"
+     },
+     {
+      "id": "fn:kaist-ami/Paint-it:nvdiff_render/util.py#L68:mse_to_psnr",
+      "role": "does"
+     },
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L13:linear_to_dB",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C075",
+     "C076"
+    ]
+   },
+   {
+    "id": "k:fill-16-bits",
+    "type": "concept",
+    "label": "Scaling a value to fill a 16-bit number",
+    "about": "Turning a fraction into the whole numbers a sound file or a camera image is stored in.",
+    "quantities": [
+     "q:sample"
+    ],
+    "functions": [
+     {
+      "id": "fn:david-rx/BioLingual:CLAP/src/laion_clap/training/data.py#L97:float32_to_int16",
+      "role": "does"
+     },
+     {
+      "id": "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/plugins/utils.py#L24:normalized_to_uint16",
+      "role": "does"
+     },
+     {
+      "id": "fn:timsainb/noisereduce:noisereduce/utils.py#L12:float32_to_int16",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C078",
+     "C079"
+    ]
+   },
+   {
+    "id": "k:stretch-0-to-1",
+    "type": "concept",
+    "label": "Stretching numbers to run from 0 to 1",
+    "about": "Subtract the smallest, divide by the spread. Used on seismic traces, on sound and on a neural network's pictures.",
+    "quantities": [],
+    "functions": [
+     {
+      "id": "fn:Evolving-AI-Lab/synthesizing:patchShow.py#L3:normalize",
+      "role": "does"
+     },
+     {
+      "id": "fn:interactive-sonification/pya:pya/helper/helpers.py#L46:normalize",
+      "role": "does"
+     },
+     {
+      "id": "fn:seisbench/seisbench:seisbench/util/torch_helpers.py#L23:min_max_normalization",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C081",
+     "C082"
+    ]
+   },
+   {
+    "id": "k:shares-of-a-whole",
+    "type": "concept",
+    "label": "Scaling numbers so they add up to 1",
+    "about": "A rock's chemistry as proportions, and a music sequencer's choices as probabilities: divide each by the total.",
+    "quantities": [],
+    "functions": [
+     {
+      "id": "fn:ideoforms/isobar:isobar/util.py#L22:normalize",
+      "role": "does"
+     },
+     {
+      "id": "fn:morganjwilliams/exploratory-geochemistry:src/compositions.py#L7:close",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C096"
+    ]
+   },
+   {
+    "id": "k:covariance-to-correlation",
+    "type": "concept",
+    "label": "Covariance turned into correlation",
+    "about": "A table of how measurements vary together, rescaled so every entry lies between -1 and 1.",
+    "quantities": [],
+    "functions": [
+     {
+      "id": "fn:nu-radio/radiotools:radiotools/helper.py#L882:covariance_to_correlation",
+      "role": "does"
+     },
+     {
+      "id": "fn:timpol/pysoplot:src/pysoplot/misc.py#L65:covmat_to_cormat",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C097"
+    ]
+   },
+   {
+    "id": "k:next-power-of-two",
+    "type": "concept",
+    "label": "The next power of two",
+    "about": "The length a sound or seismic record is padded to before its frequencies are worked out.",
+    "quantities": [],
+    "functions": [
+     {
+      "id": "fn:agilescientific/bruges:bruges/util/util.py#L180:next_pow2",
+      "role": "does"
+     },
+     {
+      "id": "fn:interactive-sonification/pya:pya/helper/helpers.py#L189:next_pow2",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C101"
+    ]
+   },
+   {
+    "id": "k:root-mean-square",
+    "type": "concept",
+    "label": "Root mean square",
+    "about": "Square everything, average, take the square root: the usual measure of how big a wobbling signal is.",
+    "quantities": [],
+    "functions": [
+     {
+      "id": "fn:agilescientific/bruges:bruges/util/util.py#L91:rms",
+      "role": "does"
+     },
+     {
+      "id": "fn:xumi1993/seispy:seispy/geo.py#L272:rssq",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C104"
+    ]
+   },
+   {
+    "id": "k:screen-brightness-curve",
+    "type": "concept",
+    "label": "The screen brightness curve (sRGB)",
+    "about": "The curve between a physical amount of light and the number a screen is sent, in both directions.",
+    "quantities": [
+     "q:light"
+    ],
+    "functions": [
+     {
+      "id": "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+      "role": "does"
+     },
+     {
+      "id": "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear",
+      "role": "does"
+     },
+     {
+      "id": "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+      "role": "does"
+     },
+     {
+      "id": "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode",
+      "role": "uses"
+     }
+    ],
+    "records": [
+     "C053",
+     "C086",
+     "C115"
+    ]
+   },
+   {
+    "id": "k:viscosity-in-a-flow",
+    "type": "concept",
+    "label": "Viscosity, and what it does to a flow",
+    "about": "One function works out how thick a melt is at a temperature; another needs a viscosity to say whether a pipe flow is smooth or turbulent. fieldlab/ has a model built on this pair.",
+    "quantities": [
+     "q:viscosity"
+    ],
+    "functions": [
+     {
+      "id": "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity",
+      "role": "does"
+     },
+     {
+      "id": "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe",
+      "role": "uses"
+     }
+    ],
+    "records": [
+     "C055"
+    ]
+   },
+   {
+    "id": "k:shear-stiffness",
+    "type": "concept",
+    "label": "Rock stiffness from wave speed and density",
+    "about": "Density times shear-wave speed squared.",
+    "quantities": [
+     "q:shear-stiffness"
+    ],
+    "functions": [
+     {
+      "id": "fn:agilescientific/in-bruges:notebooks_dev/Fluidsubs_from_ezygeo-ai_for_checking.ipynb:msat",
+      "role": "does"
+     },
+     {
+      "id": "fn:fatiando/fatiando:fatiando/seismic/elastic_moduli.py#L52:lame_mu",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C105"
+    ]
+   },
+   {
+    "id": "k:bell-curve",
+    "type": "concept",
+    "label": "A bell curve",
+    "about": "The Gaussian curve, with two different meanings of its width.",
+    "quantities": [
+     "q:bell-width"
+    ],
+    "functions": [
+     {
+      "id": "fn:fatiando/fatiando:fatiando/utils.py#L508:gaussian",
+      "role": "does"
+     },
+     {
+      "id": "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/utils/optimization.py#L53:gaussian_1d",
+      "role": "does"
+     }
+    ],
+    "records": [
+     "C112"
+    ]
+   }
+  ],
+  "adapters": [
+   {
+    "id": "ad:degrees-to-radians",
+    "type": "adapter",
+    "label": "Degrees to radians",
+    "nature": "unit",
+    "nature_plain": "a change of unit",
+    "from": "cv:bearing.degrees-clockwise-from-north",
+    "to": "cv:bearing.radians-clockwise-from-north",
+    "quantity": "q:bearing",
+    "rule": "Multiply by pi and divide by 180.",
+    "about": "The same step is one part of the conversions for the magnetic field (C010) and for points in space (C018).",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C002",
+     "C010",
+     "C018"
+    ]
+   },
+   {
+    "id": "ad:compass-to-maths-angle",
+    "type": "adapter",
+    "label": "Compass bearing to mathematician's angle",
+    "nature": "frame",
+    "nature_plain": "a change of axes or starting direction",
+    "from": "cv:bearing.degrees-clockwise-from-north",
+    "to": "cv:bearing.radians-anticlockwise-from-east",
+    "quantity": "q:bearing",
+    "rule": "Take the bearing away from 90, then multiply by pi and divide by 180.",
+    "about": "North is 0 on a compass and a quarter turn in mathematics, and the two count in opposite directions.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C003"
+    ]
+   },
+   {
+    "id": "ad:latitude-first-to-longitude-first",
+    "type": "adapter",
+    "label": "Swap latitude and longitude",
+    "nature": "order",
+    "nature_plain": "a change of order",
+    "from": "cv:places.latitude-longitude-degrees",
+    "to": "cv:places.longitude-latitude-degrees",
+    "quantity": "q:places",
+    "rule": "Give each place's two numbers the other way round.",
+    "about": "Nothing is calculated. Getting it wrong still runs and gives a believable wrong answer.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C065"
+    ]
+   },
+   {
+    "id": "ad:places-to-radians-latitudes-first",
+    "type": "adapter",
+    "label": "Places to radians, latitudes first",
+    "nature": "order",
+    "nature_plain": "a change of order",
+    "from": "cv:places.latitude-longitude-degrees",
+    "to": "cv:places.radians-latitudes-first",
+    "quantity": "q:places",
+    "rule": "Multiply all four numbers by pi and divide by 180, then give both latitudes before both longitudes.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C024"
+    ]
+   },
+   {
+    "id": "ad:kilometres-to-degrees-of-arc",
+    "type": "adapter",
+    "label": "Kilometres to degrees of arc",
+    "nature": "unit",
+    "nature_plain": "a change of unit",
+    "from": "cv:distance.km-radius-6371",
+    "to": "cv:distance.degrees-of-arc",
+    "quantity": "q:surface-distance",
+    "rule": "Divide by 111.195 (one degree's worth of a circle of radius 6371 km).",
+    "about": "A function in the catalogue already does this, so the conversion between two repositories can be done by a third.",
+    "done_by": [
+     "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg"
+    ],
+    "sheet_records": [
+     "C048",
+     "C050"
+    ],
+    "tried_on": [
+     "C023"
+    ]
+   },
+   {
+    "id": "ad:degrees-of-arc-to-kilometres",
+    "type": "adapter",
+    "label": "Degrees of arc to kilometres",
+    "nature": "unit",
+    "nature_plain": "a change of unit",
+    "from": "cv:distance.degrees-of-arc",
+    "to": "cv:distance.km-radius-6371",
+    "quantity": "q:surface-distance",
+    "rule": "Multiply by 111.195.",
+    "about": "The reverse step, also already in the catalogue twice.",
+    "done_by": [
+     "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+     "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km"
+    ],
+    "sheet_records": [
+     "C049",
+     "C050"
+    ],
+    "tried_on": []
+   },
+   {
+    "id": "ad:earth-radius-6371-to-6360",
+    "type": "adapter",
+    "label": "Earth radius 6371 km to 6360 km",
+    "nature": "constant",
+    "nature_plain": "a different constant",
+    "from": "cv:distance.km-radius-6371",
+    "to": "cv:distance.km-radius-6360",
+    "quantity": "q:surface-distance",
+    "rule": "Multiply by 6360 and divide by 6371.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C022"
+    ]
+   },
+   {
+    "id": "ad:earth-radius-6360-to-6371",
+    "type": "adapter",
+    "label": "Earth radius 6360 km to 6371 km",
+    "nature": "constant",
+    "nature_plain": "a different constant",
+    "from": "cv:distance.km-radius-6360",
+    "to": "cv:distance.km-radius-6371",
+    "quantity": "q:surface-distance",
+    "rule": "Multiply by 6371 and divide by 6360.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C071"
+    ]
+   },
+   {
+    "id": "ad:earth-radius-6371.0088-to-6371",
+    "type": "adapter",
+    "label": "Earth radius 6371.0088 km to 6371 km",
+    "nature": "constant",
+    "nature_plain": "a different constant",
+    "from": "cv:distance.km-radius-6371.0088",
+    "to": "cv:distance.km-radius-6371",
+    "quantity": "q:surface-distance",
+    "rule": "Multiply by 6371 and divide by 6371.0088.",
+    "about": "A change of about a metre and a half in a thousand kilometres.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C072"
+    ]
+   },
+   {
+    "id": "ad:earth-radius-6371-to-6373",
+    "type": "adapter",
+    "label": "Earth radius 6371 km to 6373 km",
+    "nature": "constant",
+    "nature_plain": "a different constant",
+    "from": "cv:distance.km-radius-6371",
+    "to": "cv:distance.km-radius-6373",
+    "quantity": "q:surface-distance",
+    "rule": "Multiply by 6373 and divide by 6371.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C073"
+    ]
+   },
+   {
+    "id": "ad:earth-radius-6371-to-6378.1",
+    "type": "adapter",
+    "label": "Earth radius 6371 km to 6378.1 km",
+    "nature": "constant",
+    "nature_plain": "a different constant",
+    "from": "cv:distance.km-radius-6371",
+    "to": "cv:distance.km-radius-6378.1",
+    "quantity": "q:surface-distance",
+    "rule": "Multiply by 6378.1 and divide by 6371.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C024"
+    ]
+   },
+   {
+    "id": "ad:swap-x-and-y",
+    "type": "adapter",
+    "label": "Swap x and y",
+    "nature": "frame",
+    "nature_plain": "a change of axes or starting direction",
+    "from": "cv:direction.xyz-angle-from-y",
+    "to": "cv:direction.xyz-angle-from-x",
+    "quantity": "q:direction-3d",
+    "rule": "Exchange the first two of the three numbers.",
+    "about": "It is its own reverse.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C006"
+    ]
+   },
+   {
+    "id": "ad:north-east-down-to-east-north-up",
+    "type": "adapter",
+    "label": "North-east-down to east-north-up",
+    "nature": "frame",
+    "nature_plain": "a change of axes or starting direction",
+    "from": "cv:direction.north-east-down",
+    "to": "cv:direction.east-north-up",
+    "quantity": "q:direction-3d",
+    "rule": "Exchange the first two numbers and turn the sign of the third. On the way in, the dip angle changes sign as well as unit.",
+    "about": "The geophysics library counts the dip of a magnetic field downwards; the cosmic-ray toolkit's answer only makes sense if it counts upwards.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C010"
+    ]
+   },
+   {
+    "id": "ad:drop-the-distance",
+    "type": "adapter",
+    "label": "Drop the distance, keep the two angles",
+    "nature": "partial",
+    "nature_plain": "works only in part",
+    "from": "cv:angles.distance-vertical-horizon-half",
+    "to": "cv:angles.vertical-then-horizon-radians",
+    "quantity": "q:direction-3d",
+    "rule": "Leave out the first of the three numbers. Only right for points with positive x.",
+    "about": "For points with negative x the first function's own answer is half a turn out, and nothing done afterwards can tell which points those were.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C017"
+    ]
+   },
+   {
+    "id": "ad:reorder-angles",
+    "type": "adapter",
+    "label": "Reorder the angles",
+    "nature": "order",
+    "nature_plain": "a change of order",
+    "from": "cv:angles.distance-horizon-degrees-vertical-radians",
+    "to": "cv:angles.vertical-then-horizon-radians",
+    "quantity": "q:direction-3d",
+    "rule": "Leave out the distance, turn the horizon angle from degrees into radians, and put the angle from the vertical first.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C018"
+    ]
+   },
+   {
+    "id": "ad:angle-from-vertical",
+    "type": "adapter",
+    "label": "Angle from the x axis to angle from the vertical",
+    "nature": "frame",
+    "nature_plain": "a change of axes or starting direction",
+    "from": "cv:flat.polar-from-x",
+    "to": "cv:flat.polar-from-vertical",
+    "quantity": "q:flat-point",
+    "rule": "Replace the angle by a quarter turn (pi/2) minus the angle.",
+    "about": "It is its own reverse.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C008"
+    ]
+   },
+   {
+    "id": "ad:polar-to-x-y",
+    "type": "adapter",
+    "label": "Distance and angle to x and y",
+    "nature": "frame",
+    "nature_plain": "a change of axes or starting direction",
+    "from": "cv:flat.polar-from-x",
+    "to": "cv:flat.x-y",
+    "quantity": "q:flat-point",
+    "rule": "x is distance times the cosine of the angle; y is distance times its sine.",
+    "about": "Already in the catalogue twice, in a network-drawing library and an origami library.",
+    "done_by": [
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+     "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart"
+    ],
+    "sheet_records": [
+     "C007",
+     "C067"
+    ],
+    "tried_on": []
+   },
+   {
+    "id": "ad:x-y-to-polar",
+    "type": "adapter",
+    "label": "x and y to distance and angle",
+    "nature": "frame",
+    "nature_plain": "a change of axes or starting direction",
+    "from": "cv:flat.x-y",
+    "to": "cv:flat.polar-from-x",
+    "quantity": "q:flat-point",
+    "rule": "Distance by Pythagoras; angle from the two-argument arctangent, made positive.",
+    "about": "Already in the catalogue.",
+    "done_by": [
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar"
+    ],
+    "sheet_records": [
+     "C007"
+    ],
+    "tried_on": []
+   },
+   {
+    "id": "ad:perspective-degrees-rows-to-radians-list",
+    "type": "adapter",
+    "label": "Perspective: degrees and rows to radians and a flat list",
+    "nature": "partial",
+    "nature_plain": "works only in part",
+    "from": "cv:perspective.degrees-four-rows",
+    "to": "cv:perspective.radians-flat-list",
+    "quantity": "q:perspective",
+    "rule": "Turn the view angle into radians on the way in; read the four rows out one after another. Only for a view at least as wide as it is tall.",
+    "about": "On a tall, narrow view the two differ on purpose, and no conversion makes them agree.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C080"
+    ]
+   },
+   {
+    "id": "ad:semitones-to-decibels",
+    "type": "adapter",
+    "label": "Semitones to decibels",
+    "nature": "creative",
+    "nature_plain": "a mapping to play with, not a unit conversion",
+    "from": "cv:ratio.semitones",
+    "to": "cv:ratio.decibels",
+    "quantity": "q:log-ratio",
+    "rule": "Multiply by 0.250858 (ten times the base-10 logarithm of 2, divided by 12).",
+    "about": "The arithmetic is exact, but a musical interval is a ratio of frequencies and a decibel figure is a ratio of powers. This is a mapping to play with, not a unit conversion.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C075"
+    ]
+   },
+   {
+    "id": "ad:turn-the-sign-over",
+    "type": "adapter",
+    "label": "Turn the sign over",
+    "nature": "sign",
+    "nature_plain": "a change of sign",
+    "from": "cv:ratio.minus-decibels",
+    "to": "cv:ratio.decibels",
+    "quantity": "q:log-ratio",
+    "rule": "Multiply by -1.",
+    "about": "It is its own reverse.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C076"
+    ]
+   },
+   {
+    "id": "ad:signed-to-unsigned-16-bit",
+    "type": "adapter",
+    "label": "Sound scale to image scale (16 bits)",
+    "nature": "lossy",
+    "nature_plain": "close but never exact",
+    "from": "cv:sample.signed-16",
+    "to": "cv:sample.unsigned-16",
+    "quantity": "q:sample",
+    "rule": "Add 32,767.",
+    "about": "Never exact: one function cuts off the fraction and the other rounds, and the two scales differ in length by one step.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C079"
+    ]
+   },
+   {
+    "id": "ad:rock-units-to-si",
+    "type": "adapter",
+    "label": "Gigapascals to pascals",
+    "nature": "unit",
+    "nature_plain": "a change of unit",
+    "from": "cv:stiffness.gigapascals",
+    "to": "cv:stiffness.pascals",
+    "quantity": "q:shear-stiffness",
+    "rule": "Multiply by 1,000,000,000.",
+    "about": "The two functions are the same sum. The difference is only in which units their comments tell you to type.",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C105"
+    ]
+   },
+   {
+    "id": "ad:bell-width",
+    "type": "adapter",
+    "label": "Bell-curve width to standard deviation",
+    "nature": "constant",
+    "nature_plain": "a different constant",
+    "from": "cv:width.e-fold",
+    "to": "cv:width.standard-deviation",
+    "quantity": "q:bell-width",
+    "rule": "Divide by the square root of 2.",
+    "about": "",
+    "done_by": [],
+    "sheet_records": [],
+    "tried_on": [
+     "C112"
+    ]
+   },
+   {
+    "id": "ad:screen-value-to-light",
+    "type": "adapter",
+    "label": "Screen value to linear light",
+    "nature": "unit",
+    "nature_plain": "a change of unit",
+    "from": "cv:light.screen-value",
+    "to": "cv:light.linear",
+    "quantity": "q:light",
+    "rule": "The sRGB curve, decoded: a straight line near black, a power of 2.4 above it.",
+    "about": "Already in the catalogue.",
+    "done_by": [
+     "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear"
+    ],
+    "sheet_records": [
+     "C115"
+    ],
+    "tried_on": []
+   },
+   {
+    "id": "ad:light-to-screen-value",
+    "type": "adapter",
+    "label": "Linear light to screen value",
+    "nature": "unit",
+    "nature_plain": "a change of unit",
+    "from": "cv:light.linear",
+    "to": "cv:light.screen-value",
+    "quantity": "q:light",
+    "rule": "The sRGB curve, encoded.",
+    "about": "Already in the catalogue twice.",
+    "done_by": [
+     "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+     "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma"
+    ],
+    "sheet_records": [
+     "C086",
+     "C115"
+    ],
+    "tried_on": []
+   }
+  ],
+  "functions": {
+   "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance": {
+    "named_as": "C047.A",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6371",
+    "note": "Takes the two places as two pairs rather than four separate numbers."
+   },
+   "fn:Evolving-AI-Lab/synthesizing:patchShow.py#L3:normalize": {
+    "named_as": "C082.A",
+    "concept": "k:stretch-0-to-1",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode": {
+    "named_as": "C053.B",
+    "concept": "k:screen-brightness-curve",
+    "role": "uses",
+    "takes": [
+     "cv:light.linear"
+    ],
+    "gives": null,
+    "note": "Takes linear light and applies its own, simpler brightness curve (a power of 1/2.2 after a tone curve), not the sRGB one."
+   },
+   "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity": {
+    "named_as": "C055.A",
+    "concept": "k:viscosity-in-a-flow",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:viscosity.as-the-constants-give",
+    "note": "fieldlab/ runs this function with the notebook's own constants and treats the answer as pascal-seconds, because the notebook's chart marks the glass transition at 10 to the 12, which is its value in that unit. That is a reading of the notebook, not a statement in the code."
+   },
+   "fn:agilescientific/bruges:bruges/util/util.py#L180:next_pow2": {
+    "named_as": "C101.A",
+    "concept": "k:next-power-of-two",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:agilescientific/bruges:bruges/util/util.py#L91:rms": {
+    "named_as": "C104.B",
+    "concept": "k:root-mean-square",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:agilescientific/in-bruges:notebooks_dev/Fluidsubs_from_ezygeo-ai_for_checking.ipynb:msat": {
+    "named_as": "C105.B",
+    "concept": "k:shear-stiffness",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:stiffness.gigapascals",
+    "note": ""
+   },
+   "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth": {
+    "named_as": "C001.A",
+    "concept": "k:bearing-between-places",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:bearing.degrees-clockwise-from-north",
+    "note": ""
+   },
+   "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine": {
+    "named_as": "C019.A",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6371",
+    "note": ""
+   },
+   "fn:bqpseismology/seismology:src/seismology/source.py#L107:spherical_to_cartesian": {
+    "named_as": "C005.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.xyz-angle-from-x",
+    "note": ""
+   },
+   "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine": {
+    "named_as": "C022.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6360",
+    "note": ""
+   },
+   "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma": {
+    "named_as": "C086.B",
+    "concept": "k:screen-brightness-curve",
+    "role": "does",
+    "takes": [
+     "cv:light.linear"
+    ],
+    "gives": "cv:light.screen-value",
+    "note": ""
+   },
+   "fn:david-rx/BioLingual:CLAP/src/laion_clap/training/data.py#L97:float32_to_int16": {
+    "named_as": "C078.A",
+    "concept": "k:fill-16-bits",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:sample.signed-16",
+    "note": ""
+   },
+   "fn:davofis/computational_seismology:Aki_Rich_sol/double_coupled.ipynb:cart2sph": {
+    "named_as": "C017.A",
+    "concept": "k:xyz-to-angles",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:angles.distance-vertical-horizon-half",
+    "note": ""
+   },
+   "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar": {
+    "named_as": "C007.A",
+    "concept": "k:polar-on-a-sheet",
+    "role": "does",
+    "takes": [
+     "cv:flat.x-y"
+    ],
+    "gives": "cv:flat.polar-from-x",
+    "note": ""
+   },
+   "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian": {
+    "named_as": "C067.A",
+    "concept": "k:polar-on-a-sheet",
+    "role": "does",
+    "takes": [
+     "cv:flat.polar-from-x"
+    ],
+    "gives": "cv:flat.x-y",
+    "note": ""
+   },
+   "fn:fatiando/fatiando:fatiando/seismic/elastic_moduli.py#L52:lame_mu": {
+    "named_as": "C105.A",
+    "concept": "k:shear-stiffness",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:stiffness.pascals",
+    "note": ""
+   },
+   "fn:fatiando/fatiando:fatiando/utils.py#L285:ang2vec": {
+    "named_as": "C066.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.north-east-down",
+    "note": ""
+   },
+   "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos": {
+    "named_as": "C010.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.north-east-down",
+    "note": ""
+   },
+   "fn:fatiando/fatiando:fatiando/utils.py#L508:gaussian": {
+    "named_as": "C112.A",
+    "concept": "k:bell-curve",
+    "role": "does",
+    "takes": [
+     "cv:width.e-fold"
+    ],
+    "gives": null,
+    "note": ""
+   },
+   "fn:glumpy/glumpy:examples/earth.py#L15:spheric_to_cartesian": {
+    "named_as": "C006.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.xyz-angle-from-y",
+    "note": ""
+   },
+   "fn:glumpy/glumpy:examples/tutorial/glut-cube.py#L72:perspective": {
+    "named_as": "C080.A",
+    "concept": "k:perspective",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:perspective.degrees-four-rows",
+    "note": ""
+   },
+   "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart": {
+    "named_as": "C008.B",
+    "concept": "k:polar-on-a-sheet",
+    "role": "does",
+    "takes": [
+     "cv:flat.polar-from-vertical"
+    ],
+    "gives": "cv:flat.x-y",
+    "note": ""
+   },
+   "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p": {
+    "named_as": "C002.B",
+    "concept": "k:bearing-between-places",
+    "role": "uses",
+    "takes": [
+     "cv:bearing.radians-clockwise-from-north"
+    ],
+    "gives": null,
+    "note": "Its code only takes sines and cosines of the angle, so radians is certain; that the angle starts from north is the usual seismological reading, not something the code states."
+   },
+   "fn:hvasbath/beat:beat/models/distributions.py#L225:cartesian_from_polar": {
+    "named_as": "C004.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.xyz-angle-from-x",
+    "note": ""
+   },
+   "fn:ideoforms/isobar:isobar/util.py#L204:frequency_ratio_to_midi_semitones": {
+    "named_as": "C075.A",
+    "concept": "k:log-ratio",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:ratio.semitones",
+    "note": ""
+   },
+   "fn:ideoforms/isobar:isobar/util.py#L22:normalize": {
+    "named_as": "C096.B",
+    "concept": "k:shares-of-a-whole",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:interactive-sonification/pya:pya/helper/helpers.py#L189:next_pow2": {
+    "named_as": "C101.B",
+    "concept": "k:next-power-of-two",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:interactive-sonification/pya:pya/helper/helpers.py#L46:normalize": {
+    "named_as": "C081.B",
+    "concept": "k:stretch-0-to-1",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:kaist-ami/Paint-it:nvdiff_render/util.py#L68:mse_to_psnr": {
+    "named_as": "C076.A",
+    "concept": "k:log-ratio",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:ratio.minus-decibels",
+    "note": ""
+   },
+   "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km": {
+    "named_as": "C049.A",
+    "concept": "k:arc-and-kilometres",
+    "role": "does",
+    "takes": [
+     "cv:distance.degrees-of-arc"
+    ],
+    "gives": "cv:distance.km-radius-6371",
+    "note": ""
+   },
+   "fn:lmizrahi/etas:etas/inversion.py#L320:haversine": {
+    "named_as": "C024.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.radians-latitudes-first"
+    ],
+    "gives": "cv:distance.km-radius-6378.1",
+    "note": ""
+   },
+   "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing": {
+    "named_as": "C001.B",
+    "concept": "k:bearing-between-places",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:bearing.degrees-clockwise-from-north",
+    "note": "Takes one place and always aims at the magnetic pole, so it is the same formula with the second place fixed."
+   },
+   "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/plugins/utils.py#L24:normalized_to_uint16": {
+    "named_as": "C079.B",
+    "concept": "k:fill-16-bits",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:sample.unsigned-16",
+    "note": ""
+   },
+   "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/utils/optimization.py#L53:gaussian_1d": {
+    "named_as": "C112.B",
+    "concept": "k:bell-curve",
+    "role": "does",
+    "takes": [
+     "cv:width.standard-deviation"
+    ],
+    "gives": null,
+    "note": ""
+   },
+   "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth": {
+    "named_as": "C065.B",
+    "concept": "k:bearing-between-places",
+    "role": "does",
+    "takes": [
+     "cv:places.longitude-latitude-degrees"
+    ],
+    "gives": "cv:bearing.degrees-clockwise-from-north",
+    "note": ""
+   },
+   "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L98:spherical_to_cartesian": {
+    "named_as": "C009.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": "Longitude, latitude and depth to kilometres from the Earth's centre."
+   },
+   "fn:morganjwilliams/exploratory-geochemistry:src/compositions.py#L7:close": {
+    "named_as": "C096.A",
+    "concept": "k:shares-of-a-whole",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy": {
+    "named_as": "C045.B",
+    "concept": "k:bearing-between-places",
+    "role": "uses",
+    "takes": [
+     "cv:bearing.degrees-clockwise-from-north"
+    ],
+    "gives": null,
+    "note": "Turns a bearing into an east step and a north step for a simulated ship."
+   },
+   "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass": {
+    "named_as": "C044.B",
+    "concept": "k:bearing-between-places",
+    "role": "uses",
+    "takes": [
+     "cv:bearing.degrees-clockwise-from-north"
+    ],
+    "gives": null,
+    "note": "Turns a bearing into one of sixteen compass names."
+   },
+   "fn:nu-radio/radiotools:radiotools/helper.py#L13:linear_to_dB": {
+    "named_as": "C075.B",
+    "concept": "k:log-ratio",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:ratio.decibels",
+    "note": ""
+   },
+   "fn:nu-radio/radiotools:radiotools/helper.py#L229:spherical_to_cartesian": {
+    "named_as": "C004.B",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.xyz-angle-from-x",
+    "note": ""
+   },
+   "fn:nu-radio/radiotools:radiotools/helper.py#L241:cartesian_to_spherical": {
+    "named_as": "C017.B",
+    "concept": "k:xyz-to-angles",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:angles.vertical-then-horizon-radians",
+    "note": ""
+   },
+   "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc": {
+    "named_as": "C010.B",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:direction.east-north-up",
+    "note": ""
+   },
+   "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector": {
+    "named_as": "C003.B",
+    "concept": "k:bearing-between-places",
+    "role": "uses",
+    "takes": [
+     "cv:bearing.radians-anticlockwise-from-east"
+    ],
+    "gives": null,
+    "note": "A helper in the same file says x points east and y north."
+   },
+   "fn:nu-radio/radiotools:radiotools/helper.py#L882:covariance_to_correlation": {
+    "named_as": "C097.A",
+    "concept": "k:covariance-to-correlation",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe": {
+    "named_as": "C055.B",
+    "concept": "k:viscosity-in-a-flow",
+    "role": "uses",
+    "takes": [
+     "cv:viscosity.pascal-seconds"
+    ],
+    "gives": null,
+    "note": ""
+   },
+   "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine": {
+    "named_as": "C019.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6371",
+    "note": ""
+   },
+   "fn:rabbit-ear/rabbit-ear:src/math/matrix4.js#L317:makePerspectiveMatrix4": {
+    "named_as": "C080.B",
+    "concept": "k:perspective",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:perspective.radians-flat-list",
+    "note": ""
+   },
+   "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart": {
+    "named_as": "C007.B",
+    "concept": "k:polar-on-a-sheet",
+    "role": "does",
+    "takes": [
+     "cv:flat.polar-from-x"
+    ],
+    "gives": "cv:flat.x-y",
+    "note": "Takes the angle first, then the distance."
+   },
+   "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine": {
+    "named_as": "C020.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6371",
+    "note": ""
+   },
+   "fn:seisbench/seisbench:seisbench/util/torch_helpers.py#L23:min_max_normalization": {
+    "named_as": "C081.A",
+    "concept": "k:stretch-0-to-1",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine": {
+    "named_as": "C023.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.degrees-of-arc",
+    "note": ""
+   },
+   "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km": {
+    "named_as": "C021.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6371.0088",
+    "note": ""
+   },
+   "fn:timpol/pysoplot:src/pysoplot/misc.py#L65:covmat_to_cormat": {
+    "named_as": "C097.B",
+    "concept": "k:covariance-to-correlation",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:timsainb/noisereduce:noisereduce/utils.py#L12:float32_to_int16": {
+    "named_as": "C078.B",
+    "concept": "k:fill-16-bits",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:sample.signed-16",
+    "note": ""
+   },
+   "fn:tjyank/orrery-tui:orrery/stellar/coords.py#L33:equatorial_xyz": {
+    "named_as": "C041.A",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": "Two sky angles in degrees and a distance."
+   },
+   "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear": {
+    "named_as": "C053.A",
+    "concept": "k:screen-brightness-curve",
+    "role": "does",
+    "takes": [
+     "cv:light.screen-value"
+    ],
+    "gives": "cv:light.linear",
+    "note": ""
+   },
+   "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb": {
+    "named_as": "C086.A",
+    "concept": "k:screen-brightness-curve",
+    "role": "does",
+    "takes": [
+     "cv:light.linear"
+    ],
+    "gives": "cv:light.screen-value",
+    "note": ""
+   },
+   "fn:waidyanatha/openeew-seismology:utils/plot_event.py#L27:globe_distance": {
+    "named_as": "C073.B",
+    "concept": "k:great-circle-distance",
+    "role": "does",
+    "takes": [
+     "cv:places.latitude-longitude-degrees"
+    ],
+    "gives": "cv:distance.km-radius-6373",
+    "note": ""
+   },
+   "fn:xaviermouy/ecosound:ecosound/localization/archive/initial_tes.py#L185:cartesian2spherical": {
+    "named_as": "C018.A",
+    "concept": "k:xyz-to-angles",
+    "role": "does",
+    "takes": [],
+    "gives": "cv:angles.distance-horizon-degrees-vertical-radians",
+    "note": ""
+   },
+   "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km": {
+    "named_as": "C049.B",
+    "concept": "k:arc-and-kilometres",
+    "role": "does",
+    "takes": [
+     "cv:distance.degrees-of-arc"
+    ],
+    "gives": "cv:distance.km-radius-6371",
+    "note": ""
+   },
+   "fn:xumi1993/seispy:seispy/geo.py#L234:spherical2cartesian": {
+    "named_as": "C009.B",
+    "concept": "k:angles-to-xyz",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": "Longitude, latitude and depth to kilometres from the Earth's centre."
+   },
+   "fn:xumi1993/seispy:seispy/geo.py#L272:rssq": {
+    "named_as": "C104.A",
+    "concept": "k:root-mean-square",
+    "role": "does",
+    "takes": [],
+    "gives": null,
+    "note": ""
+   },
+   "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg": {
+    "named_as": "C048.B",
+    "concept": "k:arc-and-kilometres",
+    "role": "does",
+    "takes": [
+     "cv:distance.km-radius-6371"
+    ],
+    "gives": "cv:distance.degrees-of-arc",
+    "note": ""
+   }
+  },
+  "checks": {
+   "C002": {
+    "record": "C002",
+    "adapters": [
+     "ad:degrees-to-radians"
+    ],
+    "functions": [
+     "calculate_azimuth (aradfarahani/Seismology)",
+     "radiation_weights_p (hvasbath/beat)"
+    ],
+    "fed": "A station due north of the earthquake and one due east of it, where the six weights are known in advance, plus Tehran to Tabriz. Ray leaving at 60 degrees.",
+    "without": "The due-east bearing of 90 fed straight in gives [0.1506, 0.5994, 0.25, -0.6009, -0.388, 0.7742]; the first weight should be 0. For Tehran to Tabriz, 5 of the 6 weights change and 2 change sign.",
+    "with": "With degrees turned into radians both stations give the known weights, e.g. due east [0, 0.75, 0.25, 0, 0, 0.866].",
+    "cases": 2,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference from the known weights",
+    "verdict": "agrees",
+    "note": "The known weights assume the second function's first axis is north, as is usual in seismology; its code does not say."
+   },
+   "C003": {
+    "record": "C003",
+    "adapters": [
+     "ad:compass-to-maths-angle"
+    ],
+    "functions": [
+     "calculate_azimuth (aradfarahani/Seismology)",
+     "get_lorentzforce_vector (nu-radio/radiotools)"
+    ],
+    "fed": "A level direction pointing due north, then due east, with the magnetic field set straight up. In the second function's own frame (x east, y north) the push must then point due east, then due south.",
+    "without": "The due-north bearing of 0 fed straight in gives a push of [0, -1, 0]: due south, which is wrong.",
+    "with": "Converted (a quarter turn minus the bearing, in radians) the pushes are [1, 0, 0] and [0, -1, 0]: east, then south.",
+    "cases": 2,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference from the known direction",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C006": {
+    "record": "C006",
+    "adapters": [
+     "ad:swap-x-and-y"
+    ],
+    "functions": [
+     "spheric_to_cartesian (glumpy/glumpy)",
+     "cartesian_from_polar (hvasbath/beat)"
+    ],
+    "fed": "Six pairs of angles, radius 1, the same pair given to both.",
+    "without": "Straight across they differ by up to 1.25. One pair gives [0.5334, -0.714, 0.4536] in the first and [-0.714, 0.5334, 0.4536] in the second.",
+    "with": "With the first two numbers of the first answer swapped, all six agree.",
+    "cases": 6,
+    "closeness": "to 7 decimal places",
+    "measure": "largest difference in any coordinate",
+    "verdict": "agrees",
+    "note": "The first function stores single-precision numbers, so agreement stops at about seven figures."
+   },
+   "C008": {
+    "record": "C008",
+    "adapters": [
+     "ad:angle-from-vertical"
+    ],
+    "functions": [
+     "to_polar (ericmjl/nxviz)",
+     "polar2cart (guaix-ucm/megara-tools)"
+    ],
+    "fed": "Six points on a flat sheet, each turned into a distance and an angle by the first function, then back into x and y by the second.",
+    "without": "Straight across, (-3, 4) comes back as [4, -3].",
+    "with": "With the angle replaced by a quarter turn minus the angle, every point comes back where it started; (-3, 4) returns as [-3, 4].",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest distance from the starting point",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C010": {
+    "record": "C010",
+    "adapters": [
+     "ad:degrees-to-radians",
+     "ad:north-east-down-to-east-north-up"
+    ],
+    "functions": [
+     "dircos (fatiando/fatiando)",
+     "get_magnetic_field_vector_from_inc (nu-radio/radiotools)"
+    ],
+    "fed": "Six magnetic field directions given as a dip angle and a compass angle, in degrees.",
+    "without": "For dip 67 and compass 2 the first gives [0.3905, 0.01364, 0.9205]. The second, given the same two numbers as radians, gives [0.01364, 0.3905, 0.9205]: the first two swapped, the third the same number with the opposite meaning.",
+    "with": "Treating the first answer as north, east, down and the second as east, north, up, they describe the same arrow once the dip's sign is turned over on the way in: all six agree.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference in any coordinate",
+    "verdict": "agrees",
+    "note": "The second function does not say which way its dip angle counts. This check shows it must count upwards for its answer to be east, north, up."
+   },
+   "C017": {
+    "record": "C017",
+    "adapters": [
+     "ad:drop-the-distance"
+    ],
+    "functions": [
+     "cart2sph (davofis/computational_seismology)",
+     "cartesian_to_spherical (nu-radio/radiotools)"
+    ],
+    "fed": "Six points in space: three with positive x, three with negative x.",
+    "without": "The first answers distance, angle from the vertical, angle round the horizon; the second leaves the distance out.",
+    "with": "With the distance dropped, the three points with positive x agree. The three with negative x do not: for (-1, 1, 1) the horizon angle is -0.7854 in the first and 2.356 in the second, exactly half a turn apart, and the same happens for the other two.",
+    "cases": 3,
+    "closeness": "exactly",
+    "measure": "largest difference in either angle, positive x only",
+    "verdict": "agrees in part",
+    "note": "No adapter can repair the negative-x side: the first function cannot tell which side a point is on."
+   },
+   "C018": {
+    "record": "C018",
+    "adapters": [
+     "ad:degrees-to-radians",
+     "ad:reorder-angles"
+    ],
+    "functions": [
+     "cartesian2spherical (xaviermouy/ecosound)",
+     "cartesian_to_spherical (nu-radio/radiotools)"
+    ],
+    "fed": "Six points in space, on both sides of every axis.",
+    "without": "For (-1, 1, 1) the first gives [1.732, 135, 0.9553] (distance, horizon angle in degrees, angle from the vertical in radians); the second gives [0.9553, 2.356].",
+    "with": "With the distance dropped, the horizon angle turned into radians and the two angles put in the other order, all six agree.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference in either angle",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C022": {
+    "record": "C022",
+    "adapters": [
+     "ad:earth-radius-6371-to-6360"
+    ],
+    "functions": [
+     "haversine (aradfarahani/Seismology)",
+     "Haversine (brodeau/gonzag)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "London to Paris is 343.5561 km in the first and 342.9629 km in the second.",
+    "with": "Multiplying the first answer by 6360 / 6371 (the two Earth radii) gives the second, for all six pairs.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the distance",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C023": {
+    "record": "C023",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "functions": [
+     "haversine (aradfarahani/Seismology)",
+     "haversine (seisman/HinetPy)",
+     "km2deg (xumi1993/seispy)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "London to Paris is 343.556 (kilometres) in the first and 3.08967 (degrees of arc) in the second.",
+    "with": "The converter is itself in the catalogue: km2deg (xumi1993/seispy). Passing the first answer through it gives the second, for all six pairs.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the distance",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C024": {
+    "record": "C024",
+    "adapters": [
+     "ad:places-to-radians-latitudes-first",
+     "ad:earth-radius-6371-to-6378.1"
+    ],
+    "functions": [
+     "haversine (aradfarahani/Seismology)",
+     "haversine (lmizrahi/etas)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "London to Paris is 343.556 km in the first. The second, given the same four numbers in the same order, says 12514.8.",
+    "with": "With the places turned into radians and reordered (both latitudes, then both longitudes), and the first answer scaled by 6378.1 / 6371, all six agree.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the distance",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C065": {
+    "record": "C065",
+    "adapters": [
+     "ad:latitude-first-to-longitude-first"
+    ],
+    "functions": [
+     "calculate_azimuth (aradfarahani/Seismology)",
+     "azimuth (mnky9800n/Python-course-materials-for-seismology-students)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "Tehran to Tabriz is 301.9893 degrees in the first. The second, given the numbers in the first one's order, says 161.87.",
+    "with": "With each latitude and longitude swapped on the way in, the two agree for all six pairs.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference in degrees",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C071": {
+    "record": "C071",
+    "adapters": [
+     "ad:earth-radius-6360-to-6371"
+    ],
+    "functions": [
+     "Haversine (brodeau/gonzag)",
+     "haversine (rsamer/lightning-radar)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "London to Paris is 342.9629 km in the first and 343.5561 km in the second.",
+    "with": "Multiplying the first answer by 6371 / 6360 (the two Earth radii) gives the second, for all six pairs.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the distance",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C072": {
+    "record": "C072",
+    "adapters": [
+     "ad:earth-radius-6371.0088-to-6371"
+    ],
+    "functions": [
+     "haversine_km (strangeloopcanon/paleontology_analytics)",
+     "haversine (rsamer/lightning-radar)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "London to Paris is 343.5565 km in the first and 343.5561 km in the second.",
+    "with": "Multiplying the first answer by 6371 / 6371.0088 (the two Earth radii) gives the second, for all six pairs.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the distance",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C073": {
+    "record": "C073",
+    "adapters": [
+     "ad:earth-radius-6371-to-6373"
+    ],
+    "functions": [
+     "haversine (aradfarahani/Seismology)",
+     "globe_distance (waidyanatha/openeew-seismology)"
+    ],
+    "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+    "without": "London to Paris is 343.5561 km in the first and 343.6639 km in the second.",
+    "with": "Multiplying the first answer by 6373 / 6371 (the two Earth radii) gives the second, for all six pairs.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the distance",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C075": {
+    "record": "C075",
+    "adapters": [
+     "ad:semitones-to-decibels"
+    ],
+    "functions": [
+     "frequency_ratio_to_midi_semitones (ideoforms/isobar)",
+     "linear_to_dB (nu-radio/radiotools)"
+    ],
+    "fed": "Six ratios from a half to ten.",
+    "without": "A doubling is 12 in the first (semitones) and 3.0103 in the second (decibels).",
+    "with": "Multiplying the first answer by 0.250858 gives the second for all six ratios.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference in decibels",
+    "verdict": "agrees",
+    "note": "The numbers convert exactly, but a pitch interval and a power ratio are different things. Treat this as a mapping to play with, not a unit conversion."
+   },
+   "C076": {
+    "record": "C076",
+    "adapters": [
+     "ad:turn-the-sign-over"
+    ],
+    "functions": [
+     "mse_to_psnr (kaist-ami/Paint-it)",
+     "linear_to_dB (nu-radio/radiotools)"
+    ],
+    "fed": "Six values from 0.003 to 2.",
+    "without": "For 0.01 the first gives 20 and the second -20.",
+    "with": "With the sign turned over, all six agree.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference in decibels",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C079": {
+    "record": "C079",
+    "adapters": [
+     "ad:signed-to-unsigned-16-bit"
+    ],
+    "functions": [
+     "float32_to_int16 (david-rx/BioLingual)",
+     "normalized_to_uint16 (mesoSPIM/mesoSPIM-control)"
+    ],
+    "fed": "2,001 evenly spaced loudness values from -1 to 1. The second function was given the same values moved onto its own 0-to-1 range.",
+    "without": "The first fills -32767 to 32767, the second 0 to 65535, so straight across they are about 32,767 apart.",
+    "with": "Adding 32,767 to the first answer matches the second exactly for 749 of the 2,001 values, is one step out for 1,001 and two steps out for 251. It cannot be made exact: one function cuts off the fraction, the other rounds, and the two scales are 65,534 and 65,535 steps long.",
+    "cases": 2001,
+    "closeness": "to within 2",
+    "measure": "largest difference in steps out of 65,535",
+    "verdict": "close, not exact",
+    "note": ""
+   },
+   "C080": {
+    "record": "C080",
+    "adapters": [
+     "ad:perspective-degrees-rows-to-radians-list"
+    ],
+    "functions": [
+     "perspective (glumpy/glumpy)",
+     "makePerspectiveMatrix4 (rabbit-ear/rabbit-ear)"
+    ],
+    "fed": "",
+    "without": "",
+    "with": "",
+    "cases": 0,
+    "closeness": "",
+    "measure": "",
+    "verdict": "not run",
+    "note": "The second function is JavaScript and this script runs Python only. The sheet's own record says the two hold the same sixteen numbers once the angle is converted."
+   },
+   "C105": {
+    "record": "C105",
+    "adapters": [
+     "ad:rock-units-to-si"
+    ],
+    "functions": [
+     "lame_mu (fatiando/fatiando)",
+     "msat (agilescientific/in-bruges)"
+    ],
+    "fed": "Six rocks, each given as a shear-wave speed and a density.",
+    "without": "For 2.4 km/s and 2.65 g/cc the second gives 15.264. The first, given the same rock as 2400 m/s and 2650 kg/m3, gives 1.5264e+10.",
+    "with": "They are the same sum. The second's answer is in gigapascals when fed km/s and g/cc; times 1,000,000,000 it equals the first's answer in pascals, for all six rocks.",
+    "cases": 6,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference as a fraction of the stiffness",
+    "verdict": "agrees",
+    "note": ""
+   },
+   "C112": {
+    "record": "C112",
+    "adapters": [
+     "ad:bell-width"
+    ],
+    "functions": [
+     "gaussian (fatiando/fatiando)",
+     "gaussian_1d (mesoSPIM/mesoSPIM-control)"
+    ],
+    "fed": "Three bell curves (different centres and widths), each sampled at 41 points.",
+    "without": "Given the same width they differ by up to 0.25 of the curve's height.",
+    "with": "With the first one's width divided by the square root of 2 before it goes into the second, the curves are the same.",
+    "cases": 3,
+    "closeness": "to 13 decimal places",
+    "measure": "largest difference in the curve's height",
+    "verdict": "agrees",
+    "note": ""
+   }
+  }
+ }
 };

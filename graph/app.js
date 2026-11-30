@@ -25,11 +25,46 @@
   const nodeById = new Map(G.nodes.map((n) => [n.id, n]));
   const recordById = new Map(G.edges.map((e) => [e.id, e]));
   const shelfNames = G.nodes.filter((n) => n.type === "shelf").map((n) => n.label);
+
+  // The hand-written vocabulary (data/concepts.json, folded in by build_graph.py). It is kept apart
+  // from the sheet's records everywhere on this page: its own views, its own thin grey lines, its own cards.
+  const C = G.curated || null;
+  const HOME = { concept: "concepts", quantity: "conventions", convention: "conventions", adapter: "conventions" };
+  const WORD = { concept: "shared idea", quantity: "quantity", convention: "way of writing", adapter: "adapter" };
+  const CURATED_COLOUR = { concept: "#d5dbe8", quantity: "#e9d8a6", convention: "#8f9bb3", adapter: "#1b1e25" };
+  const TIES = {
+    member: "belongs to (not a checked connection)",
+    does: "hand-written, not a checked connection: this function works this out",
+    uses: "hand-written, not a checked connection: this function needs this as its input",
+    way: "hand-written: one way of writing this quantity down",
+    gives: "hand-written, not a checked connection: the function's answer is written this way",
+    takes: "hand-written, not a checked connection: the function expects its input written this way",
+    adapt: "hand-written: a conversion between two ways of writing the same thing",
+  };
+  const ADAPTER_STATE = {
+    agrees: "agreed when tried on the real functions", part: "works only in part", close: "close but never exact",
+    notrun: "not run here", catalogue: "done by a function already in the catalogue", none: "not tried",
+  };
+  if (C) for (const list of [C.concepts, C.quantities, C.conventions, C.adapters]) for (const item of list) nodeById.set(item.id, item);
+  const described = (id) => (C && C.functions[id]) || null;
+  const curatedView = () => state.view === "concepts" || state.view === "conventions";
+  const short = (repo) => repo.split("/").pop();
+
+  function adapterState(adapter) {
+    const verdicts = adapter.tried_on.map((record) => C.checks[record].verdict);
+    if (!verdicts.length) return adapter.done_by.length ? "catalogue" : "none";
+    if (verdicts.includes("agrees in part")) return "part";
+    if (verdicts.includes("close, not exact")) return "close";
+    if (verdicts.every((v) => v === "not run")) return "notrun";
+    return "agrees";
+  }
+
   const defaults = () => ({ view: "repos", shelves: false, kinds: new Set(Object.keys(KINDS)), run: true, read: true, cross: false, shelf: "", focus: null, only: null, table: false });
   let state = defaults();
   let selected = null;            // { type: "node" | "records", id, records }
   let query = "";
-  const positions = new Map();
+  const positionsByView = {};     // each view keeps its own layout
+  const positions = () => (positionsByView[state.view] = positionsByView[state.view] || new Map());
   const pinned = new Set();
   let kept = loadKept();
   let cy = null;
@@ -85,12 +120,42 @@
     const records = G.edges.filter(passes);
     const nodes = new Map();
     const edges = [];
+    const curated = curatedView() && C;
     const addNode = (id) => {
       if (nodes.has(id)) return;
       const n = nodeById.get(id);
-      nodes.set(id, { data: { id, label: n.label, type: n.type, colour: n.type === "shelf" ? "#3a4050" : shelfColour(n.shelf), full: n.repository || n.label } });
+      const data = { id, label: n.label, type: n.type, full: n.repository || n.label,
+        colour: CURATED_COLOUR[n.type] || (n.type === "shelf" ? "#3a4050" : shelfColour(n.shelf)) };
+      if (n.type === "function" && curated) data.label = n.label + " · " + short(n.repository);
+      if (n.type === "adapter") data.state = adapterState(n);
+      nodes.set(id, { data });
     };
-    if (state.view === "repos") {
+    const tie = (id, source, target, css) => edges.push({ data: { id, source, target, css, width: 1.2 } });
+    let shown = records;
+    if (curated) {
+      if (state.view === "concepts") {
+        for (const k of C.concepts) {
+          addNode(k.id);
+          for (const f of k.functions) { addNode(f.id); tie("idea:" + k.id + ">" + f.id, k.id, f.id, f.role); }
+        }
+      } else {
+        for (const q of C.quantities) addNode(q.id);
+        for (const c of C.conventions) {
+          addNode(c.id);
+          tie("way:" + c.id, c.quantity, c.id, "way");
+          for (const f of c.given_by) { addNode(f); tie("gives:" + f + ">" + c.id, f, c.id, "gives"); }
+          for (const f of c.taken_by) { addNode(f); tie("takes:" + c.id + ">" + f, c.id, f, "takes"); }
+        }
+        for (const a of C.adapters) {
+          addNode(a.id);
+          tie("from:" + a.id, a.from, a.id, "adapt");
+          tie("to:" + a.id, a.id, a.to, "adapt");
+        }
+      }
+      // Only the sheet's records between functions that are in the vocabulary are drawn here.
+      shown = records.filter((r) => nodes.has(r.source) && nodes.has(r.target));
+      for (const r of shown) edges.push({ data: { id: r.id, source: r.source, target: r.target, kind: r.kind, records: [r.id], width: 2.5, css: KINDS[r.kind].css } });
+    } else if (state.view === "repos") {
       const lines = new Map();
       for (const r of records) {
         let a = r.repository_a, b = r.repository_b;
@@ -116,7 +181,7 @@
         edges.push({ data: { id: r.id, source: r.source, target: r.target, kind: r.kind, records: [r.id], width: 2.5, css: KINDS[r.kind].css } });
       }
     }
-    if (state.shelves) {
+    if (state.shelves && !curated) {
       for (const [id, n] of [...nodes]) {
         if (n.data.type !== "repository") continue;
         const shelf = "shelf:" + nodeById.get(id).shelf;
@@ -135,7 +200,7 @@
       for (const id of [...nodes.keys()]) if (!near.has(id)) nodes.delete(id);
     }
     const kept_edges = edges.filter((e) => nodes.has(e.data.source) && nodes.has(e.data.target));
-    return { nodes: [...nodes.values()], edges: kept_edges, records };
+    return { nodes: [...nodes.values()], edges: kept_edges, records: shown };
   }
 
   // ---- the web itself ---------------------------------------------------------------------------------
@@ -147,10 +212,27 @@
       "border-width": 1, "border-color": "#14161b" } },
     { selector: 'node[type = "function"]', style: { shape: "round-rectangle", width: 14, height: 14, "font-size": 10, "font-family": "ui-monospace, Consolas, monospace" } },
     { selector: 'node[type = "shelf"]', style: { shape: "hexagon", width: 30, height: 30, color: "#9aa1ad", "font-size": 12, "border-color": "#9aa1ad" } },
+    // The hand-written vocabulary: its own shapes, so it is never taken for a repository or a function.
+    { selector: 'node[type = "concept"]', style: { shape: "round-octagon", width: 34, height: 34, color: "#ffffff", "font-size": 17, "font-weight": "bold", "min-zoomed-font-size": 4,
+      "text-wrap": "wrap", "text-max-width": 230, "text-valign": "center", "text-outline-width": 3 } },
+    { selector: 'node[type = "quantity"]', style: { shape: "diamond", width: 38, height: 38, color: "#ffffff", "font-size": 19, "font-weight": "bold", "min-zoomed-font-size": 4,
+      "text-wrap": "wrap", "text-max-width": 200, "text-valign": "center", "text-outline-width": 3 } },
+    { selector: 'node[type = "convention"]', style: { shape: "barrel", width: 28, height: 18, color: "#dfe2ea", "font-size": 11, "min-zoomed-font-size": 6, "text-wrap": "wrap", "text-max-width": 150 } },
+    { selector: 'node[type = "adapter"]', style: { shape: "round-triangle", width: 20, height: 20, color: "#b9c0cf", "font-size": 10, "min-zoomed-font-size": 6, "border-width": 3, "border-color": "#9aa1ad",
+      "text-wrap": "wrap", "text-max-width": 130 } },
+    { selector: 'node[state = "agrees"]', style: { "border-color": "#5fd38d" } },
+    { selector: 'node[state = "catalogue"]', style: { "border-color": "#6aa9ff" } },
+    { selector: 'node[state = "part"], node[state = "close"]', style: { "border-color": "#f2b84b", "border-style": "dashed" } },
+    { selector: 'node[state = "notrun"], node[state = "none"]', style: { "border-color": "#9aa1ad", "border-style": "dotted" } },
     { selector: "node.pinned", style: { "border-width": 3, "border-color": "#ffd166" } },
     { selector: "node.match", style: { "border-width": 4, "border-color": "#ffffff" } },
     { selector: "edge", style: { width: "data(width)", "curve-style": "bezier", "line-color": "#555c66", opacity: 0.85, "arrow-scale": 1.1 } },
     { selector: 'edge[css = "member"]', style: { width: 1, "line-style": "dotted", "line-color": "#555c66", opacity: 0.55 } },
+    { selector: 'edge[css = "does"]', style: { width: 1.2, "line-color": "#8a93a3", opacity: 0.6 } },
+    { selector: 'edge[css = "uses"]', style: { width: 1.2, "line-color": "#8a93a3", "line-style": "dashed", opacity: 0.6 } },
+    { selector: 'edge[css = "way"]', style: { width: 1, "line-color": "#6c7484", "line-style": "dotted", opacity: 0.7 } },
+    { selector: 'edge[css = "gives"], edge[css = "takes"]', style: { width: 1.3, "line-color": "#8a93a3", "target-arrow-shape": "vee", "target-arrow-color": "#8a93a3", opacity: 0.7 } },
+    { selector: 'edge[css = "adapt"]', style: { width: 1.6, "line-color": "#d5dbe8", "line-style": "dashed", "target-arrow-shape": "triangle", "target-arrow-color": "#d5dbe8", opacity: 0.8 } },
     { selector: 'edge[css = "feeds"]', style: { "line-color": "#5fd38d", "target-arrow-color": "#5fd38d", "target-arrow-shape": "triangle" } },
     { selector: 'edge[css = "same"]', style: { "line-color": "#6aa9ff" } },
     { selector: 'edge[css = "convention"]', style: { "line-color": "#f2b84b", "line-style": "dashed" } },
@@ -162,19 +244,84 @@
   ];
 
   function startPosition(id) {
-    if (positions.has(id)) return { ...positions.get(id) };
+    if (positions().has(id)) return { ...positions().get(id) };
     const n = nodeById.get(id);
+    if (HOME[n.type]) {
+      const turn = hash(id) * 2 * Math.PI, out = 120 + 320 * hash(id + "r");
+      return { x: Math.cos(turn) * out, y: Math.sin(turn) * out };
+    }
     const shelf = n.type === "shelf" ? n.label : n.shelf;
     const angle = (Math.max(0, shelfNames.indexOf(shelf)) / shelfNames.length) * 2 * Math.PI;
     const reach = n.type === "shelf" ? 260 : 420 + 220 * hash(id);
     return { x: Math.cos(angle + (hash(id + "a") - 0.5) * 0.5) * reach, y: Math.sin(angle + (hash(id + "b") - 0.5) * 0.5) * reach };
   }
 
+  // The vocabulary views are laid out by rule, not by a force simulation: one cluster per shared idea,
+  // or one per quantity with its ways of writing it on a ring, the functions outside and the adapters between.
+  function vocabularyLayout() {
+    const at = new Map();
+    const ring = (cx, cy0, r, angle) => ({ x: cx + r * Math.cos(angle), y: cy0 + r * Math.sin(angle) });
+    // As many columns as make the whole grid roughly the shape of the drawing area.
+    const shape = ($("cy").clientWidth || 900) / ($("cy").clientHeight || 700);
+    const across = (count, wide, tall) => Math.max(2, Math.min(count, Math.round(Math.sqrt(count * shape * (tall / wide)))));
+    if (state.view === "concepts") {
+      const wide = 370, tall = 340, columns = across(C.concepts.length, wide, tall);
+      C.concepts.forEach((k, i) => {
+        const cx = (i % columns) * wide, cy0 = Math.floor(i / columns) * tall;
+        at.set(k.id, { x: cx, y: cy0 });
+        k.functions.forEach((f, j) => at.set(f.id, ring(cx, cy0, 115, -Math.PI / 2 + (2 * Math.PI * j) / k.functions.length)));
+      });
+      return at;
+    }
+    const quantityOf = (convention) => nodeById.get(convention).quantity;
+    const homeOf = (f) => { const d = described(f); return quantityOf(d.gives || d.takes[0]); };
+    const wide = 820, tall = 760, columns = across(C.quantities.length, wide, tall);
+    C.quantities.forEach((q, i) => {
+      const cx = (i % columns) * wide, cy0 = Math.floor(i / columns) * tall;
+      const count = q.conventions.length, inner = 70 + 25 * count;
+      at.set(q.id, { x: cx, y: cy0 });
+      const angle = new Map(q.conventions.map((id, j) => [id, -Math.PI / 2 + (2 * Math.PI * j) / count]));
+      for (const id of q.conventions) at.set(id, ring(cx, cy0, inner, angle.get(id)));
+      const groups = new Map();           // functions that live here, grouped by which of these conventions they touch
+      for (const id of q.conventions) {
+        const c = nodeById.get(id);
+        for (const f of [...c.given_by, ...c.taken_by]) {
+          if (homeOf(f) !== q.id) continue;
+          const touched = q.conventions.filter((x) => nodeById.get(x).given_by.includes(f) || nodeById.get(x).taken_by.includes(f)).join("|");
+          if (!groups.has(touched)) groups.set(touched, new Set());
+          groups.get(touched).add(f);
+        }
+      }
+      for (const [touched, members] of groups) {
+        const ids = touched.split("|");
+        const middle = Math.atan2(ids.reduce((s, id) => s + Math.sin(angle.get(id)), 0), ids.reduce((s, id) => s + Math.cos(angle.get(id)), 0));
+        const fan = Math.min(Math.PI / count, 0.8) * 0.85;
+        [...members].forEach((f, j, all) => at.set(f, ring(cx, cy0, inner + (ids.length > 1 ? 70 : 115) + (j % 2) * 34,
+          middle + (all.length === 1 ? 0 : (j / (all.length - 1) - 0.5) * 2 * fan))));
+      }
+      const between = new Map();
+      for (const a of C.adapters.filter((x) => x.quantity === q.id)) {
+        const key = [a.from, a.to].sort().join("|"), nth = between.get(key) || 0;
+        between.set(key, nth + 1);
+        // Half way between the two ways of writing, nudged clear of the quantity's name in the middle
+        // and of a second adapter between the same pair.
+        const p = at.get(a.from), r = at.get(a.to), dx = r.x - p.x, dy = r.y - p.y, length = Math.hypot(dx, dy) || 1;
+        const mx = (p.x + r.x) / 2, my = (p.y + r.y) / 2, out = Math.hypot(mx - cx, my - cy0);
+        const side = (nth % 2 ? -1 : 1) * (out < 20 ? 85 : 30) * (1 + Math.floor(nth / 2));
+        const push = out < 20 ? 0 : 38;
+        at.set(a.id, { x: mx + ((mx - cx) / (out || 1)) * push - (dy / length) * (out < 20 || nth ? side : 0),
+          y: my + ((my - cy0) / (out || 1)) * push + (dx / length) * (out < 20 || nth ? side : 0) });
+      }
+    });
+    return at;
+  }
+
   function draw(relayout) {
     const built = buildElements();
     lastBuilt = built;
-    const fresh = built.nodes.filter((n) => !positions.has(n.data.id)).length;
-    for (const n of built.nodes) n.position = startPosition(n.data.id);
+    const byRule = curatedView() && C ? vocabularyLayout() : null;
+    const fresh = byRule ? 0 : built.nodes.filter((n) => !positions().has(n.data.id)).length;
+    for (const n of built.nodes) n.position = byRule && !positions().has(n.data.id) && byRule.has(n.data.id) ? byRule.get(n.data.id) : startPosition(n.data.id);
     if (!cy) {
       cy = cytoscape({ container: $("cy"), elements: [], style: STYLE, minZoom: 0.08, maxZoom: 4 });
       window.fRoundCy = cy;      // for looking at the page from the browser's console
@@ -193,10 +340,13 @@
     cy.add(built.nodes);
     cy.add(built.edges);
     cy.nodes().forEach((n) => { if (pinned.has(n.id())) n.addClass("pinned"); });
-    if (relayout || fresh > 0) {
+    if (byRule) {
+      cy.fit(undefined, 40);
+      remember();
+    } else if (relayout || fresh > 0) {
       cy.nodes(".pinned").lock();
       const layout = cy.layout({ name: "cose", animate: "end", animationDuration: 500, randomize: false, fit: true, padding: 40,
-        nodeRepulsion: () => 16000, idealEdgeLength: (edge) => (edge.data("css") === "member" ? 55 : 120), gravity: 0.3, numIter: 2000,
+        nodeRepulsion: () => 16000, idealEdgeLength: (edge) => (edge.data("css") === "member" ? 55 : edge.data("records") ? 120 : 75), gravity: 0.3, numIter: 2000,
         nodeOverlap: 20, componentSpacing: 70, nodeDimensionsIncludeLabels: true });
       layout.one("layoutstop", () => { cy.nodes().unlock(); remember(); mark(); });
       layout.run();
@@ -209,7 +359,8 @@
   }
 
   function remember() {
-    cy.nodes().forEach((n) => positions.set(n.id(), { ...n.position() }));
+    const held = positions();
+    cy.nodes().forEach((n) => held.set(n.id(), { ...n.position() }));
   }
 
   function describe(target) {
@@ -217,17 +368,24 @@
       const n = nodeById.get(target.id());
       if (n.type === "repository") return n.repository + " · " + n.shelf + " · " + n.connections.length + " connections";
       if (n.type === "function") return n.label + " in " + n.repository + " · " + n.file;
+      if (n.type === "concept") return "Shared idea (hand-written): " + n.label + " · " + n.functions.length + " functions";
+      if (n.type === "quantity") return "Quantity (hand-written): " + n.label + " · written down " + n.conventions.length + " ways";
+      if (n.type === "convention") return "One way of writing “" + nodeById.get(n.quantity).label + "”: " + n.label;
+      if (n.type === "adapter") return "Adapter (hand-written): " + n.label + " · " + ADAPTER_STATE[adapterState(n)];
       return "Shelf: " + n.label + " · " + n.repositories.length + " repositories here";
     }
     const records = target.data("records");
-    if (!records) return "belongs to (not a checked connection)";
+    if (!records) return TIES[target.data("css")] || TIES.member;
     return target.data("kind") + " · " + records.join(", ");
   }
 
   function status(built) {
     const lines = built.edges.filter((e) => e.data.records).length;
+    const about = state.view === "concepts" ? " Octagons are hand-written shared ideas; thin grey lines are not checked connections."
+      : state.view === "conventions" ? " Diamonds are quantities, barrels the ways of writing them, triangles the adapters between: all hand-written."
+      : "";
     $("status").textContent = built.records.length + " of " + G.edges.length + " checked connections shown, as " + lines + " lines between " + built.nodes.length + " dots."
-      + (state.only ? " Showing one starting point only." : "") + " Drag a dot to pin it; double-click to let it go.";
+      + about + (state.only ? " Showing one starting point only." : "") + " Drag a dot to pin it; double-click to let it go.";
   }
 
   // Dim everything that is not the selection, its neighbours, or a search match.
@@ -257,10 +415,18 @@
 
   function choose(what, centre) {
     selected = what;
-    if (what && what.type === "node" && nodeById.get(what.id).type === "function" && state.view !== "functions") {
-      state.view = "functions";
-      syncControls();
-      draw(false);
+    if (what && what.type === "node") {
+      // If the thing asked for is not in the current view, go to the view it lives in.
+      const type = nodeById.get(what.id).type;
+      const present = lastBuilt && lastBuilt.nodes.some((n) => n.data.id === what.id);
+      const home = HOME[type] || (state.view === "repos" && type !== "function" ? "repos" : "functions");
+      if (!present && home !== state.view) {
+        state.view = home;
+        state.focus = null;
+        if (HOME[type]) state.only = null;
+        syncControls();
+        draw(true);
+      }
     }
     if (what && cy && centre) {
       const target = what.type === "node" ? cy.getElementById(what.id)
@@ -278,6 +444,12 @@
   function chooseRecord(id, centre) {
     if (!passes(recordById.get(id))) {            // a record hidden by the filters is shown anyway when asked for by name
       state = { ...defaults(), view: state.view, shelves: state.shelves, table: state.table };
+      syncControls();
+      draw(true);
+    }
+    if (lastBuilt && !lastBuilt.records.some((r) => r.id === id)) {   // not in the vocabulary views: show it among the functions
+      state.view = "functions";
+      state.focus = null;
       syncControls();
       draw(true);
     }
@@ -332,18 +504,153 @@
         el("dd", { text: record.data_flow ? (record.kind === "Inverse pair" ? "As a round trip, within what was tested." : "Yes, in the case that was tested.")
           : "No. It says how two things relate; it is not output going into input." }),
       ]),
+      checkCard(record.id),
       el("button", { type: "button", class: "keep", text: isKept ? "Stop keeping" : "Keep for later",
         on: { click: () => { toggleKept(record.id); inspect(); } } }),
     ]);
   }
 
+  // ---- cards for the hand-written vocabulary ---------------------------------------------------------
+
+  const pick = (id, text) => el("button", { type: "button", text: text || nodeById.get(id).label, on: { click: () => choose({ type: "node", id }, true) } });
+  const functionList = (ids) => el("ul", { class: "results" }, ids.map((id) => {
+    const n = nodeById.get(id);
+    return el("li", {}, [el("button", { type: "button", on: { click: () => choose({ type: "node", id }, true) } },
+      [el("code", { text: n.label }), el("span", { class: "muted small", text: "  " + n.repository + " · " + n.shelf })])]);
+  }));
+  const pickList = (ids, extra) => el("ul", { class: "results" }, ids.map((id) => el("li", {}, [el("button", { type: "button",
+    on: { click: () => choose({ type: "node", id }, true) } }, [el("span", { text: nodeById.get(id).label }), el("span", { class: "muted small", text: extra ? "  " + extra(nodeById.get(id)) : "" })])])));
+  const byHand = () => el("p", { class: "muted small", text: "Hand-written by " + C.written_by + " on " + C.written
+    + ", from the sheet and from reading the functions' code. Not part of the checked sheet, and not reviewed by the repository's owner." });
+
+  function checkCard(record) {
+    const check = C && C.checks[record];
+    if (!check) return null;
+    const ran = check.verdict !== "not run";
+    const row = (title, text) => (text ? [el("dt", { text: title }), el("dd", { text })] : []);
+    return el("div", { class: "card proposed" }, [
+      el("h4", {}, [el("span", { text: "Adapter tried on " + record }), el("span", { class: "chip verdict-" + check.verdict.replace(/[^a-z]+/g, "-"), text: check.verdict })]),
+      el("div", { class: "muted small", text: "Not on the sheet. A hand-written conversion, tried on the two real functions by graph/check_adapters.py." }),
+      el("div", { class: "row adapters" }, check.adapters.map((id) => pick(id))),
+      el("dl", {}, [
+        ...row("What was fed in", check.fed),
+        ...row("Fed straight across", check.without),
+        ...row("With the adapter", check.with),
+        ...(ran ? row("How closely they agree", check.closeness + " (" + check.measure + "), over " + check.cases + (check.cases === 1 ? " case" : " cases")) : []),
+        ...row(ran ? "Note" : "Why not", check.note),
+      ]),
+    ]);
+  }
+
+  function functionVocabulary(id) {
+    const d = described(id);
+    if (!d) return [];
+    const line = (lead, ids) => el("p", {}, [el("span", { class: "muted", text: lead }), ...ids.map((x) => pick(x))]);
+    return [
+      el("h3", { text: "In the hand-written vocabulary" }),
+      d.concept ? line(d.role === "uses" ? "Needs, as its input: " : "Works out: ", [d.concept]) : null,
+      d.takes.length ? line("Expects its input written as: ", d.takes) : null,
+      d.gives ? line("Gives its answer written as: ", [d.gives]) : null,
+      d.note ? el("p", { text: d.note }) : null,
+      byHand(),
+    ];
+  }
+
+  function inspectCurated(n, box) {
+    if (n.type === "concept") {
+      const ids = (role) => n.functions.filter((f) => f.role === role).map((f) => f.id);
+      const shelves = new Set(n.functions.map((f) => nodeById.get(f.id).shelf));
+      const repos = new Set(n.functions.map((f) => nodeById.get(f.id).repository));
+      box.append(
+        el("h2", { text: n.label }),
+        el("p", { class: "muted", text: "A shared idea · " + n.functions.length + " functions from " + repos.size + " repositories on " + shelves.size + (shelves.size === 1 ? " shelf" : " shelves") }),
+        el("p", { text: n.about }),
+        byHand(),
+        n.quantities.length ? el("h3", { text: "Deals in" }) : null,
+        n.quantities.length ? pickList(n.quantities, (q) => "written down " + q.conventions.length + " ways") : null,
+        el("h3", { text: "Functions that work it out" }), functionList(ids("does")),
+        ids("uses").length ? el("h3", { text: "Functions that need it as input" }) : null,
+        ids("uses").length ? functionList(ids("uses")) : null,
+        el("h3", { text: n.records.length + (n.records.length === 1 ? " checked connection" : " checked connections") + " among these functions" }),
+      );
+      for (const id of n.records) box.append(card(recordById.get(id)));
+    } else if (n.type === "quantity") {
+      box.append(
+        el("h2", { text: n.label }),
+        el("p", { class: "muted", text: "A quantity" + (n.dimension ? " · " + n.dimension : "") }),
+        el("p", { text: n.about }),
+        byHand(),
+        el("h3", { text: "Written down " + n.conventions.length + (n.conventions.length === 1 ? " way" : " ways") }),
+        pickList(n.conventions, (c) => (c.given_by.length + c.taken_by.length) + (c.given_by.length + c.taken_by.length === 1 ? " function" : " functions")),
+      );
+    } else if (n.type === "convention") {
+      box.append(
+        el("h2", { text: n.label }),
+        el("p", {}, [el("span", { class: "muted", text: "One way of writing: " }), pick(n.quantity)]),
+        el("p", { text: n.about }),
+        byHand(),
+        n.given_by.length ? el("h3", { text: "Functions whose answer comes out this way" }) : null,
+        n.given_by.length ? functionList(n.given_by) : null,
+        n.taken_by.length ? el("h3", { text: "Functions that expect their input this way" }) : null,
+        n.taken_by.length ? functionList(n.taken_by) : null,
+        n.adapters_from_here.length ? el("h3", { text: "Conversions from here" }) : null,
+        n.adapters_from_here.length ? pickList(n.adapters_from_here, (a) => "to: " + nodeById.get(a.to).label) : null,
+        n.adapters_to_here.length ? el("h3", { text: "Conversions to here" }) : null,
+        n.adapters_to_here.length ? pickList(n.adapters_to_here, (a) => "from: " + nodeById.get(a.from).label) : null,
+      );
+    } else {
+      const state = adapterState(n);
+      box.append(
+        el("h2", { text: n.label }),
+        el("p", {}, [el("span", { class: "chip state-" + state, text: ADAPTER_STATE[state] })]),
+        el("p", { class: "muted", text: "An adapter · " + n.nature_plain + " · for: " + nodeById.get(n.quantity).label }),
+        el("div", { class: "ends plain" }, [el("div", { class: "end" }, [pick(n.from)]), el("div", { class: "arrow", text: "→" }), el("div", { class: "end" }, [pick(n.to)])]),
+        el("h3", { text: "The rule" }),
+        el("p", { text: n.rule }),
+        n.about ? el("p", { text: n.about }) : null,
+        byHand(),
+        n.done_by.length ? el("h3", { text: "Already done by, in the catalogue" }) : null,
+        n.done_by.length ? functionList(n.done_by) : null,
+        n.sheet_records.length ? el("p", { class: "row" }, [el("span", { class: "muted", text: "The sheet's own records of these: " }),
+          ...n.sheet_records.map((id) => el("button", { type: "button", text: id, on: { click: () => chooseRecord(id, true) } }))]) : null,
+        n.tried_on.length ? el("h3", { text: "Tried on " + n.tried_on.length + (n.tried_on.length === 1 ? " record" : " records") }) : null,
+      );
+      for (const record of n.tried_on) {
+        box.append(checkCard(record), el("p", {}, [el("button", { type: "button", text: "Open record " + record + ": " + recordById.get(record).record["What they share"],
+          on: { click: () => chooseRecord(record, true) } })]));
+      }
+    }
+  }
+
+  function setView(view) {
+    state.view = view;
+    state.focus = null;
+    if (curatedView()) state.only = null;
+    selected = null;
+    syncControls();
+    draw(true);
+    inspect();
+  }
+
   function inspect() {
-    const box = $("inspector");
-    box.replaceChildren();
+    const panel = $("inspector");
+    panel.replaceChildren();
+    const box = { append: (...items) => panel.append(...items.filter(Boolean)) };   // parts that do not apply are left out
     if (!selected) {
+      const n = C && C.counts_not_counted_as_checked_records;
       box.append(
         el("h2", { text: "Pick anything" }),
         el("p", { class: "muted", text: "Each line is a connection someone actually checked. Click a dot or a line to see what was tested, what came out and why it matters." }),
+        C ? el("div", { class: "card proposed" }, [
+          el("h4", {}, [el("span", { text: "Shared ideas, units and adapters" })]),
+          el("div", { class: "muted small", text: "A second layer, written by hand and kept apart from the sheet: " + n.concepts + " shared ideas, " + n.quantities
+            + " quantities written down " + n.conventions + " ways, and " + n.adapters + " conversions between those ways. Of " + n.adapter_checks
+            + " trials of a conversion on the real functions, " + n.by_verdict.agrees + " agreed outright." }),
+          el("div", { class: "row" }, [
+            el("button", { type: "button", class: "keep", text: "Show shared ideas", on: { click: () => setView("concepts") } }),
+            el("button", { type: "button", class: "keep", text: "Show units and conventions", on: { click: () => setView("conventions") } }),
+          ]),
+        ]) : null,
         el("h3", { text: "Starting points" }),
         ...SEEDS.map((seed) => el("div", { class: "card" }, [
           el("h4", {}, [el("span", { text: seed.title })]),
@@ -353,7 +660,7 @@
         ])),
         el("h3", { text: "Reading the lines" }),
         ...Object.entries(KINDS).map(([kind, k]) => el("p", { class: "small" }, [chip(kind), el("span", { class: "muted", text: "  " + k.plain + "." })])),
-        el("p", { class: "muted small", text: "Thin grey dotted lines only say what belongs to what. They are not checked connections and are never counted as one." }),
+        el("p", { class: "muted small", text: "Thin grey lines only say what belongs to what, or come from the hand-written layer. They are not checked connections and are never counted as one." }),
       );
       return;
     }
@@ -364,6 +671,7 @@
       return;
     }
     const n = nodeById.get(selected.id);
+    if (HOME[n.type]) { inspectCurated(n, box); return; }
     if (n.type === "repository") {
       box.append(
         el("h2", { text: n.repository }),
@@ -382,6 +690,7 @@
         el("p", { class: "muted", text: n.shelf + " · " + n.language }),
         el("p", {}, [link(n.file + (n.line ? ", line " + n.line : ""), n.source_url), n.berry ? el("span", { class: "muted", text: " · " }) : null, n.berry ? link("copy kept here", "../" + n.berry) : null]),
         el("p", { class: "muted small", text: "The line number is where the function was when it was copied; the project may have moved on since." }),
+        ...functionVocabulary(n.id),
       );
     } else {
       box.append(el("h2", { text: n.label }), el("p", { class: "muted", text: "A shelf of the catalogue. " + n.repositories.length + " repositories on it have checked connections." }),
@@ -404,7 +713,7 @@
 
   // ---- search ----------------------------------------------------------------------------------------
 
-  const nodeText = (n) => [n.label, n.repository, n.shelf, n.file, n.description].filter(Boolean).join(" ").toLowerCase();
+  const nodeText = (n) => [n.label, n.repository, n.shelf, n.file, n.description, n.about, n.rule, n.dimension].filter(Boolean).join(" ").toLowerCase();
   const recordText = (r) => Object.values(r.record).join(" ").toLowerCase();
   const matches = (text, words) => words.every((w) => text.includes(w));
 
@@ -429,6 +738,14 @@
     for (const r of G.edges.filter((x) => matches(recordText(x), words)).slice(0, 12)) {
       add(r.id, r.record["What they share"], () => chooseRecord(r.id, true));
       shown++;
+    }
+    if (C) {
+      for (const list of [C.concepts, C.quantities, C.conventions, C.adapters]) {
+        for (const n of list.filter((x) => matches(nodeText(x), words)).slice(0, 5)) {
+          add(WORD[n.type], n.label, () => choose({ type: "node", id: n.id }, true));
+          shown++;
+        }
+      }
     }
     if (!shown) list.append(el("li", { class: "muted small", text: "Nothing on the sheet matches." }));
     selected = null;
@@ -512,6 +829,7 @@
   function syncControls() {
     document.querySelectorAll('input[name="view"]').forEach((r) => { r.checked = r.value === state.view; });
     $("shelves").checked = state.shelves;
+    $("shelves").disabled = curatedView();
     $("cross").checked = state.cross;
     $("ev-run").checked = state.run;
     $("ev-read").checked = state.read;
@@ -535,7 +853,15 @@
       ]));
     }
     for (const name of shelfNames) $("shelf").append(el("option", { value: name, text: name }));
-    document.querySelectorAll('input[name="view"]').forEach((r) => r.addEventListener("change", () => { state.view = r.value; selected = null; draw(true); inspect(); }));
+    document.querySelectorAll('input[name="view"]').forEach((r) => {
+      if (!C && (r.value === "concepts" || r.value === "conventions")) r.disabled = true;
+      r.addEventListener("change", () => setView(r.value));
+    });
+    if (C) {
+      const n = C.counts_not_counted_as_checked_records;
+      $("vocabulary-note").textContent = "The last two are a hand-written layer, not checked records: " + n.concepts + " ideas, " + n.conventions + " ways of writing "
+        + n.quantities + " quantities, " + n.adapters + " adapters.";
+    }
     $("shelves").addEventListener("change", (e) => { state.shelves = e.target.checked; draw(true); });
     $("cross").addEventListener("change", (e) => { state.cross = e.target.checked; draw(false); });
     $("ev-run").addEventListener("change", (e) => { state.run = e.target.checked; draw(false); });
@@ -551,10 +877,10 @@
     $("hop2").addEventListener("click", hop(2));
     $("hopall").addEventListener("click", hop(0));
     $("fit").addEventListener("click", () => cy.fit(undefined, 40));
-    $("relayout").addEventListener("click", () => { positions.clear(); draw(true); });
+    $("relayout").addEventListener("click", () => { positions().clear(); draw(true); });
     $("unpin").addEventListener("click", () => { pinned.clear(); cy.nodes().removeClass("pinned"); });
     $("reset").addEventListener("click", () => {
-      state = defaults(); selected = null; positions.clear(); pinned.clear(); $("search").value = ""; query = ""; $("results").replaceChildren();
+      state = defaults(); selected = null; for (const view of Object.keys(positionsByView)) delete positionsByView[view]; pinned.clear(); $("search").value = ""; query = ""; $("results").replaceChildren();
       syncControls(); draw(true); choose(null);
     });
     $("tab-graph").addEventListener("click", () => { state.table = false; syncControls(); cy.resize(); cy.fit(undefined, 40); });
@@ -573,8 +899,13 @@
   syncControls();
   renderKept();
   draw(true);
-  const asked = decodeURIComponent(location.hash.slice(1));
-  if (recordById.has(asked)) chooseRecord(asked, true);
-  else if (nodeById.has(asked)) choose({ type: "node", id: asked }, true);
-  else choose(null);
+  function fromAddress() {
+    let asked = "";
+    try { asked = decodeURIComponent(location.hash.slice(1)); } catch (problem) { /* a mangled address selects nothing */ }
+    if (recordById.has(asked)) chooseRecord(asked, true);
+    else if (nodeById.has(asked)) choose({ type: "node", id: asked }, true);
+    else choose(null);
+  }
+  fromAddress();
+  window.addEventListener("hashchange", fromAddress);
 })();

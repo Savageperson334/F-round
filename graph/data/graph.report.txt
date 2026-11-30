@@ -1,4 +1,4 @@
-F-round graph, schema 1
+F-round graph, schema 2
 built from data/F_ROUND_CONNECTIONS.csv (121 rows, sha256 3825cf71ee41...)
        and data/F_ROUND_MASTER_4100.csv (4169 rows, sha256 56bd2c9e5643...)
 
@@ -21,3 +21,16 @@ The plan's named records:
   ok   C059: Same word, different quantity, usable as data flow: False
 
 0 warnings
+
+Hand-written vocabulary (graph/data/concepts.json, written 2026-11-30 by Claude).
+Not part of the sheet; none of it is counted above.
+  18 shared ideas, 12 quantities, 37 ways of writing them down, 26 adapters between those
+  65 of the 174 functions on the sheet are described
+  6 adapters are done by a function already in the catalogue
+Adapter checks (graph/data/adapters.checked.json): 20 records
+  agrees            17
+  agrees in part    1
+  close, not exact  1
+  not run           1
+  19 of the sheet's 30 'Same quantity, different convention' records have an adapter check
+  without one: C013, C014, C028, C035, C038, C051, C062, C074, C077, C095, C100

@@ -1,0 +1,371 @@
+{
+ "schema": 1,
+ "about": "Each proposed adapter tried on the real functions it sits between. Written by graph/check_adapters.py; not part of the connections sheet.",
+ "connections_sha256": "3825cf71ee4151464a3d7a6fe32afce142abbb574bba5da2cfa893c469f64171",
+ "checks": [
+  {
+   "record": "C002",
+   "adapters": [
+    "ad:degrees-to-radians"
+   ],
+   "functions": [
+    "calculate_azimuth (aradfarahani/Seismology)",
+    "radiation_weights_p (hvasbath/beat)"
+   ],
+   "fed": "A station due north of the earthquake and one due east of it, where the six weights are known in advance, plus Tehran to Tabriz. Ray leaving at 60 degrees.",
+   "without": "The due-east bearing of 90 fed straight in gives [0.1506, 0.5994, 0.25, -0.6009, -0.388, 0.7742]; the first weight should be 0. For Tehran to Tabriz, 5 of the 6 weights change and 2 change sign.",
+   "with": "With degrees turned into radians both stations give the known weights, e.g. due east [0, 0.75, 0.25, 0, 0, 0.866].",
+   "cases": 2,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference from the known weights",
+   "verdict": "agrees",
+   "note": "The known weights assume the second function's first axis is north, as is usual in seismology; its code does not say."
+  },
+  {
+   "record": "C003",
+   "adapters": [
+    "ad:compass-to-maths-angle"
+   ],
+   "functions": [
+    "calculate_azimuth (aradfarahani/Seismology)",
+    "get_lorentzforce_vector (nu-radio/radiotools)"
+   ],
+   "fed": "A level direction pointing due north, then due east, with the magnetic field set straight up. In the second function's own frame (x east, y north) the push must then point due east, then due south.",
+   "without": "The due-north bearing of 0 fed straight in gives a push of [0, -1, 0]: due south, which is wrong.",
+   "with": "Converted (a quarter turn minus the bearing, in radians) the pushes are [1, 0, 0] and [0, -1, 0]: east, then south.",
+   "cases": 2,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference from the known direction",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C006",
+   "adapters": [
+    "ad:swap-x-and-y"
+   ],
+   "functions": [
+    "spheric_to_cartesian (glumpy/glumpy)",
+    "cartesian_from_polar (hvasbath/beat)"
+   ],
+   "fed": "Six pairs of angles, radius 1, the same pair given to both.",
+   "without": "Straight across they differ by up to 1.25. One pair gives [0.5334, -0.714, 0.4536] in the first and [-0.714, 0.5334, 0.4536] in the second.",
+   "with": "With the first two numbers of the first answer swapped, all six agree.",
+   "cases": 6,
+   "closeness": "to 7 decimal places",
+   "measure": "largest difference in any coordinate",
+   "verdict": "agrees",
+   "note": "The first function stores single-precision numbers, so agreement stops at about seven figures."
+  },
+  {
+   "record": "C008",
+   "adapters": [
+    "ad:angle-from-vertical"
+   ],
+   "functions": [
+    "to_polar (ericmjl/nxviz)",
+    "polar2cart (guaix-ucm/megara-tools)"
+   ],
+   "fed": "Six points on a flat sheet, each turned into a distance and an angle by the first function, then back into x and y by the second.",
+   "without": "Straight across, (-3, 4) comes back as [4, -3].",
+   "with": "With the angle replaced by a quarter turn minus the angle, every point comes back where it started; (-3, 4) returns as [-3, 4].",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest distance from the starting point",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C010",
+   "adapters": [
+    "ad:degrees-to-radians",
+    "ad:north-east-down-to-east-north-up"
+   ],
+   "functions": [
+    "dircos (fatiando/fatiando)",
+    "get_magnetic_field_vector_from_inc (nu-radio/radiotools)"
+   ],
+   "fed": "Six magnetic field directions given as a dip angle and a compass angle, in degrees.",
+   "without": "For dip 67 and compass 2 the first gives [0.3905, 0.01364, 0.9205]. The second, given the same two numbers as radians, gives [0.01364, 0.3905, 0.9205]: the first two swapped, the third the same number with the opposite meaning.",
+   "with": "Treating the first answer as north, east, down and the second as east, north, up, they describe the same arrow once the dip's sign is turned over on the way in: all six agree.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in any coordinate",
+   "verdict": "agrees",
+   "note": "The second function does not say which way its dip angle counts. This check shows it must count upwards for its answer to be east, north, up."
+  },
+  {
+   "record": "C017",
+   "adapters": [
+    "ad:drop-the-distance"
+   ],
+   "functions": [
+    "cart2sph (davofis/computational_seismology)",
+    "cartesian_to_spherical (nu-radio/radiotools)"
+   ],
+   "fed": "Six points in space: three with positive x, three with negative x.",
+   "without": "The first answers distance, angle from the vertical, angle round the horizon; the second leaves the distance out.",
+   "with": "With the distance dropped, the three points with positive x agree. The three with negative x do not: for (-1, 1, 1) the horizon angle is -0.7854 in the first and 2.356 in the second, exactly half a turn apart, and the same happens for the other two.",
+   "cases": 3,
+   "closeness": "exactly",
+   "measure": "largest difference in either angle, positive x only",
+   "verdict": "agrees in part",
+   "note": "No adapter can repair the negative-x side: the first function cannot tell which side a point is on."
+  },
+  {
+   "record": "C018",
+   "adapters": [
+    "ad:degrees-to-radians",
+    "ad:reorder-angles"
+   ],
+   "functions": [
+    "cartesian2spherical (xaviermouy/ecosound)",
+    "cartesian_to_spherical (nu-radio/radiotools)"
+   ],
+   "fed": "Six points in space, on both sides of every axis.",
+   "without": "For (-1, 1, 1) the first gives [1.732, 135, 0.9553] (distance, horizon angle in degrees, angle from the vertical in radians); the second gives [0.9553, 2.356].",
+   "with": "With the distance dropped, the horizon angle turned into radians and the two angles put in the other order, all six agree.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in either angle",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C022",
+   "adapters": [
+    "ad:earth-radius-6371-to-6360"
+   ],
+   "functions": [
+    "haversine (aradfarahani/Seismology)",
+    "Haversine (brodeau/gonzag)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "London to Paris is 343.5561 km in the first and 342.9629 km in the second.",
+   "with": "Multiplying the first answer by 6360 / 6371 (the two Earth radii) gives the second, for all six pairs.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C023",
+   "adapters": [
+    "ad:kilometres-to-degrees-of-arc"
+   ],
+   "functions": [
+    "haversine (aradfarahani/Seismology)",
+    "haversine (seisman/HinetPy)",
+    "km2deg (xumi1993/seispy)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "London to Paris is 343.556 (kilometres) in the first and 3.08967 (degrees of arc) in the second.",
+   "with": "The converter is itself in the catalogue: km2deg (xumi1993/seispy). Passing the first answer through it gives the second, for all six pairs.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C024",
+   "adapters": [
+    "ad:places-to-radians-latitudes-first",
+    "ad:earth-radius-6371-to-6378.1"
+   ],
+   "functions": [
+    "haversine (aradfarahani/Seismology)",
+    "haversine (lmizrahi/etas)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "London to Paris is 343.556 km in the first. The second, given the same four numbers in the same order, says 12514.8.",
+   "with": "With the places turned into radians and reordered (both latitudes, then both longitudes), and the first answer scaled by 6378.1 / 6371, all six agree.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C065",
+   "adapters": [
+    "ad:latitude-first-to-longitude-first"
+   ],
+   "functions": [
+    "calculate_azimuth (aradfarahani/Seismology)",
+    "azimuth (mnky9800n/Python-course-materials-for-seismology-students)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "Tehran to Tabriz is 301.9893 degrees in the first. The second, given the numbers in the first one's order, says 161.87.",
+   "with": "With each latitude and longitude swapped on the way in, the two agree for all six pairs.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in degrees",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C071",
+   "adapters": [
+    "ad:earth-radius-6360-to-6371"
+   ],
+   "functions": [
+    "Haversine (brodeau/gonzag)",
+    "haversine (rsamer/lightning-radar)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "London to Paris is 342.9629 km in the first and 343.5561 km in the second.",
+   "with": "Multiplying the first answer by 6371 / 6360 (the two Earth radii) gives the second, for all six pairs.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C072",
+   "adapters": [
+    "ad:earth-radius-6371.0088-to-6371"
+   ],
+   "functions": [
+    "haversine_km (strangeloopcanon/paleontology_analytics)",
+    "haversine (rsamer/lightning-radar)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "London to Paris is 343.5565 km in the first and 343.5561 km in the second.",
+   "with": "Multiplying the first answer by 6371 / 6371.0088 (the two Earth radii) gives the second, for all six pairs.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C073",
+   "adapters": [
+    "ad:earth-radius-6371-to-6373"
+   ],
+   "functions": [
+    "haversine (aradfarahani/Seismology)",
+    "globe_distance (waidyanatha/openeew-seismology)"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "without": "London to Paris is 343.5561 km in the first and 343.6639 km in the second.",
+   "with": "Multiplying the first answer by 6373 / 6371 (the two Earth radii) gives the second, for all six pairs.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C075",
+   "adapters": [
+    "ad:semitones-to-decibels"
+   ],
+   "functions": [
+    "frequency_ratio_to_midi_semitones (ideoforms/isobar)",
+    "linear_to_dB (nu-radio/radiotools)"
+   ],
+   "fed": "Six ratios from a half to ten.",
+   "without": "A doubling is 12 in the first (semitones) and 3.0103 in the second (decibels).",
+   "with": "Multiplying the first answer by 0.250858 gives the second for all six ratios.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in decibels",
+   "verdict": "agrees",
+   "note": "The numbers convert exactly, but a pitch interval and a power ratio are different things. Treat this as a mapping to play with, not a unit conversion."
+  },
+  {
+   "record": "C076",
+   "adapters": [
+    "ad:turn-the-sign-over"
+   ],
+   "functions": [
+    "mse_to_psnr (kaist-ami/Paint-it)",
+    "linear_to_dB (nu-radio/radiotools)"
+   ],
+   "fed": "Six values from 0.003 to 2.",
+   "without": "For 0.01 the first gives 20 and the second -20.",
+   "with": "With the sign turned over, all six agree.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in decibels",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C079",
+   "adapters": [
+    "ad:signed-to-unsigned-16-bit"
+   ],
+   "functions": [
+    "float32_to_int16 (david-rx/BioLingual)",
+    "normalized_to_uint16 (mesoSPIM/mesoSPIM-control)"
+   ],
+   "fed": "2,001 evenly spaced loudness values from -1 to 1. The second function was given the same values moved onto its own 0-to-1 range.",
+   "without": "The first fills -32767 to 32767, the second 0 to 65535, so straight across they are about 32,767 apart.",
+   "with": "Adding 32,767 to the first answer matches the second exactly for 749 of the 2,001 values, is one step out for 1,001 and two steps out for 251. It cannot be made exact: one function cuts off the fraction, the other rounds, and the two scales are 65,534 and 65,535 steps long.",
+   "cases": 2001,
+   "closeness": "to within 2",
+   "measure": "largest difference in steps out of 65,535",
+   "verdict": "close, not exact",
+   "note": ""
+  },
+  {
+   "record": "C080",
+   "adapters": [
+    "ad:perspective-degrees-rows-to-radians-list"
+   ],
+   "functions": [
+    "perspective (glumpy/glumpy)",
+    "makePerspectiveMatrix4 (rabbit-ear/rabbit-ear)"
+   ],
+   "fed": "",
+   "without": "",
+   "with": "",
+   "cases": 0,
+   "closeness": "",
+   "measure": "",
+   "verdict": "not run",
+   "note": "The second function is JavaScript and this script runs Python only. The sheet's own record says the two hold the same sixteen numbers once the angle is converted."
+  },
+  {
+   "record": "C105",
+   "adapters": [
+    "ad:rock-units-to-si"
+   ],
+   "functions": [
+    "lame_mu (fatiando/fatiando)",
+    "msat (agilescientific/in-bruges)"
+   ],
+   "fed": "Six rocks, each given as a shear-wave speed and a density.",
+   "without": "For 2.4 km/s and 2.65 g/cc the second gives 15.264. The first, given the same rock as 2400 m/s and 2650 kg/m3, gives 1.5264e+10.",
+   "with": "They are the same sum. The second's answer is in gigapascals when fed km/s and g/cc; times 1,000,000,000 it equals the first's answer in pascals, for all six rocks.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the stiffness",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "record": "C112",
+   "adapters": [
+    "ad:bell-width"
+   ],
+   "functions": [
+    "gaussian (fatiando/fatiando)",
+    "gaussian_1d (mesoSPIM/mesoSPIM-control)"
+   ],
+   "fed": "Three bell curves (different centres and widths), each sampled at 41 points.",
+   "without": "Given the same width they differ by up to 0.25 of the curve's height.",
+   "with": "With the first one's width divided by the square root of 2 before it goes into the second, the curves are the same.",
+   "cases": 3,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in the curve's height",
+   "verdict": "agrees",
+   "note": ""
+  }
+ ]
+}
