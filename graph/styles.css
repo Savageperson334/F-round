@@ -60,6 +60,17 @@ button[aria-pressed="true"] { background: #33405a; border-color: var(--accent); 
 .verdict-not-run, .state-notrun, .state-none { color: var(--muted); }
 .state-catalogue { color: var(--same); }
 input:disabled + span, label:has(input:disabled) { color: var(--muted); }
+/* Where an answer could go. The words on each chip say what it rests on; the colour only repeats it. */
+.grade-sheet { color: var(--feeds); }
+.grade-pair { color: var(--convention); }
+.grade-implied, .grade-fits, .grade-adapter { color: var(--text); border-style: dashed; }
+.verdict-fails { color: var(--word); }
+.basis { margin: 2px 0 6px; }
+.basis button { margin-left: 4px; padding: 0 6px; }
+.kept-row { margin-top: 8px; display: grid; gap: 4px; }
+.kept-row .keep { justify-self: start; margin-top: 0; }
+input.note { width: 100%; padding: 6px 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+#rank { width: auto; margin: 0 0 6px 4px; }
 .card h4 { margin: 0 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .card dl { margin: 0; }
 .card dt { color: var(--muted); font-size: 12px; margin-top: 8px; }

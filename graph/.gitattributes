@@ -4,4 +4,5 @@ data/graph.generated.json -text
 data/graph.generated.js -text
 data/graph.report.txt -text
 data/adapters.checked.json -text
+data/routes.tried.json -text
 vendor/* -text

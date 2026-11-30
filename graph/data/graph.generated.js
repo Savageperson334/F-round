@@ -1,5 +1,5 @@
 window.F_ROUND_GRAPH = {
- "schema": 2,
+ "schema": 3,
  "sources": {
   "connections": {
    "file": "data/F_ROUND_CONNECTIONS.csv",
@@ -12548,11 +12548,11 @@ window.F_ROUND_GRAPH = {
   "sources": {
    "concepts": {
     "file": "graph/data/concepts.json",
-    "sha256": "c1be21ed414652f0f1392a742ff3b6f6ff928e85e14b6d610a246de016d27f69"
+    "sha256": "a48a5bc0aa4e51169f05c45c4455e74504dc868bcc7de00aff3a906c94752081"
    },
    "checks": {
     "file": "graph/data/adapters.checked.json",
-    "sha256": "15fe307913aa4de8f4798dfb79968d0755e13268f9d401830a8533e998f7bfc0"
+    "sha256": "dc7e1dd27709bc17ffead004b938fc5b22e9f40548beb9c8ef8adef721cdfc65"
    }
   },
   "note": "",
@@ -12565,9 +12565,9 @@ window.F_ROUND_GRAPH = {
    "adapter_checks": 20,
    "by_verdict": {
     "agrees": 17,
-    "agrees in part": 1,
+    "agrees in part": 2,
     "close, not exact": 1,
-    "not run": 1
+    "not run": 0
    },
    "adapters_done_by_a_catalogue_function": 6,
    "convention_records_on_the_sheet": 30,
@@ -14375,6 +14375,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6371",
+    "fills": [],
     "note": "Takes the two places as two pairs rather than four separate numbers."
    },
    "fn:Evolving-AI-Lab/synthesizing:patchShow.py#L3:normalize": {
@@ -14383,6 +14384,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode": {
@@ -14393,6 +14395,9 @@ window.F_ROUND_GRAPH = {
      "cv:light.linear"
     ],
     "gives": null,
+    "fills": [
+     "linear"
+    ],
     "note": "Takes linear light and applies its own, simpler brightness curve (a power of 1/2.2 after a tone curve), not the sRGB one."
    },
    "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity": {
@@ -14401,6 +14406,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:viscosity.as-the-constants-give",
+    "fills": [],
     "note": "fieldlab/ runs this function with the notebook's own constants and treats the answer as pascal-seconds, because the notebook's chart marks the glass transition at 10 to the 12, which is its value in that unit. That is a reading of the notebook, not a statement in the code."
    },
    "fn:agilescientific/bruges:bruges/util/util.py#L180:next_pow2": {
@@ -14409,6 +14415,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:agilescientific/bruges:bruges/util/util.py#L91:rms": {
@@ -14417,6 +14424,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:agilescientific/in-bruges:notebooks_dev/Fluidsubs_from_ezygeo-ai_for_checking.ipynb:msat": {
@@ -14425,6 +14433,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:stiffness.gigapascals",
+    "fills": [],
     "note": ""
    },
    "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth": {
@@ -14435,6 +14444,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:bearing.degrees-clockwise-from-north",
+    "fills": [],
     "note": ""
    },
    "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine": {
@@ -14445,6 +14455,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6371",
+    "fills": [],
     "note": ""
    },
    "fn:bqpseismology/seismology:src/seismology/source.py#L107:spherical_to_cartesian": {
@@ -14453,6 +14464,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.xyz-angle-from-x",
+    "fills": [],
     "note": ""
    },
    "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine": {
@@ -14463,6 +14475,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6360",
+    "fills": [],
     "note": ""
    },
    "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma": {
@@ -14473,6 +14486,9 @@ window.F_ROUND_GRAPH = {
      "cv:light.linear"
     ],
     "gives": "cv:light.screen-value",
+    "fills": [
+     "im_in"
+    ],
     "note": ""
    },
    "fn:david-rx/BioLingual:CLAP/src/laion_clap/training/data.py#L97:float32_to_int16": {
@@ -14481,6 +14497,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:sample.signed-16",
+    "fills": [],
     "note": ""
    },
    "fn:davofis/computational_seismology:Aki_Rich_sol/double_coupled.ipynb:cart2sph": {
@@ -14489,6 +14506,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:angles.distance-vertical-horizon-half",
+    "fills": [],
     "note": ""
    },
    "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar": {
@@ -14499,6 +14517,10 @@ window.F_ROUND_GRAPH = {
      "cv:flat.x-y"
     ],
     "gives": "cv:flat.polar-from-x",
+    "fills": [
+     "x",
+     "y"
+    ],
     "note": ""
    },
    "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian": {
@@ -14509,6 +14531,10 @@ window.F_ROUND_GRAPH = {
      "cv:flat.polar-from-x"
     ],
     "gives": "cv:flat.x-y",
+    "fills": [
+     "r",
+     "theta"
+    ],
     "note": ""
    },
    "fn:fatiando/fatiando:fatiando/seismic/elastic_moduli.py#L52:lame_mu": {
@@ -14517,6 +14543,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:stiffness.pascals",
+    "fills": [],
     "note": ""
    },
    "fn:fatiando/fatiando:fatiando/utils.py#L285:ang2vec": {
@@ -14525,6 +14552,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.north-east-down",
+    "fills": [],
     "note": ""
    },
    "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos": {
@@ -14533,6 +14561,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.north-east-down",
+    "fills": [],
     "note": ""
    },
    "fn:fatiando/fatiando:fatiando/utils.py#L508:gaussian": {
@@ -14543,6 +14572,9 @@ window.F_ROUND_GRAPH = {
      "cv:width.e-fold"
     ],
     "gives": null,
+    "fills": [
+     "std"
+    ],
     "note": ""
    },
    "fn:glumpy/glumpy:examples/earth.py#L15:spheric_to_cartesian": {
@@ -14551,6 +14583,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.xyz-angle-from-y",
+    "fills": [],
     "note": ""
    },
    "fn:glumpy/glumpy:examples/tutorial/glut-cube.py#L72:perspective": {
@@ -14559,6 +14592,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:perspective.degrees-four-rows",
+    "fills": [],
     "note": ""
    },
    "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart": {
@@ -14569,6 +14603,10 @@ window.F_ROUND_GRAPH = {
      "cv:flat.polar-from-vertical"
     ],
     "gives": "cv:flat.x-y",
+    "fills": [
+     "r",
+     "theta"
+    ],
     "note": ""
    },
    "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p": {
@@ -14579,6 +14617,9 @@ window.F_ROUND_GRAPH = {
      "cv:bearing.radians-clockwise-from-north"
     ],
     "gives": null,
+    "fills": [
+     "azimuths"
+    ],
     "note": "Its code only takes sines and cosines of the angle, so radians is certain; that the angle starts from north is the usual seismological reading, not something the code states."
    },
    "fn:hvasbath/beat:beat/models/distributions.py#L225:cartesian_from_polar": {
@@ -14587,6 +14628,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.xyz-angle-from-x",
+    "fills": [],
     "note": ""
    },
    "fn:ideoforms/isobar:isobar/util.py#L204:frequency_ratio_to_midi_semitones": {
@@ -14595,6 +14637,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:ratio.semitones",
+    "fills": [],
     "note": ""
    },
    "fn:ideoforms/isobar:isobar/util.py#L22:normalize": {
@@ -14603,6 +14646,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:interactive-sonification/pya:pya/helper/helpers.py#L189:next_pow2": {
@@ -14611,6 +14655,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:interactive-sonification/pya:pya/helper/helpers.py#L46:normalize": {
@@ -14619,6 +14664,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:kaist-ami/Paint-it:nvdiff_render/util.py#L68:mse_to_psnr": {
@@ -14627,6 +14673,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:ratio.minus-decibels",
+    "fills": [],
     "note": ""
    },
    "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km": {
@@ -14637,6 +14684,9 @@ window.F_ROUND_GRAPH = {
      "cv:distance.degrees-of-arc"
     ],
     "gives": "cv:distance.km-radius-6371",
+    "fills": [
+     "degrees"
+    ],
     "note": ""
    },
    "fn:lmizrahi/etas:etas/inversion.py#L320:haversine": {
@@ -14647,6 +14697,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.radians-latitudes-first"
     ],
     "gives": "cv:distance.km-radius-6378.1",
+    "fills": [],
     "note": ""
    },
    "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing": {
@@ -14655,6 +14706,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:bearing.degrees-clockwise-from-north",
+    "fills": [],
     "note": "Takes one place and always aims at the magnetic pole, so it is the same formula with the second place fixed."
    },
    "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/plugins/utils.py#L24:normalized_to_uint16": {
@@ -14663,6 +14715,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:sample.unsigned-16",
+    "fills": [],
     "note": ""
    },
    "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/utils/optimization.py#L53:gaussian_1d": {
@@ -14673,6 +14726,9 @@ window.F_ROUND_GRAPH = {
      "cv:width.standard-deviation"
     ],
     "gives": null,
+    "fills": [
+     "sigma"
+    ],
     "note": ""
    },
    "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth": {
@@ -14683,6 +14739,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.longitude-latitude-degrees"
     ],
     "gives": "cv:bearing.degrees-clockwise-from-north",
+    "fills": [],
     "note": ""
    },
    "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L98:spherical_to_cartesian": {
@@ -14691,6 +14748,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": "Longitude, latitude and depth to kilometres from the Earth's centre."
    },
    "fn:morganjwilliams/exploratory-geochemistry:src/compositions.py#L7:close": {
@@ -14699,6 +14757,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy": {
@@ -14709,6 +14768,9 @@ window.F_ROUND_GRAPH = {
      "cv:bearing.degrees-clockwise-from-north"
     ],
     "gives": null,
+    "fills": [
+     "angle"
+    ],
     "note": "Turns a bearing into an east step and a north step for a simulated ship."
    },
    "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass": {
@@ -14719,6 +14781,9 @@ window.F_ROUND_GRAPH = {
      "cv:bearing.degrees-clockwise-from-north"
     ],
     "gives": null,
+    "fills": [
+     "deg"
+    ],
     "note": "Turns a bearing into one of sixteen compass names."
    },
    "fn:nu-radio/radiotools:radiotools/helper.py#L13:linear_to_dB": {
@@ -14727,6 +14792,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:ratio.decibels",
+    "fills": [],
     "note": ""
    },
    "fn:nu-radio/radiotools:radiotools/helper.py#L229:spherical_to_cartesian": {
@@ -14735,6 +14801,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.xyz-angle-from-x",
+    "fills": [],
     "note": ""
    },
    "fn:nu-radio/radiotools:radiotools/helper.py#L241:cartesian_to_spherical": {
@@ -14743,6 +14810,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:angles.vertical-then-horizon-radians",
+    "fills": [],
     "note": ""
    },
    "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc": {
@@ -14751,6 +14819,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:direction.east-north-up",
+    "fills": [],
     "note": ""
    },
    "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector": {
@@ -14761,6 +14830,9 @@ window.F_ROUND_GRAPH = {
      "cv:bearing.radians-anticlockwise-from-east"
     ],
     "gives": null,
+    "fills": [
+     "azimuth"
+    ],
     "note": "A helper in the same file says x points east and y north."
    },
    "fn:nu-radio/radiotools:radiotools/helper.py#L882:covariance_to_correlation": {
@@ -14769,6 +14841,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe": {
@@ -14779,6 +14852,9 @@ window.F_ROUND_GRAPH = {
      "cv:viscosity.pascal-seconds"
     ],
     "gives": null,
+    "fills": [
+     "viscosity"
+    ],
     "note": ""
    },
    "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine": {
@@ -14789,6 +14865,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6371",
+    "fills": [],
     "note": ""
    },
    "fn:rabbit-ear/rabbit-ear:src/math/matrix4.js#L317:makePerspectiveMatrix4": {
@@ -14797,6 +14874,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:perspective.radians-flat-list",
+    "fills": [],
     "note": ""
    },
    "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart": {
@@ -14807,6 +14885,10 @@ window.F_ROUND_GRAPH = {
      "cv:flat.polar-from-x"
     ],
     "gives": "cv:flat.x-y",
+    "fills": [
+     "a",
+     "d"
+    ],
     "note": "Takes the angle first, then the distance."
    },
    "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine": {
@@ -14817,6 +14899,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6371",
+    "fills": [],
     "note": ""
    },
    "fn:seisbench/seisbench:seisbench/util/torch_helpers.py#L23:min_max_normalization": {
@@ -14825,6 +14908,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine": {
@@ -14835,6 +14919,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.degrees-of-arc",
+    "fills": [],
     "note": ""
    },
    "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km": {
@@ -14845,6 +14930,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6371.0088",
+    "fills": [],
     "note": ""
    },
    "fn:timpol/pysoplot:src/pysoplot/misc.py#L65:covmat_to_cormat": {
@@ -14853,6 +14939,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:timsainb/noisereduce:noisereduce/utils.py#L12:float32_to_int16": {
@@ -14861,6 +14948,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:sample.signed-16",
+    "fills": [],
     "note": ""
    },
    "fn:tjyank/orrery-tui:orrery/stellar/coords.py#L33:equatorial_xyz": {
@@ -14869,6 +14957,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": "Two sky angles in degrees and a distance."
    },
    "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear": {
@@ -14879,6 +14968,9 @@ window.F_ROUND_GRAPH = {
      "cv:light.screen-value"
     ],
     "gives": "cv:light.linear",
+    "fills": [
+     "value"
+    ],
     "note": ""
    },
    "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb": {
@@ -14889,6 +14981,9 @@ window.F_ROUND_GRAPH = {
      "cv:light.linear"
     ],
     "gives": "cv:light.screen-value",
+    "fills": [
+     "value"
+    ],
     "note": ""
    },
    "fn:waidyanatha/openeew-seismology:utils/plot_event.py#L27:globe_distance": {
@@ -14899,6 +14994,7 @@ window.F_ROUND_GRAPH = {
      "cv:places.latitude-longitude-degrees"
     ],
     "gives": "cv:distance.km-radius-6373",
+    "fills": [],
     "note": ""
    },
    "fn:xaviermouy/ecosound:ecosound/localization/archive/initial_tes.py#L185:cartesian2spherical": {
@@ -14907,6 +15003,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": "cv:angles.distance-horizon-degrees-vertical-radians",
+    "fills": [],
     "note": ""
    },
    "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km": {
@@ -14917,6 +15014,9 @@ window.F_ROUND_GRAPH = {
      "cv:distance.degrees-of-arc"
     ],
     "gives": "cv:distance.km-radius-6371",
+    "fills": [
+     "deg"
+    ],
     "note": ""
    },
    "fn:xumi1993/seispy:seispy/geo.py#L234:spherical2cartesian": {
@@ -14925,6 +15025,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": "Longitude, latitude and depth to kilometres from the Earth's centre."
    },
    "fn:xumi1993/seispy:seispy/geo.py#L272:rssq": {
@@ -14933,6 +15034,7 @@ window.F_ROUND_GRAPH = {
     "role": "does",
     "takes": [],
     "gives": null,
+    "fills": [],
     "note": ""
    },
    "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg": {
@@ -14943,6 +15045,9 @@ window.F_ROUND_GRAPH = {
      "cv:distance.km-radius-6371"
     ],
     "gives": "cv:distance.degrees-of-arc",
+    "fills": [
+     "km"
+    ],
     "note": ""
    }
   },
@@ -15266,14 +15371,14 @@ window.F_ROUND_GRAPH = {
      "perspective (glumpy/glumpy)",
      "makePerspectiveMatrix4 (rabbit-ear/rabbit-ear)"
     ],
-    "fed": "",
-    "without": "",
-    "with": "",
-    "cases": 0,
-    "closeness": "",
-    "measure": "",
-    "verdict": "not run",
-    "note": "The second function is JavaScript and this script runs Python only. The sheet's own record says the two hold the same sixteen numbers once the angle is converted."
+    "fed": "Six views: four at least as wide as they are tall, two taller than wide. The second function runs in the blender's locked-down JavaScript runner.",
+    "without": "For a 60 degree view, 3 wide to 2 tall, the first starts [1.155, 1.732]. The second, given 60 as if it were radians, starts [-0.1041, -0.1561].",
+    "with": "With the angle turned into radians and the four rows read out one after another, all sixteen numbers agree for the four wide views. For the two tall views they differ, by 0.805 at least: the second function applies the angle to the narrower side on purpose.",
+    "cases": 4,
+    "closeness": "to 7 decimal places",
+    "measure": "largest difference in any of the sixteen numbers, wide views only",
+    "verdict": "agrees in part",
+    "note": "The first function stores single-precision numbers, so agreement stops at about seven figures."
    },
    "C105": {
     "record": "C105",
@@ -15312,5 +15417,3820 @@ window.F_ROUND_GRAPH = {
     "note": ""
    }
   }
+ },
+ "routes": {
+  "about": "Where one function's answer could go next, worked out by rule from the sheet and the hand-written vocabulary. Only the links graded 'on the sheet' are checked connections. The rest are leads.",
+  "grades": [
+   {
+    "grade": "sheet",
+    "label": "On the sheet",
+    "means": "The sheet has a record of one feeding the other."
+   },
+   {
+    "grade": "pair",
+    "label": "Tried on this pair",
+    "means": "The sheet files these two as the same quantity written differently, and the adapter between them was tried on these two functions."
+   },
+   {
+    "grade": "implied",
+    "label": "Follows from two records",
+    "means": "One sheet record says a function feeds the second; another says the first is the same calculation as that function. Nobody has fed these two together."
+   },
+   {
+    "grade": "fits",
+    "label": "Fits by the vocabulary",
+    "means": "The hand-written vocabulary says the first one's answer is written the way the second expects. Nobody has fed these two together."
+   },
+   {
+    "grade": "adapter",
+    "label": "Fits with an adapter",
+    "means": "It would fit after the named conversion. Nobody has fed these two together."
+   }
+  ],
+  "counts_not_counted_as_checked_records": {
+   "links": 76,
+   "by_grade": {
+    "sheet": 16,
+    "pair": 3,
+    "implied": 7,
+    "fits": 19,
+    "adapter": 31
+   },
+   "plain_links": 38,
+   "flagged_links": 38,
+   "new_plain_links_not_on_the_sheet": 20,
+   "experiments": 14,
+   "dead_ends": 22,
+   "routes_of_three_or_more_functions": 156,
+   "of_those_without_a_round_trip_or_repeat": 0,
+   "trials": 20,
+   "trials_by_verdict": {
+    "agrees": 19,
+    "agrees in part": 1,
+    "fails": 0,
+    "not run": 0
+   }
+  },
+  "links": [
+   {
+    "from": "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C048"
+      ],
+      "why": "C048: Yes."
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:ba04ca6349",
+    "records": [
+     "C048"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+    "to": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C045"
+      ],
+      "why": "C045: Yes."
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees, clockwise from north”."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:9d8715bb36",
+    "records": [
+     "C045"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "angle",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "angle"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+    "to": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C044"
+      ],
+      "why": "C044: Yes."
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees, clockwise from north”."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:4fa65f6bc8",
+    "records": [
+     "C044"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:GeoBen93/Viscosity_of_magmatic_melts:magmatic_melt_viscosity_caluclator.ipynb:calculate_viscosity",
+    "to": "fn:patrickscottbest/balloonwars:balloonwars.py#L13:reynolds_pipe",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C055"
+      ],
+      "why": "C055: Yes, as far as the code shows. The second asks for pascal-seconds; the first gives a plain viscosity, not its logarithm, in whatever unit its constants are for."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:1a4b9af40e",
+    "records": [
+     "C055"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "density",
+      "optional": false
+     },
+     {
+      "name": "velocity",
+      "optional": false
+     },
+     {
+      "name": "diameter",
+      "optional": false
+     },
+     {
+      "name": "viscosity",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "viscosity"
+    ],
+    "still_needed": [
+     "density",
+     "velocity",
+     "diameter"
+    ],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:GRiMMBIENT/grimm:tools/sampleio.py#L352:to_int16",
+    "to": "fn:timsainb/noisereduce:noisereduce/utils.py#L4:int16_to_float32",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C052"
+      ],
+      "why": "C052: Yes, though it is not a round trip: the first rescales to its own peak."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:07f8b0af16",
+    "records": [
+     "C052"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "data",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "data"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+    "to": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C046"
+      ],
+      "why": "C046: Yes."
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees, clockwise from north”."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:159a47e1c0",
+    "records": [
+     "C046"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:microsoft/SPARROW:sparrow/controller_settings.py#L130:volts_to_bytes",
+    "to": "fn:synetica/enlink-decoder:chirpstack/archive/enLink IAQ OAQ codec.js#L247:bytesToHex",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C057"
+      ],
+      "why": "C057: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:a2ff9525fc",
+    "records": [
+     "C057"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "bytes",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "bytes"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:movsim/traffic-simulation-de:js/colormanip.js#L22:hslToRgb",
+    "to": "fn:xizhonghua/origami:src/js/extension.js#L244:r2h",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C036"
+      ],
+      "why": "C036: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:48fe4b1e88",
+    "records": [
+     "C036"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "rgb",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "rgb"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:NCAR/music-box-interactive:src/components/Plots/temperatureUnits.js#L7:toKelvin",
+    "to": "fn:TerjeRu/orrery:ui/src/data-panel.js#L38:fmtTemp",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C012"
+      ],
+      "why": "C012: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:0eb9371d6d",
+    "records": [
+     "C012"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "kelvin",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "kelvin"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:nforrester/NexPlane:nexstar.py#L52:b24_to_rad",
+    "to": "fn:MGross21/armctl:armctl/utils/units.py#L27:rad2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C011"
+      ],
+      "why": "C011: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:d02f1d6878",
+    "records": [
+     "C011"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "radians",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "radians"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:pysmo/pysmo:src/pysmo/lib/converters.py#L32:to_longitude",
+    "to": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L126:geomagnetic_latitude",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C026"
+      ],
+      "why": "C026: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:7ef69d4090",
+    "records": [
+     "C026"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "lat",
+      "optional": false
+     },
+     {
+      "name": "lon",
+      "optional": false
+     }
+    ],
+    "fills": [],
+    "still_needed": null,
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:pysmo/pysmo:src/pysmo/lib/converters.py#L32:to_longitude",
+    "to": "fn:muhammadfahas/lautscan:web/_worker.js#L574:computeGlobalSst",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C025"
+      ],
+      "why": "C025: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:8472fc0a8d",
+    "records": [
+     "C025"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "lat",
+      "optional": false
+     },
+     {
+      "name": "lon",
+      "optional": false
+     }
+    ],
+    "fills": [],
+    "still_needed": null,
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:rewonc/pastalog:src/lib.js#L66:stringToColor",
+    "to": "fn:Chienlin1014/Orrery:app.js#L108:withOpacity",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C034"
+      ],
+      "why": "C034: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:d383478578",
+    "records": [
+     "C034"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "hex",
+      "optional": false
+     },
+     {
+      "name": "alpha",
+      "optional": false
+     }
+    ],
+    "fills": [],
+    "still_needed": null,
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:rewonc/pastalog:src/lib.js#L66:stringToColor",
+    "to": "fn:rabbit-ear/rabbit-ear:src/svg/colors/convert.js#L54:hexToRgb",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C033"
+      ],
+      "why": "C033: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:099b01bb64",
+    "records": [
+     "C033"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "string",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "string"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear",
+    "to": "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C053"
+      ],
+      "why": "C053: Yes, though it is not a round trip."
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Linear light”."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:9bdb74324f",
+    "records": [
+     "C053"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "linear",
+      "optional": false
+     },
+     {
+      "name": "exposure",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "linear"
+    ],
+    "still_needed": [
+     "exposure"
+    ],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:ymatterlab/ycrystal:src/ycrystal/core/export.py#L133:mm_from_pixels",
+    "to": "fn:Augtumn/IsoLeadToolkit:application/use_cases/export_image.py#L198:mm_to_inch",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "sheet",
+      "records": [
+       "C058"
+      ],
+      "why": "C058: Yes."
+     }
+    ],
+    "grade": "sheet",
+    "id": "L:3945ecf32d",
+    "records": [
+     "C058"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "mm_value",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "mm_value"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+    "to": "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+    "adapters": [
+     "ad:degrees-to-radians"
+    ],
+    "bases": [
+     {
+      "grade": "pair",
+      "records": [
+       "C002"
+      ],
+      "why": "C002 says these do not plug together as they are; the adapter was tried on these two and the verdict was: agrees."
+     },
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "calculate_azimuth gives its answer as “Degrees, clockwise from north”; radiation_weights_p expects “Radians, clockwise from north”."
+     }
+    ],
+    "grade": "pair",
+    "id": "L:5aa06f75e5",
+    "records": [
+     "C002"
+    ],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "takeoff_angles",
+      "optional": false
+     },
+     {
+      "name": "azimuths",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "azimuths"
+    ],
+    "still_needed": [
+     "takeoff_angles"
+    ],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+    "to": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+    "adapters": [
+     "ad:compass-to-maths-angle"
+    ],
+    "bases": [
+     {
+      "grade": "pair",
+      "records": [
+       "C003"
+      ],
+      "why": "C003 says these do not plug together as they are; the adapter was tried on these two and the verdict was: agrees."
+     },
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "calculate_azimuth gives its answer as “Degrees, clockwise from north”; get_lorentzforce_vector expects “Radians, anticlockwise from east”."
+     }
+    ],
+    "grade": "pair",
+    "id": "L:7ce371f4af",
+    "records": [
+     "C003"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "zenith",
+      "optional": false
+     },
+     {
+      "name": "azimuth",
+      "optional": false
+     },
+     {
+      "name": "magnetic_field_vector",
+      "optional": true
+     }
+    ],
+    "fills": [
+     "azimuth"
+    ],
+    "still_needed": [
+     "zenith"
+    ],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+    "to": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+    "adapters": [
+     "ad:angle-from-vertical"
+    ],
+    "bases": [
+     {
+      "grade": "pair",
+      "records": [
+       "C008"
+      ],
+      "why": "C008 says these do not plug together as they are; the adapter was tried on these two and the verdict was: agrees."
+     },
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "to_polar gives its answer as “Distance and angle, the angle anticlockwise from the x axis”; polar2cart expects “Distance and angle, the angle from the vertical”."
+     }
+    ],
+    "grade": "pair",
+    "id": "L:17befca0f3",
+    "records": [
+     "C008"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "round trip: the second gives back what the first was given"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "theta",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "r",
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C047",
+       "C048"
+      ],
+      "why": "C048: getDistance feeds km2deg. C047: haversine is the same calculation as getDistance. On using one in place of the other, the sheet says: “Yes. The first takes two pairs, the second four separate numbers.”"
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "implied",
+    "id": "L:77984fd42d",
+    "records": [
+     "C047",
+     "C048"
+    ],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:77984fd42d",
+     "functions": [
+      "haversine (aradfarahani/Seismology)",
+      "km2deg (xumi1993/seispy)",
+      "haversine (seisman/HinetPy)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+     "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+    "to": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C001",
+       "C045"
+      ],
+      "why": "C045: calculate_azimuth feeds geographic_angle_to_xy. C001: look_bearing is the same calculation as calculate_azimuth. On using one in place of the other, the sheet says: “They are the same formula; either can stand in for the other.”"
+     },
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees, clockwise from north”."
+     }
+    ],
+    "grade": "implied",
+    "id": "L:ae5d3ff2aa",
+    "records": [
+     "C001",
+     "C045"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "angle",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "angle"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:ae5d3ff2aa",
+     "functions": [
+      "look_bearing (mbeher2200/DarkHours)",
+      "geographic_angle_to_xy (mtomasini/PytheasSimulator)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [],
+     "fed": "Six places a camera might stand, from Tromso to Hobart. The first function says which way to face for the aurora.",
+     "came_out": "A bearing (Tromso is 335.31 degrees), then a step for a simulated ship (east, north): Tromso gives [-0.4177, 0.9086].",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree exactly (degrees).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "largest difference in either part of the step",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:microsoft/SPARROW:sparrow/controller_settings.py#L130:volts_to_bytes",
+    "to": "fn:amacias/octo-vave:web/app.js#L37:hex",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C056",
+       "C057"
+      ],
+      "why": "C057: volts_to_bytes feeds bytesToHex. C056: hex is the same calculation as bytesToHex. On using one in place of the other, the sheet says: “They are the same calculation.”"
+     }
+    ],
+    "grade": "implied",
+    "id": "L:450cac4baf",
+    "records": [
+     "C056",
+     "C057"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "bytes",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "bytes"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:450cac4baf",
+     "functions": [
+      "volts_to_bytes (microsoft/SPARROW)",
+      "hex (amacias/octo-vave)",
+      "bytesToHex (synetica/enlink-decoder)"
+     ],
+     "adapters": [],
+     "fed": "Six voltages from 0 to 12.",
+     "came_out": "3.3 volts becomes the bytes [74, 1], shown as 4A 01.",
+     "compared_with": "The same bytes through bytesToHex (synetica/enlink-decoder), the route the sheet checked (C057).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "texts that differ",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:movsim/traffic-simulation-de:js/colormanip.js#L22:hslToRgb",
+    "to": "fn:lemmingapex/N-bodyGravitySimulation:planets.js#L510:rgbToHex",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C029",
+       "C036"
+      ],
+      "why": "C036: hslToRgb feeds r2h. C029: rgbToHex is the same calculation as r2h. On using one in place of the other, the sheet says: “Yes. The first takes one list, the second three separate numbers.”"
+     }
+    ],
+    "grade": "implied",
+    "id": "L:4c373a9d25",
+    "records": [
+     "C029",
+     "C036"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "g",
+      "optional": false
+     },
+     {
+      "name": "b",
+      "optional": false
+     }
+    ],
+    "fills": [],
+    "still_needed": null,
+    "adapter_states": [],
+    "trial": {
+     "link": "L:4c373a9d25",
+     "functions": [
+      "hslToRgb (movsim/traffic-simulation-de)",
+      "rgbToHex (lemmingapex/N-bodyGravitySimulation)",
+      "r2h (xizhonghua/origami)"
+     ],
+     "adapters": [],
+     "fed": "Six colours given as hue, saturation and lightness.",
+     "came_out": "The first colour becomes [252, 0, 0], then #fc0000.",
+     "compared_with": "The same three numbers through r2h (xizhonghua/origami), the route the sheet checked (C036).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "texts that differ",
+     "verdict": "agrees",
+     "note": "Only with the three numbers handed over separately, as C029 says. Handed over as one list, the second function gives an error."
+    }
+   },
+   {
+    "from": "fn:movsim/traffic-simulation-de:js/colormanip.js#L22:hslToRgb",
+    "to": "fn:rabbit-ear/rabbit-ear:src/svg/colors/convert.js#L73:rgbToHex",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C030",
+       "C036"
+      ],
+      "why": "C036: hslToRgb feeds r2h. C030: rgbToHex is the same calculation as r2h. On using one in place of the other, the sheet says: “Yes. The first takes one list, the second three separate numbers.”"
+     }
+    ],
+    "grade": "implied",
+    "id": "L:a1b2695d45",
+    "records": [
+     "C030",
+     "C036"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "red",
+      "optional": false
+     },
+     {
+      "name": "green",
+      "optional": false
+     },
+     {
+      "name": "blue",
+      "optional": false
+     },
+     {
+      "name": "alpha",
+      "optional": false
+     }
+    ],
+    "fills": [],
+    "still_needed": null,
+    "adapter_states": [],
+    "trial": {
+     "link": "L:a1b2695d45",
+     "functions": [
+      "hslToRgb (movsim/traffic-simulation-de)",
+      "rgbToHex (rabbit-ear/rabbit-ear)",
+      "r2h (xizhonghua/origami)"
+     ],
+     "adapters": [],
+     "fed": "Six colours given as hue, saturation and lightness.",
+     "came_out": "The first colour becomes [252, 0, 0], then #fc0000.",
+     "compared_with": "The same three numbers through r2h (xizhonghua/origami), the route the sheet checked (C036).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "texts that differ",
+     "verdict": "agrees",
+     "note": "Only with the three numbers handed over separately, as C030 says. Handed over as one list, the second function gives #aNaNaN."
+    }
+   },
+   {
+    "from": "fn:nforrester/NexPlane:nexstar.py#L52:b24_to_rad",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L52:to_degrees",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C011",
+       "C042"
+      ],
+      "why": "C011: b24_to_rad feeds rad2deg. C042: to_degrees is the same calculation as rad2deg. On using one in place of the other, the sheet says: “They are the same calculation.”"
+     }
+    ],
+    "grade": "implied",
+    "id": "L:52c885a2dd",
+    "records": [
+     "C011",
+     "C042"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "theta",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:52c885a2dd",
+     "functions": [
+      "b24_to_rad (nforrester/NexPlane)",
+      "to_degrees (ericmjl/nxviz)",
+      "rad2deg (MGross21/armctl)"
+     ],
+     "adapters": [],
+     "fed": "Seven directions of a telescope mount, an eighth of a turn apart, in the mount's own 24-bit code.",
+     "came_out": "Up to half a turn the answers match (4 of the 7). Beyond it they do not: 5 eighths of a turn gives 45 here and 225 in the checked route; 6 eighths of a turn gives 90 here and 270 in the checked route; 7 eighths of a turn gives 135 here and 315 in the checked route.",
+     "compared_with": "The same first function into rad2deg (MGross21/armctl), the route the sheet checked (C011).",
+     "cases": 7,
+     "closeness": "to within 180",
+     "measure": "largest difference in degrees",
+     "verdict": "agrees in part",
+     "note": "The second function first folds any angle beyond half a turn, and folds it by half a turn instead of a whole one, so the upper half of the mount's range comes out wrong. The sheet's record that the two are the same calculation (C042) was checked at one radian, where they are."
+    }
+   },
+   {
+    "from": "fn:rewonc/pastalog:src/lib.js#L66:stringToColor",
+    "to": "fn:MZaFaRM/TheLifeOfPy:src/helper.py#L207:hex_to_rgb",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "implied",
+      "records": [
+       "C027",
+       "C033"
+      ],
+      "why": "C033: stringToColor feeds hexToRgb. C027: hex_to_rgb is the same calculation as hexToRgb. On using one in place of the other, the sheet says: “Yes for six-digit colours. They disagree on the three-digit short form.”"
+     }
+    ],
+    "grade": "implied",
+    "id": "L:e74309a0a6",
+    "records": [
+     "C027",
+     "C033"
+    ],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "hex_color",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "hex_color"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:e74309a0a6",
+     "functions": [
+      "stringToColor (rewonc/pastalog)",
+      "hex_to_rgb (MZaFaRM/TheLifeOfPy)",
+      "hexToRgb (rabbit-ear/rabbit-ear)"
+     ],
+     "adapters": [],
+     "fed": "Six words: moth, magma, aurora, origami, fossil, tide.",
+     "came_out": "The word moth becomes #333b96, then [51, 59, 150].",
+     "compared_with": "The same text through hexToRgb (rabbit-ear/rabbit-ear), the route the sheet checked (C033).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "colours that differ",
+     "verdict": "agrees",
+     "note": "The two differ on three-digit colours such as #abc (the sheet's C027 says so), but the first function here always writes six digits."
+    }
+   },
+   {
+    "from": "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+    "to": "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Screen value (sRGB)”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:383b4aa45c",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "round trip: C115 files these two as an inverse pair"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "value",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "value"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Across and up (x, y)”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:fd8d7dd246",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": true,
+    "flags": [
+     "round trip: the second gives back what the first was given",
+     "both are in the same repository"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "x",
+      "optional": false
+     },
+     {
+      "name": "y",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "x",
+     "y"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Distance and angle, the angle anticlockwise from the x axis”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:2f1ea80fdf",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": true,
+    "flags": [
+     "round trip: the second gives back what the first was given",
+     "both are in the same repository"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "theta",
+      "optional": false
+     },
+     {
+      "name": "proper",
+      "optional": true
+     }
+    ],
+    "fills": [
+     "r",
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+    "to": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Distance and angle, the angle anticlockwise from the x axis”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:7d50c88462",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "round trip: C007 files these two as an inverse pair"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "a",
+      "optional": false
+     },
+     {
+      "name": "d",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "a",
+     "d"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Across and up (x, y)”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:9d008fca3d",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "x",
+      "optional": false
+     },
+     {
+      "name": "y",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "x",
+     "y"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:9d008fca3d",
+     "functions": [
+      "polar2cart (guaix-ucm/megara-tools)",
+      "to_polar (ericmjl/nxviz)"
+     ],
+     "adapters": [],
+     "fed": "Six points given the telescope tool's way: a distance, and an angle counted from straight up.",
+     "came_out": "Distance 5 at angle 0.3 becomes x, y = [1.478, 4.777], then distance and angle [5, 1.271].",
+     "compared_with": "An answer known in advance: the same distance, and a quarter turn minus the starting angle, because the second function counts its angle from the x axis.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference in the distance or the angle",
+     "verdict": "agrees",
+     "note": "It runs and means what it should, but the angle that comes back is not the one that went in. That is the convention difference of C008, seen from the other side."
+    }
+   },
+   {
+    "from": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:83dd32f5fe",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "round trip: C050 files these two as an inverse pair"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+    "to": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees, clockwise from north”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:02b92b4822",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "angle",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "angle"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:02b92b4822",
+     "functions": [
+      "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+      "geographic_angle_to_xy (mtomasini/PytheasSimulator)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+     "came_out": "A bearing (London to Paris is 148.12 degrees), then a step for a simulated ship (east, north): London to Paris gives [0.5282, -0.8491].",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference in either part of the step",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+    "to": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees, clockwise from north”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:b7a72bd310",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:b7a72bd310",
+     "functions": [
+      "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+      "degreesToCompass (muhammadfahas/lautscan)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+     "came_out": "A bearing (London to Paris is 148.12 degrees), then one of sixteen compass names: London to Paris gives SSE.",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "names that differ",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:76fa13e775",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:76fa13e775",
+     "functions": [
+      "haversine (paudetseis/RfPy)",
+      "km2deg (xumi1993/seispy)",
+      "haversine (seisman/HinetPy)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+     "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L21:to_polar",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Across and up (x, y)”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:13d25ef429",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "round trip: C007 files these two as an inverse pair"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "x",
+      "optional": false
+     },
+     {
+      "name": "y",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "x",
+     "y"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:c61d299f05",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:c61d299f05",
+     "functions": [
+      "haversine (rsamer/lightning-radar)",
+      "km2deg (xumi1993/seispy)",
+      "haversine (seisman/HinetPy)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+     "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees of arc”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:c664d57747",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:c664d57747",
+     "functions": [
+      "haversine (seisman/HinetPy)",
+      "deg2km (krischer/jane)",
+      "haversine (aradfarahani/Seismology)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 3.089674 degrees of arc, then 343.5561 km.",
+     "compared_with": "haversine (aradfarahani/Seismology), which gives kilometres directly: 343.5561 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees of arc”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:0a0f909faa",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": {
+     "link": "L:0a0f909faa",
+     "functions": [
+      "haversine (seisman/HinetPy)",
+      "deg2km (xumi1993/seispy)",
+      "haversine (aradfarahani/Seismology)"
+     ],
+     "adapters": [],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 3.089674 degrees of arc, then 343.5561 km.",
+     "compared_with": "haversine (aradfarahani/Seismology), which gives kilometres directly: 343.5561 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+    "to": "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Screen value (sRGB)”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:35d739e371",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": true,
+    "flags": [
+     "round trip: the second gives back what the first was given",
+     "both are in the same repository"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "value",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "value"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear",
+    "to": "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Linear light”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:2028485277",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "round trip: C115 files these two as an inverse pair"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "im_in",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "im_in"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:touchbr/Graphite:scripts/soften_colormap.py#L180:srgb_channel_to_linear",
+    "to": "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Linear light”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:41174f006e",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": true,
+    "flags": [
+     "round trip: the second gives back what the first was given",
+     "both are in the same repository"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "value",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "value"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:9062151c99",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": true,
+    "flags": [
+     "round trip: the second gives back what the first was given",
+     "both are in the same repository"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees of arc”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:45f32a4695",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "round trip: C050 files these two as an inverse pair"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [],
+    "bases": [
+     {
+      "grade": "fits",
+      "records": [],
+      "why": "Both are written as “Degrees of arc”."
+     }
+    ],
+    "grade": "fits",
+    "id": "L:c1a8f40380",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": true,
+    "flags": [
+     "round trip: the second gives back what the first was given",
+     "both are in the same repository"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [],
+    "trial": null
+   },
+   {
+    "from": "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "getDistance gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:6cf4334b48",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "getDistance gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:afe311ec36",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:06d7f44c96",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:592e3cda04",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:earth-radius-6360-to-6371",
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "Haversine gives its answer as “Kilometres, Earth radius 6360 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:956718c56b",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees",
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:earth-radius-6360-to-6371",
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "Haversine gives its answer as “Kilometres, Earth radius 6360 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:301d07d26d",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees",
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [
+     "ad:earth-radius-6360-to-6371"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "Haversine gives its answer as “Kilometres, Earth radius 6360 km”; km2deg expects “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:7d62a3d28c",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": {
+     "link": "L:7d62a3d28c",
+     "functions": [
+      "Haversine (brodeau/gonzag)",
+      "km2deg (xumi1993/seispy)",
+      "haversine (seisman/HinetPy)"
+     ],
+     "adapters": [
+      "ad:earth-radius-6360-to-6371"
+     ],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+     "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": "Without the change of Earth radius the answer is out by 0.00173 of the distance."
+    }
+   },
+   {
+    "from": "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+    "to": "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode",
+    "adapters": [
+     "ad:screen-value-to-light"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "srgb_lin2gamma gives its answer as “Screen value (sRGB)”; encode expects “Linear light”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:35c41a3641",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "linear",
+      "optional": false
+     },
+     {
+      "name": "exposure",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "linear"
+    ],
+    "still_needed": [
+     "exposure"
+    ],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+    "to": "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+    "adapters": [
+     "ad:screen-value-to-light"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "srgb_lin2gamma gives its answer as “Screen value (sRGB)”; linear_channel_to_srgb expects “Linear light”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:7f3d041a6b",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "value",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "value"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+    "to": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+    "adapters": [
+     "ad:x-y-to-polar",
+     "ad:angle-from-vertical"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "to_cartesian gives its answer as “Across and up (x, y)”; polar2cart expects “Distance and angle, the angle from the vertical”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:01c23f51dc",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "theta",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "r",
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue",
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+    "to": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+    "adapters": [
+     "ad:x-y-to-polar"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "to_cartesian gives its answer as “Across and up (x, y)”; svg_polar_to_cart expects “Distance and angle, the angle anticlockwise from the x axis”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:f87791b3f0",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "a",
+      "optional": false
+     },
+     {
+      "name": "d",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "a",
+     "d"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+    "adapters": [
+     "ad:x-y-to-polar"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "polar2cart gives its answer as “Across and up (x, y)”; to_cartesian expects “Distance and angle, the angle anticlockwise from the x axis”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:d5e550e272",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "theta",
+      "optional": false
+     },
+     {
+      "name": "proper",
+      "optional": true
+     }
+    ],
+    "fills": [
+     "r",
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+    "to": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+    "adapters": [
+     "ad:x-y-to-polar"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "polar2cart gives its answer as “Across and up (x, y)”; svg_polar_to_cart expects “Distance and angle, the angle anticlockwise from the x axis”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:08ee426a0b",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "a",
+      "optional": false
+     },
+     {
+      "name": "d",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "a",
+     "d"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "deg2km gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:f14b5476f6",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+    "to": "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+    "adapters": [
+     "ad:degrees-to-radians"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "look_bearing gives its answer as “Degrees, clockwise from north”; radiation_weights_p expects “Radians, clockwise from north”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:6e6590a2d2",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "takeoff_angles",
+      "optional": false
+     },
+     {
+      "name": "azimuths",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "azimuths"
+    ],
+    "still_needed": [
+     "takeoff_angles"
+    ],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": {
+     "link": "L:6e6590a2d2",
+     "functions": [
+      "look_bearing (mbeher2200/DarkHours)",
+      "radiation_weights_p (hvasbath/beat)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [
+      "ad:degrees-to-radians"
+     ],
+     "fed": "Six places a camera might stand, from Tromso to Hobart. The first function says which way to face for the aurora.",
+     "came_out": "A bearing (Tromso is 335.31 degrees), then six seismic weights (ray leaving at 60 degrees): Tromso gives [0.6191, 0.1309, 0.25, -0.5693, 0.7869, -0.3617].",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree exactly (degrees).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "largest difference in any weight",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+    "to": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+    "adapters": [
+     "ad:compass-to-maths-angle"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "look_bearing gives its answer as “Degrees, clockwise from north”; get_lorentzforce_vector expects “Radians, anticlockwise from east”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:10f74bdf68",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "zenith",
+      "optional": false
+     },
+     {
+      "name": "azimuth",
+      "optional": false
+     },
+     {
+      "name": "magnetic_field_vector",
+      "optional": true
+     }
+    ],
+    "fills": [
+     "azimuth"
+    ],
+    "still_needed": [
+     "zenith"
+    ],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": {
+     "link": "L:10f74bdf68",
+     "functions": [
+      "look_bearing (mbeher2200/DarkHours)",
+      "get_lorentzforce_vector (nu-radio/radiotools)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [
+      "ad:compass-to-maths-angle"
+     ],
+     "fed": "Six places a camera might stand, from Tromso to Hobart. The first function says which way to face for the aurora.",
+     "came_out": "A bearing (Tromso is 335.31 degrees), then the direction of the magnetic push on a shower (arriving 1 radian from overhead): Tromso gives [0.006969, 0.2243, -0.3128].",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree exactly (degrees).",
+     "cases": 6,
+     "closeness": "exactly",
+     "measure": "largest difference in any part of the direction",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+    "to": "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+    "adapters": [
+     "ad:degrees-to-radians"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "azimuth gives its answer as “Degrees, clockwise from north”; radiation_weights_p expects “Radians, clockwise from north”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:cb39329e88",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "takeoff_angles",
+      "optional": false
+     },
+     {
+      "name": "azimuths",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "azimuths"
+    ],
+    "still_needed": [
+     "takeoff_angles"
+    ],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": {
+     "link": "L:cb39329e88",
+     "functions": [
+      "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+      "radiation_weights_p (hvasbath/beat)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [
+      "ad:degrees-to-radians"
+     ],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+     "came_out": "A bearing (London to Paris is 148.12 degrees), then six seismic weights (ray leaving at 60 degrees): London to Paris gives [0.5407, 0.2093, 0.25, -0.6728, -0.7354, 0.4574].",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference in any weight",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+    "to": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+    "adapters": [
+     "ad:compass-to-maths-angle"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "azimuth gives its answer as “Degrees, clockwise from north”; get_lorentzforce_vector expects “Radians, anticlockwise from east”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:be6b461d1d",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "zenith",
+      "optional": false
+     },
+     {
+      "name": "azimuth",
+      "optional": false
+     },
+     {
+      "name": "magnetic_field_vector",
+      "optional": true
+     }
+    ],
+    "fills": [
+     "azimuth"
+    ],
+    "still_needed": [
+     "zenith"
+    ],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": {
+     "link": "L:be6b461d1d",
+     "functions": [
+      "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+      "get_lorentzforce_vector (nu-radio/radiotools)",
+      "calculate_azimuth (aradfarahani/Seismology)"
+     ],
+     "adapters": [
+      "ad:compass-to-maths-angle"
+     ],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+     "came_out": "A bearing (London to Paris is 148.12 degrees), then the direction of the magnetic push on a shower (arriving 1 radian from overhead): London to Paris gives [-0.855, -0.2396, 0.3865].",
+     "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference in any part of the direction",
+     "verdict": "agrees",
+     "note": ""
+    }
+   },
+   {
+    "from": "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:77d7c3497f",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:599bd65c5f",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+    "to": "fn:ericmjl/nxviz:nxviz/polcart.py#L8:to_cartesian",
+    "adapters": [
+     "ad:x-y-to-polar"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "svg_polar_to_cart gives its answer as “Across and up (x, y)”; to_cartesian expects “Distance and angle, the angle anticlockwise from the x axis”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:7b79dec8f0",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "theta",
+      "optional": false
+     },
+     {
+      "name": "proper",
+      "optional": true
+     }
+    ],
+    "fills": [
+     "r",
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:rabbit-ear/rabbit-ear:src/svg/general/algebra.js#L28:svg_polar_to_cart",
+    "to": "fn:guaix-ucm/megara-tools:megaratools/atan_model.py#L368:polar2cart",
+    "adapters": [
+     "ad:x-y-to-polar",
+     "ad:angle-from-vertical"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "svg_polar_to_cart gives its answer as “Across and up (x, y)”; polar2cart expects “Distance and angle, the angle from the vertical”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:cf08f2743f",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "r",
+      "optional": false
+     },
+     {
+      "name": "theta",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "r",
+     "theta"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue",
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:3055d708ff",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:f6178d73fc",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [
+     "ad:degrees-of-arc-to-kilometres"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine gives its answer as “Degrees of arc”; km2deg expects “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:0b07760d89",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:earth-radius-6371.0088-to-6371",
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine_km gives its answer as “Kilometres, Earth radius 6371.0088 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:c97ecb0f3a",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees",
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "adapters": [
+     "ad:earth-radius-6371.0088-to-6371",
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine_km gives its answer as “Kilometres, Earth radius 6371.0088 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:99b47e0166",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "deg",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "deg"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees",
+     "agrees"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km",
+    "to": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "adapters": [
+     "ad:earth-radius-6371.0088-to-6371"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "haversine_km gives its answer as “Kilometres, Earth radius 6371.0088 km”; km2deg expects “Kilometres, Earth radius 6371 km”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:f610cb1c58",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [],
+    "plain": true,
+    "arguments": [
+     {
+      "name": "km",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "km"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": {
+     "link": "L:f610cb1c58",
+     "functions": [
+      "haversine_km (strangeloopcanon/paleontology_analytics)",
+      "km2deg (xumi1993/seispy)",
+      "haversine (seisman/HinetPy)"
+     ],
+     "adapters": [
+      "ad:earth-radius-6371.0088-to-6371"
+     ],
+     "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+     "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+     "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+     "cases": 6,
+     "closeness": "to 13 decimal places",
+     "measure": "largest difference as a fraction of the distance",
+     "verdict": "agrees",
+     "note": "Without the change of Earth radius the answer is out by 1.38e-06 of the distance."
+    }
+   },
+   {
+    "from": "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+    "to": "fn:choisuyeon/sawh:utils/utils.py#L63:srgb_lin2gamma",
+    "adapters": [
+     "ad:screen-value-to-light"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "linear_channel_to_srgb gives its answer as “Screen value (sRGB)”; srgb_lin2gamma expects “Linear light”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:e9338db281",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "im_in",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "im_in"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:touchbr/Graphite:scripts/soften_colormap.py#L186:linear_channel_to_srgb",
+    "to": "fn:Flowm/satvis:scripts/starmap/cubemap.py#L208:encode",
+    "adapters": [
+     "ad:screen-value-to-light"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "linear_channel_to_srgb gives its answer as “Screen value (sRGB)”; encode expects “Linear light”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:508611d7d3",
+    "records": [],
+    "cross_shelf": true,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "linear",
+      "optional": false
+     },
+     {
+      "name": "exposure",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "linear"
+    ],
+    "still_needed": [
+     "exposure"
+    ],
+    "adapter_states": [
+     "catalogue"
+    ],
+    "trial": null
+   },
+   {
+    "from": "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km",
+    "to": "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+    "adapters": [
+     "ad:kilometres-to-degrees-of-arc"
+    ],
+    "bases": [
+     {
+      "grade": "adapter",
+      "records": [],
+      "why": "deg2km gives its answer as “Kilometres, Earth radius 6371 km”; deg2km expects “Degrees of arc”."
+     }
+    ],
+    "grade": "adapter",
+    "id": "L:8ce86f3c05",
+    "records": [],
+    "cross_shelf": false,
+    "same_repository": false,
+    "flags": [
+     "there and back: the adapter converts the answer and the second function converts it back",
+     "there and back: the adapter undoes what the first function did"
+    ],
+    "plain": false,
+    "arguments": [
+     {
+      "name": "degrees",
+      "optional": false
+     }
+    ],
+    "fills": [
+     "degrees"
+    ],
+    "still_needed": [],
+    "adapter_states": [
+     "agrees"
+    ],
+    "trial": null
+   }
+  ],
+  "experiments": [
+   {
+    "id": "X:into:4aa8cc2553",
+    "kind": "many into one",
+    "centre": "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+    "links": [
+     "L:ba04ca6349",
+     "L:77984fd42d",
+     "L:76fa13e775",
+     "L:c61d299f05",
+     "L:7d62a3d28c",
+     "L:f610cb1c58"
+    ],
+    "functions": [
+     "fn:xumi1993/seispy:seispy/geo.py#L90:km2deg",
+     "fn:Alfredredbird/Open-Wrecks:open-wrecks/src/helpers/MathComponets.js#L2:getDistance",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:haversine",
+     "fn:brodeau/gonzag:gonzag/utils.py#L296:Haversine",
+     "fn:paudetseis/RfPy:rfpy/ccp.py#L1069:haversine",
+     "fn:rsamer/lightning-radar:backend/app/core/utils.py#L8:haversine",
+     "fn:strangeloopcanon/paleontology_analytics:thesis/_lib/__init__.py#L124:haversine_km"
+    ],
+    "score": {
+     "functions": 7,
+     "repositories": 7,
+     "shelves": 5,
+     "links": 6,
+     "links_on_the_sheet": 1,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 5,
+     "adapters_needed": 2
+    }
+   },
+   {
+    "id": "X:from:95cebe933c",
+    "kind": "one into many",
+    "centre": "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+    "links": [
+     "L:159a47e1c0",
+     "L:ae5d3ff2aa",
+     "L:6e6590a2d2",
+     "L:10f74bdf68"
+    ],
+    "functions": [
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+     "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+     "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+     "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+     "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector"
+    ],
+    "score": {
+     "functions": 5,
+     "repositories": 5,
+     "shelves": 5,
+     "links": 4,
+     "links_on_the_sheet": 1,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 3,
+     "adapters_needed": 2
+    }
+   },
+   {
+    "id": "X:from:4b9fc7bdc4",
+    "kind": "one into many",
+    "centre": "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+    "links": [
+     "L:02b92b4822",
+     "L:b7a72bd310",
+     "L:cb39329e88",
+     "L:be6b461d1d"
+    ],
+    "functions": [
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth",
+     "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+     "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+     "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+     "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector"
+    ],
+    "score": {
+     "functions": 5,
+     "repositories": 5,
+     "shelves": 4,
+     "links": 4,
+     "links_on_the_sheet": 0,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 4,
+     "adapters_needed": 2
+    }
+   },
+   {
+    "id": "X:from:f3e8ea4833",
+    "kind": "one into many",
+    "centre": "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+    "links": [
+     "L:9d8715bb36",
+     "L:4fa65f6bc8",
+     "L:5aa06f75e5",
+     "L:7ce371f4af"
+    ],
+    "functions": [
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+     "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+     "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+     "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector"
+    ],
+    "score": {
+     "functions": 5,
+     "repositories": 5,
+     "shelves": 4,
+     "links": 4,
+     "links_on_the_sheet": 2,
+     "links_tried_on_the_pair": 2,
+     "links_never_fed_together": 0,
+     "adapters_needed": 2
+    }
+   },
+   {
+    "id": "X:from:5fb23a42f8",
+    "kind": "one into many",
+    "centre": "fn:rewonc/pastalog:src/lib.js#L66:stringToColor",
+    "links": [
+     "L:d383478578",
+     "L:099b01bb64",
+     "L:e74309a0a6"
+    ],
+    "functions": [
+     "fn:rewonc/pastalog:src/lib.js#L66:stringToColor",
+     "fn:Chienlin1014/Orrery:app.js#L108:withOpacity",
+     "fn:MZaFaRM/TheLifeOfPy:src/helper.py#L207:hex_to_rgb",
+     "fn:rabbit-ear/rabbit-ear:src/svg/colors/convert.js#L54:hexToRgb"
+    ],
+    "score": {
+     "functions": 4,
+     "repositories": 4,
+     "shelves": 4,
+     "links": 3,
+     "links_on_the_sheet": 2,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 1,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:from:c12e919789",
+    "kind": "one into many",
+    "centre": "fn:movsim/traffic-simulation-de:js/colormanip.js#L22:hslToRgb",
+    "links": [
+     "L:48fe4b1e88",
+     "L:4c373a9d25",
+     "L:a1b2695d45"
+    ],
+    "functions": [
+     "fn:movsim/traffic-simulation-de:js/colormanip.js#L22:hslToRgb",
+     "fn:lemmingapex/N-bodyGravitySimulation:planets.js#L510:rgbToHex",
+     "fn:rabbit-ear/rabbit-ear:src/svg/colors/convert.js#L73:rgbToHex",
+     "fn:xizhonghua/origami:src/js/extension.js#L244:r2h"
+    ],
+    "score": {
+     "functions": 4,
+     "repositories": 4,
+     "shelves": 3,
+     "links": 3,
+     "links_on_the_sheet": 1,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 2,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:into:3a60a88f25",
+    "kind": "many into one",
+    "centre": "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+    "links": [
+     "L:9d8715bb36",
+     "L:ae5d3ff2aa",
+     "L:02b92b4822"
+    ],
+    "functions": [
+     "fn:mtomasini/PytheasSimulator:src/pytheas_simulator/utilities.py#L87:geographic_angle_to_xy",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth"
+    ],
+    "score": {
+     "functions": 4,
+     "repositories": 4,
+     "shelves": 3,
+     "links": 3,
+     "links_on_the_sheet": 1,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 2,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:into:d9e92c99a1",
+    "kind": "many into one",
+    "centre": "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+    "links": [
+     "L:4fa65f6bc8",
+     "L:159a47e1c0",
+     "L:b7a72bd310"
+    ],
+    "functions": [
+     "fn:muhammadfahas/lautscan:web/_worker.js#L29:degreesToCompass",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth"
+    ],
+    "score": {
+     "functions": 4,
+     "repositories": 4,
+     "shelves": 3,
+     "links": 3,
+     "links_on_the_sheet": 2,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 1,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:into:e18a167e04",
+    "kind": "many into one",
+    "centre": "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+    "links": [
+     "L:7ce371f4af",
+     "L:10f74bdf68",
+     "L:be6b461d1d"
+    ],
+    "functions": [
+     "fn:nu-radio/radiotools:radiotools/helper.py#L430:get_lorentzforce_vector",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth"
+    ],
+    "score": {
+     "functions": 4,
+     "repositories": 4,
+     "shelves": 3,
+     "links": 3,
+     "links_on_the_sheet": 0,
+     "links_tried_on_the_pair": 1,
+     "links_never_fed_together": 2,
+     "adapters_needed": 3
+    }
+   },
+   {
+    "id": "X:from:794d4d4273",
+    "kind": "one into many",
+    "centre": "fn:nforrester/NexPlane:nexstar.py#L52:b24_to_rad",
+    "links": [
+     "L:d02f1d6878",
+     "L:52c885a2dd"
+    ],
+    "functions": [
+     "fn:nforrester/NexPlane:nexstar.py#L52:b24_to_rad",
+     "fn:MGross21/armctl:armctl/utils/units.py#L27:rad2deg",
+     "fn:ericmjl/nxviz:nxviz/polcart.py#L52:to_degrees"
+    ],
+    "score": {
+     "functions": 3,
+     "repositories": 3,
+     "shelves": 3,
+     "links": 2,
+     "links_on_the_sheet": 1,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 1,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:from:7f6ea49e64",
+    "kind": "one into many",
+    "centre": "fn:microsoft/SPARROW:sparrow/controller_settings.py#L130:volts_to_bytes",
+    "links": [
+     "L:a2ff9525fc",
+     "L:450cac4baf"
+    ],
+    "functions": [
+     "fn:microsoft/SPARROW:sparrow/controller_settings.py#L130:volts_to_bytes",
+     "fn:amacias/octo-vave:web/app.js#L37:hex",
+     "fn:synetica/enlink-decoder:chirpstack/archive/enLink IAQ OAQ codec.js#L247:bytesToHex"
+    ],
+    "score": {
+     "functions": 3,
+     "repositories": 3,
+     "shelves": 3,
+     "links": 2,
+     "links_on_the_sheet": 1,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 1,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:from:9f810eb91d",
+    "kind": "one into many",
+    "centre": "fn:pysmo/pysmo:src/pysmo/lib/converters.py#L32:to_longitude",
+    "links": [
+     "L:7ef69d4090",
+     "L:8472fc0a8d"
+    ],
+    "functions": [
+     "fn:pysmo/pysmo:src/pysmo/lib/converters.py#L32:to_longitude",
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L126:geomagnetic_latitude",
+     "fn:muhammadfahas/lautscan:web/_worker.js#L574:computeGlobalSst"
+    ],
+    "score": {
+     "functions": 3,
+     "repositories": 3,
+     "shelves": 3,
+     "links": 2,
+     "links_on_the_sheet": 2,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 0,
+     "adapters_needed": 0
+    }
+   },
+   {
+    "id": "X:into:293e3aee3c",
+    "kind": "many into one",
+    "centre": "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+    "links": [
+     "L:5aa06f75e5",
+     "L:6e6590a2d2",
+     "L:cb39329e88"
+    ],
+    "functions": [
+     "fn:hvasbath/beat:beat/heart.py#L3891:radiation_weights_p",
+     "fn:aradfarahani/Seismology:iran_seismicity_analysis.ipynb:calculate_azimuth",
+     "fn:mbeher2200/DarkHours:darkhours/aurora.py#L136:look_bearing",
+     "fn:mnky9800n/Python-course-materials-for-seismology-students:utilities/distance.py#L31:azimuth"
+    ],
+    "score": {
+     "functions": 4,
+     "repositories": 4,
+     "shelves": 2,
+     "links": 3,
+     "links_on_the_sheet": 0,
+     "links_tried_on_the_pair": 1,
+     "links_never_fed_together": 2,
+     "adapters_needed": 3
+    }
+   },
+   {
+    "id": "X:from:aa2b6e826d",
+    "kind": "one into many",
+    "centre": "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+    "links": [
+     "L:c664d57747",
+     "L:0a0f909faa"
+    ],
+    "functions": [
+     "fn:seisman/HinetPy:HinetPy/utils.py#L103:haversine",
+     "fn:krischer/jane:src/jane/documents/utils.py#L6:deg2km",
+     "fn:xumi1993/seispy:seispy/geo.py#L105:deg2km"
+    ],
+    "score": {
+     "functions": 3,
+     "repositories": 3,
+     "shelves": 1,
+     "links": 2,
+     "links_on_the_sheet": 0,
+     "links_tried_on_the_pair": 0,
+     "links_never_fed_together": 2,
+     "adapters_needed": 0
+    }
+   }
+  ],
+  "dead_ends": [
+   {
+    "function": "fn:bqpseismology/seismology:src/seismology/source.py#L107:spherical_to_cartesian",
+    "gives": "cv:direction.xyz-angle-from-x",
+    "why": "Nothing described so far expects “x, y, z, with the horizon angle counted from x”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:davofis/computational_seismology:Aki_Rich_sol/double_coupled.ipynb:cart2sph",
+    "gives": "cv:angles.distance-vertical-horizon-half",
+    "why": "Nothing described so far expects “Distance, angle from the vertical, horizon angle for positive x only”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:fatiando/fatiando:fatiando/utils.py#L285:ang2vec",
+    "gives": "cv:direction.north-east-down",
+    "why": "Nothing described so far expects “North, east, down; angles in degrees”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:fatiando/fatiando:fatiando/utils.py#L322:dircos",
+    "gives": "cv:direction.north-east-down",
+    "why": "Nothing described so far expects “North, east, down; angles in degrees”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:glumpy/glumpy:examples/earth.py#L15:spheric_to_cartesian",
+    "gives": "cv:direction.xyz-angle-from-y",
+    "why": "Nothing described so far expects “x, y, z, with the horizon angle counted from y”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:hvasbath/beat:beat/models/distributions.py#L225:cartesian_from_polar",
+    "gives": "cv:direction.xyz-angle-from-x",
+    "why": "Nothing described so far expects “x, y, z, with the horizon angle counted from x”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:nu-radio/radiotools:radiotools/helper.py#L241:cartesian_to_spherical",
+    "gives": "cv:angles.vertical-then-horizon-radians",
+    "why": "Nothing described so far expects “Angle from the vertical, then angle round the horizon, in radians”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:nu-radio/radiotools:radiotools/helper.py#L419:get_magnetic_field_vector_from_inc",
+    "gives": "cv:direction.east-north-up",
+    "why": "Nothing described so far expects “East, north, up; angles in radians”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:nu-radio/radiotools:radiotools/helper.py#L229:spherical_to_cartesian",
+    "gives": "cv:direction.xyz-angle-from-x",
+    "why": "Nothing described so far expects “x, y, z, with the horizon angle counted from x”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:xaviermouy/ecosound:ecosound/localization/archive/initial_tes.py#L185:cartesian2spherical",
+    "gives": "cv:angles.distance-horizon-degrees-vertical-radians",
+    "why": "Nothing described so far expects “Distance, horizon angle in degrees, angle from the vertical in radians”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:ideoforms/isobar:isobar/util.py#L204:frequency_ratio_to_midi_semitones",
+    "gives": "cv:ratio.semitones",
+    "why": "Nothing described so far expects “Semitones”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:kaist-ami/Paint-it:nvdiff_render/util.py#L68:mse_to_psnr",
+    "gives": "cv:ratio.minus-decibels",
+    "why": "Nothing described so far expects “Decibels with the sign turned over (PSNR)”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:nu-radio/radiotools:radiotools/helper.py#L13:linear_to_dB",
+    "gives": "cv:ratio.decibels",
+    "why": "Nothing described so far expects “Decibels”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:glumpy/glumpy:examples/tutorial/glut-cube.py#L72:perspective",
+    "gives": "cv:perspective.degrees-four-rows",
+    "why": "Nothing described so far expects “View angle in degrees; answer as four rows of four”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:rabbit-ear/rabbit-ear:src/math/matrix4.js#L317:makePerspectiveMatrix4",
+    "gives": "cv:perspective.radians-flat-list",
+    "why": "Nothing described so far expects “View angle in radians; answer as one list of sixteen”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:david-rx/BioLingual:CLAP/src/laion_clap/training/data.py#L97:float32_to_int16",
+    "gives": "cv:sample.signed-16",
+    "why": "Nothing described so far expects “-32767 to 32767 (sound)”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:mesoSPIM/mesoSPIM-control:mesoSPIM/src/plugins/utils.py#L24:normalized_to_uint16",
+    "gives": "cv:sample.unsigned-16",
+    "why": "Nothing described so far expects “0 to 65535 (image)”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:timsainb/noisereduce:noisereduce/utils.py#L12:float32_to_int16",
+    "gives": "cv:sample.signed-16",
+    "why": "Nothing described so far expects “-32767 to 32767 (sound)”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:agilescientific/in-bruges:notebooks_dev/Fluidsubs_from_ezygeo-ai_for_checking.ipynb:msat",
+    "gives": "cv:stiffness.gigapascals",
+    "why": "Nothing described so far expects “Gigapascals (from kilometres per second and grams per cubic centimetre)”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:fatiando/fatiando:fatiando/seismic/elastic_moduli.py#L52:lame_mu",
+    "gives": "cv:stiffness.pascals",
+    "why": "Nothing described so far expects “Pascals (from metres per second and kilograms per cubic metre)”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:lmizrahi/etas:etas/inversion.py#L320:haversine",
+    "gives": "cv:distance.km-radius-6378.1",
+    "why": "Nothing described so far expects “Kilometres, Earth radius 6378.1 km”, and no adapter leads from it to something that is expected."
+   },
+   {
+    "function": "fn:waidyanatha/openeew-seismology:utils/plot_event.py#L27:globe_distance",
+    "gives": "cv:distance.km-radius-6373",
+    "why": "Nothing described so far expects “Kilometres, Earth radius 6373 km”, and no adapter leads from it to something that is expected."
+   }
+  ],
+  "longer_routes_without_a_round_trip": [],
+  "sources": {
+   "tried": {
+    "file": "graph/data/routes.tried.json",
+    "sha256": "da2905d6bd279f7b7141ae25a1fddf917a1d3cb7068eaad4476fb94626d3e961"
+   }
+  },
+  "note": ""
  }
 };

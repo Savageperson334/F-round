@@ -11,8 +11,9 @@ Reads   data/F_ROUND_CONNECTIONS.csv        to find each record's two functions
         blender/berries/*.py                the functions themselves (vetted copies)
 Writes  graph/data/adapters.checked.json    one entry per check; build_graph.py folds it into the graph
 
-Only Python functions are run here. A record whose function is JavaScript is listed as
-not run. Needs numpy, which the blender's own environment has:
+Python functions are imported from their vetted copies; JavaScript ones run in the
+blender's own locked-down runner (see catalogue.py). Needs numpy, which the blender's own
+environment has, and Node for the one JavaScript function:
 
     blender/_work/venv/Scripts/python.exe -I graph/check_adapters.py            run and write
     blender/_work/venv/Scripts/python.exe -I graph/check_adapters.py --check    fail if the file on disk differs
@@ -32,6 +33,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "blender"))
 import build_graph  # noqa: E402
+import catalogue  # noqa: E402
 
 OUT = os.path.join(HERE, "data", "adapters.checked.json")
 SCHEMA = 1
@@ -59,10 +61,7 @@ def real(record, side):
         _graph = build_graph.build()
     edge = next(e for e in _graph["edges"] if e["id"] == record)
     node = next(n for n in _graph["nodes"] if n["id"] == edge["source" if side == "A" else "target"])
-    if not node["berry"] or not node["berry"].endswith(".py"):
-        return None, node
-    module = importlib.import_module("berries." + os.path.basename(node["berry"])[:-3])
-    return getattr(module, node["label"]), node
+    return catalogue.load(node), node
 
 
 def name(node):
@@ -363,6 +362,28 @@ def c112():
                  3, worst, "agrees", "largest difference in the curve's height")
 
 
+def c080():
+    glumpy, a = real("C080", "A")
+    rabbit, b = real("C080", "B")
+    wide = [(60.0, 1.5, 0.1, 100.0), (45.0, 1.0, 0.5, 50.0), (90.0, 16 / 9, 1.0, 1000.0), (30.0, 2.0, 0.01, 10.0)]
+    tall = [(60.0, 0.5, 0.1, 100.0), (45.0, 0.75, 0.5, 50.0)]
+    flat = lambda view: np.asarray(glumpy(*view), dtype=float).ravel()                       # noqa: E731
+    other = lambda view: np.asarray(rabbit(math.radians(view[0]), *view[1:]), dtype=float)   # noqa: E731
+    worst = max(gap(flat(v), other(v)) for v in wide)
+    apart = min(gap(flat(v), other(v)) for v in tall)
+    assert apart > 0.1, apart
+    view = wide[0]
+    raw = np.asarray(rabbit(*view), dtype=float)
+    return entry("C080", ["ad:perspective-degrees-rows-to-radians-list"], a, b,
+                 "Six views: four at least as wide as they are tall, two taller than wide. The second function runs in the blender's locked-down JavaScript runner.",
+                 "For a 60 degree view, 3 wide to 2 tall, the first starts %s. The second, given 60 as if it were radians, starts %s."
+                 % (listed(flat(view)[[0, 5]]), listed(raw[[0, 5]])),
+                 "With the angle turned into radians and the four rows read out one after another, all sixteen numbers agree for the four wide views. For the two tall views they differ, by %s at least: the second function applies the angle to the narrower side on purpose."
+                 % sig(apart, 3),
+                 len(wide), worst, "agrees in part", "largest difference in any of the sixteen numbers, wide views only",
+                 "The first function stores single-precision numbers, so agreement stops at about seven figures.")
+
+
 def not_run(record, adapters, why):
     def check():
         _, a = real(record, "A")
@@ -380,9 +401,7 @@ CHECKS = [
     radius("C072", "ad:earth-radius-6371.0088-to-6371", 6371.0088, 6371.0),
     radius("C073", "ad:earth-radius-6371-to-6373", 6371.0, 6373.0),
     c075, c076, c079,
-    not_run("C080", ["ad:perspective-degrees-rows-to-radians-list"],
-            "The second function is JavaScript and this script runs Python only. The sheet's own record says the two hold the same sixteen numbers once the angle is converted."),
-    c105, c112,
+    c080, c105, c112,
 ]
 
 
@@ -397,7 +416,10 @@ def run():
 
 
 def main(arguments):
-    text = json.dumps(run(), ensure_ascii=False, indent=1) + "\n"
+    try:
+        text = json.dumps(run(), ensure_ascii=False, indent=1) + "\n"
+    finally:
+        catalogue.close()
     if "--check" in arguments:
         current = os.path.exists(OUT) and open(OUT, encoding="utf-8", newline="").read() == text
         print("up to date" if current else "out of date: " + os.path.basename(OUT))

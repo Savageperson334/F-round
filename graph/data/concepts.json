@@ -3,6 +3,7 @@
  "written_by": "Claude",
  "written": "2026-11-30",
  "about": "A small vocabulary written by hand around the plan's nine starting points: shared ideas, the quantities they deal in, the different ways of writing each quantity down, and the conversions between those ways. It was written from the sheet's rows and from reading each function's code. It is not part of the connections sheet, it has not been reviewed by the repository's owner, and build_graph.py never writes to it.",
+ "how_arguments_are_named": "Where a function expects one of these ways of writing, \"fills\" names the argument or arguments it goes into, by the names in the function's own code. build_graph.py refuses a name the function does not have.",
  "how_functions_are_named": "A function is named by a sheet record and a side, such as C001.A. build_graph.py turns that into the function's own identity and refuses a record that is not on the sheet.",
 
  "quantities": [
@@ -143,11 +144,11 @@
   {"is": "C001.B", "concept": "k:bearing-between-places", "gives": "cv:bearing.degrees-clockwise-from-north",
    "note": "Takes one place and always aims at the magnetic pole, so it is the same formula with the second place fixed."},
   {"is": "C065.B", "concept": "k:bearing-between-places", "takes": ["cv:places.longitude-latitude-degrees"], "gives": "cv:bearing.degrees-clockwise-from-north"},
-  {"is": "C044.B", "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.degrees-clockwise-from-north"], "note": "Turns a bearing into one of sixteen compass names."},
-  {"is": "C045.B", "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.degrees-clockwise-from-north"], "note": "Turns a bearing into an east step and a north step for a simulated ship."},
-  {"is": "C002.B", "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.radians-clockwise-from-north"],
+  {"is": "C044.B", "fills": ["deg"], "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.degrees-clockwise-from-north"], "note": "Turns a bearing into one of sixteen compass names."},
+  {"is": "C045.B", "fills": ["angle"], "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.degrees-clockwise-from-north"], "note": "Turns a bearing into an east step and a north step for a simulated ship."},
+  {"is": "C002.B", "fills": ["azimuths"], "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.radians-clockwise-from-north"],
    "note": "Its code only takes sines and cosines of the angle, so radians is certain; that the angle starts from north is the usual seismological reading, not something the code states."},
-  {"is": "C003.B", "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.radians-anticlockwise-from-east"],
+  {"is": "C003.B", "fills": ["azimuth"], "concept": "k:bearing-between-places", "role": "uses", "takes": ["cv:bearing.radians-anticlockwise-from-east"],
    "note": "A helper in the same file says x points east and y north."},
 
   {"is": "C019.A", "concept": "k:great-circle-distance", "takes": ["cv:places.latitude-longitude-degrees"], "gives": "cv:distance.km-radius-6371"},
@@ -161,9 +162,9 @@
    "note": "Takes the two places as two pairs rather than four separate numbers."},
   {"is": "C073.B", "concept": "k:great-circle-distance", "takes": ["cv:places.latitude-longitude-degrees"], "gives": "cv:distance.km-radius-6373"},
 
-  {"is": "C049.A", "concept": "k:arc-and-kilometres", "takes": ["cv:distance.degrees-of-arc"], "gives": "cv:distance.km-radius-6371"},
-  {"is": "C049.B", "concept": "k:arc-and-kilometres", "takes": ["cv:distance.degrees-of-arc"], "gives": "cv:distance.km-radius-6371"},
-  {"is": "C048.B", "concept": "k:arc-and-kilometres", "takes": ["cv:distance.km-radius-6371"], "gives": "cv:distance.degrees-of-arc"},
+  {"is": "C049.A", "fills": ["degrees"], "concept": "k:arc-and-kilometres", "takes": ["cv:distance.degrees-of-arc"], "gives": "cv:distance.km-radius-6371"},
+  {"is": "C049.B", "fills": ["deg"], "concept": "k:arc-and-kilometres", "takes": ["cv:distance.degrees-of-arc"], "gives": "cv:distance.km-radius-6371"},
+  {"is": "C048.B", "fills": ["km"], "concept": "k:arc-and-kilometres", "takes": ["cv:distance.km-radius-6371"], "gives": "cv:distance.degrees-of-arc"},
 
   {"is": "C004.A", "concept": "k:angles-to-xyz", "gives": "cv:direction.xyz-angle-from-x"},
   {"is": "C004.B", "concept": "k:angles-to-xyz", "gives": "cv:direction.xyz-angle-from-x"},
@@ -180,10 +181,10 @@
   {"is": "C017.B", "concept": "k:xyz-to-angles", "gives": "cv:angles.vertical-then-horizon-radians"},
   {"is": "C018.A", "concept": "k:xyz-to-angles", "gives": "cv:angles.distance-horizon-degrees-vertical-radians"},
 
-  {"is": "C007.A", "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.x-y"], "gives": "cv:flat.polar-from-x"},
-  {"is": "C067.A", "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.polar-from-x"], "gives": "cv:flat.x-y"},
-  {"is": "C007.B", "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.polar-from-x"], "gives": "cv:flat.x-y", "note": "Takes the angle first, then the distance."},
-  {"is": "C008.B", "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.polar-from-vertical"], "gives": "cv:flat.x-y"},
+  {"is": "C007.A", "fills": ["x", "y"], "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.x-y"], "gives": "cv:flat.polar-from-x"},
+  {"is": "C067.A", "fills": ["r", "theta"], "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.polar-from-x"], "gives": "cv:flat.x-y"},
+  {"is": "C007.B", "fills": ["a", "d"], "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.polar-from-x"], "gives": "cv:flat.x-y", "note": "Takes the angle first, then the distance."},
+  {"is": "C008.B", "fills": ["r", "theta"], "concept": "k:polar-on-a-sheet", "takes": ["cv:flat.polar-from-vertical"], "gives": "cv:flat.x-y"},
 
   {"is": "C080.A", "concept": "k:perspective", "gives": "cv:perspective.degrees-four-rows"},
   {"is": "C080.B", "concept": "k:perspective", "gives": "cv:perspective.radians-flat-list"},
@@ -212,21 +213,21 @@
   {"is": "C104.A", "concept": "k:root-mean-square"},
   {"is": "C104.B", "concept": "k:root-mean-square"},
 
-  {"is": "C053.A", "concept": "k:screen-brightness-curve", "takes": ["cv:light.screen-value"], "gives": "cv:light.linear"},
-  {"is": "C086.A", "concept": "k:screen-brightness-curve", "takes": ["cv:light.linear"], "gives": "cv:light.screen-value"},
-  {"is": "C086.B", "concept": "k:screen-brightness-curve", "takes": ["cv:light.linear"], "gives": "cv:light.screen-value"},
-  {"is": "C053.B", "concept": "k:screen-brightness-curve", "role": "uses", "takes": ["cv:light.linear"],
+  {"is": "C053.A", "fills": ["value"], "concept": "k:screen-brightness-curve", "takes": ["cv:light.screen-value"], "gives": "cv:light.linear"},
+  {"is": "C086.A", "fills": ["value"], "concept": "k:screen-brightness-curve", "takes": ["cv:light.linear"], "gives": "cv:light.screen-value"},
+  {"is": "C086.B", "fills": ["im_in"], "concept": "k:screen-brightness-curve", "takes": ["cv:light.linear"], "gives": "cv:light.screen-value"},
+  {"is": "C053.B", "fills": ["linear"], "concept": "k:screen-brightness-curve", "role": "uses", "takes": ["cv:light.linear"],
    "note": "Takes linear light and applies its own, simpler brightness curve (a power of 1/2.2 after a tone curve), not the sRGB one."},
 
   {"is": "C055.A", "concept": "k:viscosity-in-a-flow", "gives": "cv:viscosity.as-the-constants-give",
    "note": "fieldlab/ runs this function with the notebook's own constants and treats the answer as pascal-seconds, because the notebook's chart marks the glass transition at 10 to the 12, which is its value in that unit. That is a reading of the notebook, not a statement in the code."},
-  {"is": "C055.B", "concept": "k:viscosity-in-a-flow", "role": "uses", "takes": ["cv:viscosity.pascal-seconds"]},
+  {"is": "C055.B", "fills": ["viscosity"], "concept": "k:viscosity-in-a-flow", "role": "uses", "takes": ["cv:viscosity.pascal-seconds"]},
 
   {"is": "C105.A", "concept": "k:shear-stiffness", "gives": "cv:stiffness.pascals"},
   {"is": "C105.B", "concept": "k:shear-stiffness", "gives": "cv:stiffness.gigapascals"},
 
-  {"is": "C112.A", "concept": "k:bell-curve", "takes": ["cv:width.e-fold"]},
-  {"is": "C112.B", "concept": "k:bell-curve", "takes": ["cv:width.standard-deviation"]}
+  {"is": "C112.A", "fills": ["std"], "concept": "k:bell-curve", "takes": ["cv:width.e-fold"]},
+  {"is": "C112.B", "fills": ["sigma"], "concept": "k:bell-curve", "takes": ["cv:width.standard-deviation"]}
  ],
 
  "adapters": [

@@ -147,9 +147,11 @@ class TheRealSheet(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.before = {p: bg.digest(p) for p in (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS)}
+        cls.watched = (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS, bg.TRIED)
+        cls.before = {p: bg.digest(p) for p in cls.watched}
         cls.plain = json.dumps(bg.build(), sort_keys=True)
-        cls.graph = bg.curate(bg.build())
+        cls.with_vocabulary = json.dumps(bg.curate(bg.build())["curated"], sort_keys=True)
+        cls.graph = bg.everything()
         cls.by_id = {e["id"]: e for e in cls.graph["edges"]}
 
     def test_one_edge_per_row_and_ids_unique(self):
@@ -196,8 +198,8 @@ class TheRealSheet(unittest.TestCase):
                 self.assertEqual(fh.read(), text, name + " is out of date: run python -I graph/build_graph.py")
 
     def test_building_leaves_the_sheets_alone(self):
-        bg.outputs(bg.curate(bg.build()))
-        after = {p: bg.digest(p) for p in (bg.CONNECTIONS, bg.MASTER, bg.CONCEPTS, bg.CHECKS)}
+        bg.outputs(bg.everything())
+        after = {p: bg.digest(p) for p in self.watched}
         self.assertEqual(self.before, after)
 
     # ---- the hand-written vocabulary, on the real files --------------------------------------------
@@ -205,6 +207,7 @@ class TheRealSheet(unittest.TestCase):
     def test_vocabulary_changes_nothing_that_came_from_the_sheet(self):
         with_it = dict(self.graph)
         curated = with_it.pop("curated")
+        with_it.pop("routes")
         self.assertEqual(json.dumps(with_it, sort_keys=True), self.plain)
         self.assertEqual(self.graph["counts"]["checked_records"], 121)
         self.assertNotIn("curated", self.graph["counts"])
@@ -345,6 +348,213 @@ class Vocabulary(unittest.TestCase):
                 json.dump(stale, fh)
             bg.curate(graph, self.written(folder), checks)
             self.assertIn("different version of the sheet", graph["curated"]["note"])
+            self.assertFalse(bg.report(graph)[1])
+
+
+class RoutesOnTheRealSheet(unittest.TestCase):
+    """Where an answer could go next, on the sheet and vocabulary as they stand."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.vocabulary = json.dumps(bg.curate(bg.build())["curated"], sort_keys=True)
+        cls.graph = bg.everything()
+        cls.routes = cls.graph["routes"]
+        cls.nodes = {n["id"]: n for n in cls.graph["nodes"]}
+        cls.links = {link["id"]: link for link in cls.routes["links"]}
+
+    def link(self, a, b):
+        found = [x for x in self.routes["links"] if self.nodes[x["from"]]["label"] == a and self.nodes[x["to"]]["label"] == b]
+        self.assertEqual(len(found), 1, "%s into %s" % (a, b))
+        return found[0]
+
+    def test_routes_change_nothing_before_them(self):
+        self.assertEqual(json.dumps(self.graph["curated"], sort_keys=True), self.vocabulary)
+        self.assertEqual(self.graph["counts"]["checked_records"], 121)
+
+    def test_every_feed_on_the_sheet_is_listed_once_as_on_the_sheet(self):
+        feeds = sorted(e["id"] for e in self.graph["edges"] if e["kind"] == "Feeds directly")
+        listed = sorted(r for link in self.routes["links"] if link["grade"] == "sheet" for r in link["bases"][0]["records"])
+        self.assertEqual(listed, feeds)
+
+    def test_every_link_joins_two_functions_and_names_real_adapters(self):
+        adapters = {a["id"] for a in self.graph["curated"]["adapters"]}
+        self.assertEqual(len(self.links), len(self.routes["links"]))
+        for link in self.routes["links"]:
+            self.assertEqual((self.nodes[link["from"]]["type"], self.nodes[link["to"]]["type"]), ("function", "function"))
+            self.assertNotEqual(link["from"], link["to"])
+            self.assertTrue(set(link["adapters"]) <= adapters)
+            self.assertTrue(link["bases"])
+            self.assertEqual(link["plain"], not link["flags"])
+
+    def test_no_link_runs_along_a_false_friend(self):
+        traps = [{e["source"], e["target"]} for e in self.graph["edges"] if e["kind"] == "Same word, different quantity"]
+        for link in self.routes["links"]:
+            self.assertNotIn({link["from"], link["to"]}, traps)
+
+    def test_a_lead_cites_what_it_rests_on(self):
+        lead = self.link("look_bearing", "geographic_angle_to_xy")
+        self.assertEqual(lead["grade"], "implied")
+        self.assertEqual(lead["records"], ["C001", "C045"])
+        self.assertEqual(self.link("calculate_azimuth", "get_lorentzforce_vector")["grade"], "pair")
+        self.assertEqual(self.link("calculate_azimuth", "get_lorentzforce_vector")["adapters"], ["ad:compass-to-maths-angle"])
+
+    def test_missing_arguments_are_named(self):
+        self.assertEqual(self.link("calculate_viscosity", "reynolds_pipe")["still_needed"], ["density", "velocity", "diameter"])
+        self.assertEqual(self.link("calculate_azimuth", "radiation_weights_p")["still_needed"], ["takeoff_angles"])
+        self.assertEqual(self.link("calculate_azimuth", "degreesToCompass")["still_needed"], [])
+
+    def test_there_and_back_conversions_are_flagged(self):
+        for link in self.routes["links"]:
+            if self.nodes[link["from"]]["label"] == "getDistance" and self.nodes[link["to"]]["label"] == "deg2km":
+                self.assertFalse(link["plain"])
+        self.assertTrue(self.link("getDistance", "km2deg")["plain"])
+
+    def test_every_new_lead_has_been_tried(self):
+        new = [link for link in self.routes["links"] if link["plain"] and link["grade"] not in ("sheet", "pair")]
+        self.assertEqual(len(new), self.routes["counts_not_counted_as_checked_records"]["new_plain_links_not_on_the_sheet"])
+        for link in new:
+            self.assertIsNotNone(link["trial"], "%s into %s" % (self.nodes[link["from"]]["label"], self.nodes[link["to"]]["label"]))
+            self.assertNotEqual(link["trial"]["verdict"], "not run")
+        self.assertEqual(self.routes["note"], "")
+
+    def test_the_lead_that_does_not_hold_is_marked(self):
+        self.assertEqual(self.link("b24_to_rad", "to_degrees")["trial"]["verdict"], "agrees in part")
+
+    def test_groups_point_at_listed_links(self):
+        for group in self.routes["experiments"]:
+            self.assertTrue(set(group["links"]) <= set(self.links))
+            self.assertEqual(group["score"]["links"], len(group["links"]))
+            self.assertGreaterEqual(group["score"]["repositories"], 3)
+
+    def test_no_long_route_survives_without_a_round_trip(self):
+        """A finding, not a rule: if this changes, the README's claim has to change with it."""
+        self.assertEqual(self.routes["longer_routes_without_a_round_trip"], [])
+
+
+class Routes(unittest.TestCase):
+    """The rules of routes.py on small made-up sheets."""
+
+    FILES = {"b0001_make.py": "raise SystemExit('this file was run')\n\ndef make(seed):\n    return seed\n",
+             "b0002_take.js": "const take = (angle, scale = 1) => angle * scale;\n",
+             "b0003_make2.py": "def make2(seed):\n    return seed\n",
+             "b0004_use.py": "def use(angle, weight, *, mode='plain'):\n    return angle\n"}
+    REPOS = ("ann/alpha", "bob/beta", "cat/gamma", "dan/delta")
+
+    def build(self, folder, rows, functions, adapters=(), trials=None):
+        berries = os.path.join(folder, "blender", "berries")
+        os.makedirs(berries)
+        for name, text in self.FILES.items():
+            with open(os.path.join(berries, name), "w", encoding="utf-8") as fh:
+                fh.write(text)
+        graph = bg.build(sheet(folder, "c.csv", bg.COLUMNS, rows), master(folder, self.REPOS), berries=berries)
+        written = os.path.join(folder, "concepts.json")
+        with open(written, "w", encoding="utf-8") as fh:
+            json.dump({"written_by": "test", "written": "2026-11-30", "about": "test",
+                       "quantities": [{"id": "q:angle", "label": "An angle"}],
+                       "conventions": [{"id": "cv:degrees", "quantity": "q:angle", "label": "Degrees"}, {"id": "cv:radians", "quantity": "q:angle", "label": "Radians"}],
+                       "concepts": [], "functions": functions, "adapters": list(adapters)}, fh)
+        bg.curate(graph, written, os.path.join(folder, "no-checks.json"))
+        tried = os.path.join(folder, "tried.json")
+        if trials is not None:
+            with open(tried, "w", encoding="utf-8") as fh:
+                json.dump(trials(graph), fh)
+        return bg.route(graph, tried, root=folder)
+
+    def rows(self):
+        return [row(),
+                row(ID="C002", Kind="Same calculation", **{"Repo B": "cat/gamma", "Function B": "make2", "Shelf B": "Shelf one",
+                                                           "Source B": "src/c.py line 4, blender/berries/b0003_make2"}),
+                row(ID="C003", Kind="Same calculation", **{"Repo A": "bob/beta", "Function A": "take", "Shelf A": "Shelf two", "Source A": "web/b.js line 3, blender/berries/b0002_take",
+                                                           "Repo B": "dan/delta", "Function B": "use", "Shelf B": "Shelf one",
+                                                           "Source B": "src/d.py line 9, blender/berries/b0004_use"})]
+
+    def named(self, graph):
+        nodes = {n["id"]: n for n in graph["nodes"]}
+        return {(nodes[x["from"]]["label"], nodes[x["to"]]["label"]): x for x in graph["routes"]["links"]}
+
+    def test_feed_then_twins_on_both_ends(self):
+        with tempfile.TemporaryDirectory() as folder:
+            links = self.named(self.build(folder, self.rows(), []))
+            self.assertEqual(links[("make", "take")]["grade"], "sheet")
+            self.assertEqual((links[("make2", "take")]["grade"], links[("make2", "take")]["records"]), ("implied", ["C001", "C002"]))
+            self.assertEqual((links[("make", "use")]["grade"], links[("make", "use")]["records"]), ("implied", ["C001", "C003"]))
+            self.assertNotIn(("make2", "use"), links)          # two substitutions at once is not offered
+
+    def test_vocabulary_fit_and_adapter_fit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            functions = [{"is": "C002.B", "gives": "cv:degrees"}, {"is": "C001.B", "takes": ["cv:degrees"], "fills": ["angle"]},
+                         {"is": "C003.B", "takes": ["cv:radians"], "fills": ["angle"]}]
+            adapters = [{"id": "ad:d2r", "label": "Degrees to radians", "nature": "unit", "from": "cv:degrees", "to": "cv:radians", "rule": "Times pi over 180."}]
+            links = self.named(self.build(folder, self.rows(), functions, adapters))
+            self.assertEqual([b["grade"] for b in links[("make2", "take")]["bases"]], ["implied", "fits"])
+            self.assertEqual((links[("make2", "use")]["grade"], links[("make2", "use")]["adapters"]), ("adapter", ["ad:d2r"]))
+            self.assertEqual(links[("make2", "use")]["still_needed"], ["weight"])
+            self.assertEqual(links[("make2", "take")]["still_needed"], [])
+
+    def test_a_false_friend_removes_the_link(self):
+        with tempfile.TemporaryDirectory() as folder:
+            rows = self.rows() + [row(ID="C004", Kind="Same word, different quantity", **{
+                "Repo A": "cat/gamma", "Function A": "make2", "Shelf A": "Shelf one", "Source A": "src/c.py line 4, blender/berries/b0003_make2",
+                "Repo B": "dan/delta", "Function B": "use", "Shelf B": "Shelf one", "Source B": "src/d.py line 9, blender/berries/b0004_use"})]
+            functions = [{"is": "C002.B", "gives": "cv:degrees"}, {"is": "C003.B", "takes": ["cv:degrees"], "fills": ["angle"]}]
+            self.assertNotIn(("make2", "use"), self.named(self.build(folder, rows, functions)))
+
+    def test_arguments_are_read_without_running_the_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            links = self.named(self.build(folder, self.rows(), []))            # b0001_make.py would stop Python if it were run
+            self.assertEqual(links[("make", "take")]["arguments"], [{"name": "angle", "optional": False}, {"name": "scale", "optional": True}])
+            self.assertEqual(links[("make", "take")]["fills"], ["angle"])      # the only argument it has to be given
+            self.assertEqual(links[("make", "use")]["arguments"], [{"name": "angle", "optional": False}, {"name": "weight", "optional": False},
+                                                                  {"name": "mode", "optional": True}])
+            self.assertIsNone(links[("make", "use")]["still_needed"])          # two it could go into, and nobody has said which
+
+    def test_fills_must_name_a_real_argument(self):
+        with tempfile.TemporaryDirectory() as folder:
+            functions = [{"is": "C002.B", "gives": "cv:degrees"}, {"is": "C001.B", "takes": ["cv:degrees"], "fills": ["bearing"]}]
+            with self.assertRaises(bg.BuildError) as caught:
+                self.build(folder, self.rows(), functions)
+            self.assertIn("take takes angle, scale", str(caught.exception))
+
+    def test_a_round_trip_is_flagged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            functions = [{"is": "C002.B", "takes": ["cv:radians"], "fills": ["seed"], "gives": "cv:degrees"},
+                         {"is": "C003.B", "takes": ["cv:degrees"], "fills": ["angle"], "gives": "cv:radians"}]
+            link = self.named(self.build(folder, self.rows(), functions))[("make2", "use")]
+            self.assertFalse(link["plain"])
+            self.assertIn("round trip", link["flags"][0])
+
+    def test_same_files_same_bytes(self):
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            functions = [{"is": "C002.B", "gives": "cv:degrees"}, {"is": "C001.B", "takes": ["cv:degrees"], "fills": ["angle"]}]
+            first, second = self.build(one, self.rows(), functions), self.build(two, self.rows(), functions)
+            self.assertEqual(json.dumps(first["routes"]["links"]), json.dumps(second["routes"]["links"]))
+
+    def test_trials_are_folded_in_and_stale_ones_flagged(self):
+        def trials(graph, sheet_hash=None):
+            link = next(x for x in graph["routes_preview"] if x["grade"] == "implied")
+            return {"connections_sha256": sheet_hash or graph["sources"]["connections"]["sha256"], "concepts_sha256": graph["curated"]["sources"]["concepts"]["sha256"],
+                    "trials": [{"link": link["id"], "verdict": "agrees"}]}
+
+        def preview(make):
+            def with_preview(graph):
+                import routes
+                copy = json.loads(json.dumps(graph))
+                routes.find(copy, self.folder)
+                graph["routes_preview"] = copy["routes"]["links"]
+                made = make(graph)
+                del graph["routes_preview"]
+                return made
+            return with_preview
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.folder = folder
+            graph = self.build(folder, self.rows(), [], trials=preview(trials))
+            self.assertEqual(sum(1 for x in graph["routes"]["links"] if x["trial"]), 1)
+            self.assertEqual(graph["routes"]["note"], "")
+        with tempfile.TemporaryDirectory() as folder:
+            self.folder = folder
+            graph = self.build(folder, self.rows(), [], trials=preview(lambda g: trials(g, "0" * 64)))
+            self.assertIn("different version", graph["routes"]["note"])
             self.assertFalse(bg.report(graph)[1])
 
 

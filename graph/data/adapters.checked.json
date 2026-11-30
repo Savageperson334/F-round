@@ -322,14 +322,14 @@
     "perspective (glumpy/glumpy)",
     "makePerspectiveMatrix4 (rabbit-ear/rabbit-ear)"
    ],
-   "fed": "",
-   "without": "",
-   "with": "",
-   "cases": 0,
-   "closeness": "",
-   "measure": "",
-   "verdict": "not run",
-   "note": "The second function is JavaScript and this script runs Python only. The sheet's own record says the two hold the same sixteen numbers once the angle is converted."
+   "fed": "Six views: four at least as wide as they are tall, two taller than wide. The second function runs in the blender's locked-down JavaScript runner.",
+   "without": "For a 60 degree view, 3 wide to 2 tall, the first starts [1.155, 1.732]. The second, given 60 as if it were radians, starts [-0.1041, -0.1561].",
+   "with": "With the angle turned into radians and the four rows read out one after another, all sixteen numbers agree for the four wide views. For the two tall views they differ, by 0.805 at least: the second function applies the angle to the narrower side on purpose.",
+   "cases": 4,
+   "closeness": "to 7 decimal places",
+   "measure": "largest difference in any of the sixteen numbers, wide views only",
+   "verdict": "agrees in part",
+   "note": "The first function stores single-precision numbers, so agreement stops at about seven figures."
   },
   {
    "record": "C105",

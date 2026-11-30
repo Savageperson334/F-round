@@ -1,4 +1,4 @@
-F-round graph, schema 2
+F-round graph, schema 3
 built from data/F_ROUND_CONNECTIONS.csv (121 rows, sha256 3825cf71ee41...)
        and data/F_ROUND_MASTER_4100.csv (4169 rows, sha256 56bd2c9e5643...)
 
@@ -29,8 +29,26 @@ Not part of the sheet; none of it is counted above.
   6 adapters are done by a function already in the catalogue
 Adapter checks (graph/data/adapters.checked.json): 20 records
   agrees            17
-  agrees in part    1
+  agrees in part    2
   close, not exact  1
-  not run           1
+  not run           0
   19 of the sheet's 30 'Same quantity, different convention' records have an adapter check
   without one: C013, C014, C028, C035, C038, C051, C062, C074, C077, C095, C100
+
+Where an answer could go next (graph/routes.py). Leads worked out by rule; only the first kind is a checked record.
+  76 links from one function into another
+    On the sheet               16
+    Tried on this pair         3
+    Follows from two records   7
+    Fits by the vocabulary     19
+    Fits with an adapter       31
+  38 of them are flagged as round trips, there-and-back conversions or within one repository
+  20 unflagged links are new: not on the sheet as a feed and never fed together
+  14 groups worth trying side by side (several answers into one function, or one into several)
+  22 functions whose answer nothing described so far can take
+  156 routes of three or more functions; 0 of them without a round trip
+Route trials (graph/data/routes.tried.json): 20 links
+  agrees                 19
+  agrees in part         1
+  fails                  0
+  not run                0

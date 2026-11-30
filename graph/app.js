@@ -48,6 +48,22 @@
   if (C) for (const list of [C.concepts, C.quantities, C.conventions, C.adapters]) for (const item of list) nodeById.set(item.id, item);
   const described = (id) => (C && C.functions[id]) || null;
   const curatedView = () => state.view === "concepts" || state.view === "conventions";
+
+  // Where one function's answer could go next (routes.py). Only links graded "sheet" are checked
+  // connections; the rest are leads, and are drawn dashed and carded as leads everywhere.
+  const R = G.routes || null;
+  const linkById = new Map(R ? R.links.map((l) => [l.id, l]) : []);
+  const groupById = new Map(R ? R.experiments.map((x) => [x.id, x]) : []);
+  const gradeLabel = new Map(R ? R.grades.map((g) => [g.grade, g]) : []);
+  const checkedGrade = (l) => l.grade === "sheet" || l.grade === "pair";
+  const linkTitle = (l) => nodeById.get(l.from).label + " into " + nodeById.get(l.to).label;
+  const linksFrom = (id) => (R ? R.links.filter((l) => l.from === id) : []);
+  const linksInto = (id) => (R ? R.links.filter((l) => l.to === id) : []);
+  function groupTitle(x) {
+    const centre = nodeById.get(x.centre), others = x.functions.length - 1;
+    return x.kind === "many into one" ? others + " answers into " + centre.label + " (" + centre.repository.split("/").pop() + ")"
+      : centre.label + " (" + centre.repository.split("/").pop() + ") into " + others + " functions";
+  }
   const short = (repo) => repo.split("/").pop();
 
   function adapterState(adapter) {
@@ -59,7 +75,8 @@
     return "agrees";
   }
 
-  const defaults = () => ({ view: "repos", shelves: false, kinds: new Set(Object.keys(KINDS)), run: true, read: true, cross: false, shelf: "", focus: null, only: null, table: false });
+  const defaults = () => ({ view: "repos", shelves: false, kinds: new Set(Object.keys(KINDS)), run: true, read: true, cross: false, shelf: "", focus: null, only: null, table: false,
+    flagged: false, leads: false, group: null, rank: "shelves" });
   let state = defaults();
   let selected = null;            // { type: "node" | "records", id, records }
   let query = "";
@@ -126,13 +143,24 @@
       const n = nodeById.get(id);
       const data = { id, label: n.label, type: n.type, full: n.repository || n.label,
         colour: CURATED_COLOUR[n.type] || (n.type === "shelf" ? "#3a4050" : shelfColour(n.shelf)) };
-      if (n.type === "function" && curated) data.label = n.label + " · " + short(n.repository);
+      if (n.type === "function" && (curated || state.view === "routes")) data.label = n.label + " · " + short(n.repository);
       if (n.type === "adapter") data.state = adapterState(n);
       nodes.set(id, { data });
     };
     const tie = (id, source, target, css) => edges.push({ data: { id, source, target, css, width: 1.2 } });
     let shown = records;
-    if (curated) {
+    let links = [];
+    if (state.view === "routes" && R) {
+      links = state.group ? groupById.get(state.group).links.map((id) => linkById.get(id))
+        : R.links.filter((l) => (state.flagged || l.plain) && (!state.leads || !checkedGrade(l)));
+      for (const l of links) {
+        addNode(l.from);
+        addNode(l.to);
+        edges.push({ data: { id: l.id, source: l.from, target: l.to, link: l.id, css: "route-" + l.grade, width: l.grade === "sheet" ? 2.6 : 2,
+          verdict: l.trial ? l.trial.verdict : "" } });
+      }
+      shown = [];
+    } else if (curated) {
       if (state.view === "concepts") {
         for (const k of C.concepts) {
           addNode(k.id);
@@ -200,7 +228,7 @@
       for (const id of [...nodes.keys()]) if (!near.has(id)) nodes.delete(id);
     }
     const kept_edges = edges.filter((e) => nodes.has(e.data.source) && nodes.has(e.data.target));
-    return { nodes: [...nodes.values()], edges: kept_edges, records: shown };
+    return { nodes: [...nodes.values()], edges: kept_edges, records: shown, links: links.filter((l) => nodes.has(l.from) && nodes.has(l.to)) };
   }
 
   // ---- the web itself ---------------------------------------------------------------------------------
@@ -233,6 +261,15 @@
     { selector: 'edge[css = "way"]', style: { width: 1, "line-color": "#6c7484", "line-style": "dotted", opacity: 0.7 } },
     { selector: 'edge[css = "gives"], edge[css = "takes"]', style: { width: 1.3, "line-color": "#8a93a3", "target-arrow-shape": "vee", "target-arrow-color": "#8a93a3", opacity: 0.7 } },
     { selector: 'edge[css = "adapt"]', style: { width: 1.6, "line-color": "#d5dbe8", "line-style": "dashed", "target-arrow-shape": "triangle", "target-arrow-color": "#d5dbe8", opacity: 0.8 } },
+    // Where an answer could go: a solid green arrow is a sheet record, amber a record tried with its adapter,
+    // pale dashes a lead, pale dots a lead that needs an adapter. A lead that did not hold when tried is red.
+    { selector: 'edge[css = "route-sheet"]', style: { "line-color": "#5fd38d", "target-arrow-color": "#5fd38d", "target-arrow-shape": "triangle" } },
+    { selector: 'edge[css = "route-pair"]', style: { "line-color": "#f2b84b", "line-style": "dashed", "target-arrow-color": "#f2b84b", "target-arrow-shape": "triangle" } },
+    { selector: 'edge[css = "route-implied"], edge[css = "route-fits"]', style: { "line-color": "#e6e8ee", "line-style": "dashed", "line-dash-pattern": [7, 4],
+      "target-arrow-color": "#e6e8ee", "target-arrow-shape": "vee", opacity: 0.8 } },
+    { selector: 'edge[css = "route-adapter"]', style: { "line-color": "#e6e8ee", "line-style": "dashed", "line-dash-pattern": [2, 4],
+      "target-arrow-color": "#e6e8ee", "target-arrow-shape": "vee", opacity: 0.8 } },
+    { selector: 'edge[verdict = "agrees in part"], edge[verdict = "fails"]', style: { "line-color": "#ff6b6b", "target-arrow-color": "#ff6b6b" } },
     { selector: 'edge[css = "feeds"]', style: { "line-color": "#5fd38d", "target-arrow-color": "#5fd38d", "target-arrow-shape": "triangle" } },
     { selector: 'edge[css = "same"]', style: { "line-color": "#6aa9ff" } },
     { selector: 'edge[css = "convention"]', style: { "line-color": "#f2b84b", "line-style": "dashed" } },
@@ -329,6 +366,7 @@
       cy.on("tap", "edge", (event) => {
         const records = event.target.data("records");
         if (records) choose({ type: "records", id: event.target.id(), records });
+        else if (event.target.data("link")) choose({ type: "link", id: event.target.data("link") });
       });
       cy.on("tap", (event) => { if (event.target === cy) choose(null); });
       cy.on("dragfree", "node", (event) => { pinned.add(event.target.id()); event.target.addClass("pinned"); remember(); });
@@ -375,11 +413,22 @@
       return "Shelf: " + n.label + " · " + n.repositories.length + " repositories here";
     }
     const records = target.data("records");
+    if (target.data("link")) {
+      const l = linkById.get(target.data("link"));
+      return linkTitle(l) + " · " + gradeLabel.get(l.grade).label + (l.trial ? " · tried: " + l.trial.verdict : "") + (checkedGrade(l) ? "" : " · a lead, not a checked connection");
+    }
     if (!records) return TIES[target.data("css")] || TIES.member;
     return target.data("kind") + " · " + records.join(", ");
   }
 
   function status(built) {
+    if (state.view === "routes") {
+      const leads = built.links.filter((l) => !checkedGrade(l)).length;
+      $("status").textContent = built.links.length + " links between " + built.nodes.length + " functions: " + (built.links.length - leads) + " rest on a sheet record, "
+        + leads + " are leads worked out by rule." + (state.group ? " Showing one group only; press Everything to see the rest." : "")
+        + " Solid green is on the sheet; dashes are leads. The filters on the left do not apply here.";
+      return;
+    }
     const lines = built.edges.filter((e) => e.data.records).length;
     const about = state.view === "concepts" ? " Octagons are hand-written shared ideas; thin grey lines are not checked connections."
       : state.view === "conventions" ? " Diamonds are quantities, barrels the ways of writing them, triangles the adapters between: all hand-written."
@@ -395,8 +444,8 @@
     cy.elements().unselect();
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     let lit = null;
-    if (selected) {
-      const chosen = selected.type === "node" ? cy.getElementById(selected.id)
+    if (selected && selected.type !== "group") {
+      const chosen = selected.type === "node" || selected.type === "link" ? cy.getElementById(selected.id)
         : cy.edges().filter((e) => (e.data("records") || []).some((id) => selected.records.includes(id)));
       if (chosen.nonempty()) {
         chosen.select();
@@ -428,15 +477,32 @@
         draw(true);
       }
     }
-    if (what && cy && centre) {
-      const target = what.type === "node" ? cy.getElementById(what.id)
+    if (what && (what.type === "link" || what.type === "group")) {
+      // Links and groups live in the routes view. Show a flagged link even if flagged ones are hidden.
+      const l = what.type === "link" ? linkById.get(what.id) : null;
+      const group = what.type === "group" ? what.id : (state.group && l && groupById.get(state.group).links.includes(l.id) ? state.group : null);
+      const flagged = state.flagged || (!!l && !l.plain);
+      const leads = state.leads && !(l && checkedGrade(l));
+      if (state.view !== "routes" || group !== state.group || flagged !== state.flagged || leads !== state.leads) {
+        state.view = "routes";
+        state.focus = null;
+        state.group = group;
+        state.flagged = flagged;
+        state.leads = leads;
+        syncControls();
+        draw(true);
+      }
+    }
+    if (what && cy && centre && what.type !== "group") {
+      const target = what.type === "node" || what.type === "link" ? cy.getElementById(what.id)
         : cy.edges().filter((e) => (e.data("records") || []).some((id) => what.records.includes(id)));
       if (target.nonempty()) cy.animate({ center: { eles: target }, zoom: Math.max(cy.zoom(), 0.9) }, { duration: 300 });
     }
     mark();
     inspect();
-    document.querySelectorAll("#table tbody tr").forEach((row) => row.classList.toggle("current", !!what && what.type === "records" && what.records.includes(row.dataset.id)));
-    const name = what ? (what.type === "node" ? what.id : what.records[0]) : "";
+    const current = (row) => !!what && (what.type === "records" ? what.records.includes(row.dataset.id) : what.type === "link" && what.id === row.dataset.id);
+    document.querySelectorAll("#table tbody tr").forEach((row) => row.classList.toggle("current", current(row)));
+    const name = what ? (what.type === "records" ? what.records[0] : what.id) : "";
     try { history.replaceState(null, "", name ? "#" + encodeURIComponent(name) : location.pathname + location.search); } catch (problem) { /* some browsers refuse this for a page opened from disk */ }
     $("focus-note").textContent = what && what.type === "node" ? "Around " + nodeById.get(what.id).label + "." : "Pick a dot first, then choose how far to look.";
   }
@@ -505,9 +571,144 @@
           : "No. It says how two things relate; it is not output going into input." }),
       ]),
       checkCard(record.id),
-      el("button", { type: "button", class: "keep", text: isKept ? "Stop keeping" : "Keep for later",
-        on: { click: () => { toggleKept(record.id); inspect(); } } }),
+      keepControls(record.id),
     ]);
+  }
+
+  // Keep for later, with a note of your own. Kept in this browser; never written to the sheet.
+  function keepControls(id) {
+    const item = kept.items.find((k) => k.id === id);
+    const button = el("button", { type: "button", class: "keep", text: item ? "Stop keeping" : "Keep for later", on: { click: () => { toggleKept(id); inspect(); } } });
+    if (!item) return button;
+    const note = el("input", { type: "text", class: "note", value: item.note || "", maxlength: "400", placeholder: "Why is this worth keeping?", "aria-label": "Your note on " + id,
+      on: { change: (event) => { item.note = event.target.value; saveKept(); } } });
+    return el("div", { class: "kept-row" }, [button, el("label", { class: "muted small", text: "Your note (kept in this browser, not on the sheet)" }), note]);
+  }
+
+  // ---- cards for where an answer could go -------------------------------------------------------------
+
+  function gradeChip(l) {
+    return el("span", { class: "chip grade-" + l.grade, text: gradeLabel.get(l.grade).label });
+  }
+
+  function trialCard(l) {
+    const t = l.trial;
+    if (!t) return null;
+    const ran = t.verdict !== "not run";
+    const row = (title, text) => (text ? [el("dt", { text: title }), el("dd", { text })] : []);
+    return el("div", { class: "card proposed" }, [
+      el("h4", {}, [el("span", { text: "Fed together" }), el("span", { class: "chip verdict-" + t.verdict.replace(/[^a-z]+/g, "-"), text: t.verdict })]),
+      el("div", { class: "muted small", text: "Not on the sheet. The two real functions were run one into the other by graph/try_routes.py." }),
+      el("dl", {}, [
+        ...row("What was fed in", t.fed),
+        ...row("What came out", t.came_out),
+        ...row("Compared with", t.compared_with),
+        ...(ran ? row("How closely they agree", t.closeness + " (" + t.measure + "), over " + t.cases + (t.cases === 1 ? " case" : " cases")) : []),
+        ...row("Note", t.note),
+      ]),
+    ]);
+  }
+
+  function linkRow(l, other) {
+    const n = nodeById.get(other);
+    return el("li", {}, [el("button", { type: "button", on: { click: () => choose({ type: "link", id: l.id }, true) } }, [
+      el("code", { text: n.label }), el("span", { class: "muted small", text: "  " + n.repository + "  " }), gradeChip(l),
+      l.trial ? el("span", { class: "muted small", text: "  tried: " + l.trial.verdict }) : null,
+      l.plain ? null : el("span", { class: "muted small", text: "  (round trip or there-and-back)" }),
+    ])]);
+  }
+
+  function linkCard(l) {
+    const a = nodeById.get(l.from), b = nodeById.get(l.to);
+    const end = (n) => el("div", { class: "end" }, [
+      el("button", { type: "button", text: n.label, title: "Show this function", on: { click: () => choose({ type: "node", id: n.id }, true) } }),
+      el("div", { class: "muted small", text: n.repository }), el("div", { class: "muted small", text: n.shelf }),
+    ]);
+    const lead = !checkedGrade(l);
+    let needs = null;
+    if (l.arguments) {
+      const all = l.arguments.map((p) => p.name + (p.optional ? " (optional)" : "")).join(", ");
+      needs = l.still_needed === null ? "The second function takes: " + all + ". Nobody has written down which of these the answer goes into."
+        : "Goes into: " + l.fills.join(", ") + ". " + (l.still_needed.length ? "Still needed from somewhere else: " + l.still_needed.join(", ") + "." : "Nothing else is needed.");
+    }
+    return el("div", { class: "card" + (lead ? " proposed" : "") }, [
+      el("h4", {}, [gradeChip(l)]),
+      el("div", { class: "muted small", text: gradeLabel.get(l.grade).means + (l.cross_shelf ? " Crosses shelves." : "") }),
+      el("div", { class: "ends" }, [end(a), el("div", { class: "arrow", text: "→" }), end(b)]),
+      el("dl", {}, [
+        l.adapters.length ? el("dt", { text: l.adapters.length === 1 ? "Adapter needed in between" : "Adapters needed in between, in this order" }) : null,
+        l.adapters.length ? el("dd", { class: "row" }, l.adapters.map((id, i) => el("span", {}, [pick(id), el("span", { class: "muted small", text: "  " + ADAPTER_STATE[l.adapter_states[i]] })]))) : null,
+        el("dt", { text: "What it rests on" }),
+        el("dd", {}, l.bases.map((base) => el("div", { class: "basis" }, [
+          el("span", { class: "muted small", text: gradeLabel.get(base.grade).label + ": " }), el("span", { text: base.why + " " }),
+          ...base.records.map((id) => el("button", { type: "button", text: id, on: { click: () => chooseRecord(id, true) } })),
+        ]))),
+        needs ? el("dt", { text: "What the second function needs" }) : null,
+        needs ? el("dd", { text: needs }) : null,
+        l.flags.length ? el("dt", { text: "Why it is set aside by default" }) : null,
+        l.flags.length ? el("dd", { text: l.flags.join(". ") + "." }) : null,
+        el("dt", { text: "Is this a checked connection?" }),
+        el("dd", { text: l.grade === "sheet" ? "Yes: it is a record on the sheet."
+          : l.grade === "pair" ? "The sheet has the record, and says the two do not plug together as they are. The adapter is a hand-written addition."
+          : "No. It is a lead worked out by rule" + (l.trial && l.trial.verdict !== "not run" ? ", and has been run once outside the sheet (below)." : ".")
+            + " Adding it to the sheet is the owner's decision." }),
+      ].filter(Boolean)),
+      trialCard(l),
+      keepControls(l.id),
+    ]);
+  }
+
+  function groupTally(x) {
+    const members = x.links.map((id) => linkById.get(id));
+    const leads = members.filter((l) => !checkedGrade(l));
+    const agreed = leads.filter((l) => l.trial && l.trial.verdict === "agrees").length;
+    const s = x.score;
+    return s.functions + " functions from " + s.repositories + " repositories on " + s.shelves + (s.shelves === 1 ? " shelf" : " shelves") + ". "
+      + (members.length - leads.length) + " of the " + members.length + " links " + (members.length - leads.length === 1 ? "rests" : "rest") + " on a sheet record; " + leads.length + (leads.length === 1 ? " is a lead" : " are leads")
+      + (leads.length ? " (" + agreed + " agreed when fed together)" : "") + ". " + s.adapters_needed + (s.adapters_needed === 1 ? " needs" : " need") + " an adapter.";
+  }
+
+  function groupCard(x, open) {
+    const centre = nodeById.get(x.centre);
+    return el("div", { class: "card" }, [
+      el("h4", {}, [el("span", { text: groupTitle(x) })]),
+      el("div", { class: "muted small", text: (x.kind === "many into one" ? "Several functions whose answers one function can take: fed side by side, any disagreement between them shows."
+        : "One answer that several functions can take: a branch point.") }),
+      el("p", { class: "small", text: groupTally(x) }),
+      open ? el("ul", { class: "results" }, x.links.map((id) => { const l = linkById.get(id); return linkRow(l, l.from === x.centre ? l.to : l.from); })) : null,
+      open ? el("p", {}, [el("span", { class: "muted", text: "At the centre: " }), el("button", { type: "button", text: centre.label, on: { click: () => choose({ type: "node", id: centre.id }, true) } })]) : null,
+      open ? keepControls(x.id) : el("button", { type: "button", class: "keep", text: "Show this group", on: { click: () => choose({ type: "group", id: x.id }) } }),
+    ]);
+  }
+
+  function inspectRoutes(box) {
+    const n = R.counts_not_counted_as_checked_records, by = n.by_grade, t = n.trials_by_verdict;
+    const rank = { shelves: (x) => -x.score.shelves, leads: (x) => -x.score.links_never_fed_together, adapters: (x) => x.score.adapters_needed, size: (x) => -x.score.functions };
+    const sorted = [...R.experiments].sort((p, q) => rank[state.rank](p) - rank[state.rank](q));
+    const order = el("select", { id: "rank", "aria-label": "Order the groups by", on: { change: (event) => { state.rank = event.target.value; inspect(); } } },
+      [["shelves", "most shelves crossed"], ["leads", "most new leads"], ["adapters", "fewest adapters needed"], ["size", "most functions"]]
+        .map(([value, text]) => el("option", Object.assign({ value, text }, value === state.rank ? { selected: "" } : {}))));
+    box.append(
+      el("h2", { text: "Where an answer could go next" }),
+      el("p", { class: "muted", text: "Worked out by rule from the sheet and the hand-written layer. A solid green arrow is a record on the sheet. Everything dashed is a lead: a place worth trying, not a checked connection." }),
+      el("p", { text: n.links + " links from one function into another: " + by.sheet + " on the sheet, " + by.pair + " tried with their adapter, " + (by.implied + by.fits + by.adapter)
+        + " leads. " + n.flagged_links + " are round trips or there-and-back conversions and stay hidden unless you ask for them." }),
+      el("p", { text: n.new_plain_links_not_on_the_sheet + " of the leads are new. All " + n.trials + " were fed together on the real functions: " + t.agrees + " agree, "
+        + t["agrees in part"] + " only in part, " + t.fails + " fail." }),
+      el("p", { text: n.of_those_without_a_round_trip_or_repeat === 0
+        ? "No route of three or more functions survives without a round trip. Every answer here goes one step and stops."
+        : n.of_those_without_a_round_trip_or_repeat + " routes of three or more functions have no round trip in them." }),
+      el("h3", { text: "Worth trying side by side (" + R.experiments.length + ")" }),
+      el("label", { class: "muted small", for: "rank", text: "Order by " }), order,
+      ...sorted.map((x) => groupCard(x, false)),
+      el("h3", { text: "Answers with nowhere to go (" + R.dead_ends.length + ")" }),
+      el("p", { class: "muted small", text: "Functions whose answer nothing described so far can take, even through an adapter. Each is a gap: a function to look for, or an adapter to write." }),
+      el("ul", { class: "results" }, R.dead_ends.map((d) => { const f = nodeById.get(d.function); return el("li", {}, [el("button", { type: "button",
+        on: { click: () => choose({ type: "node", id: f.id }, true) } }, [el("code", { text: f.label }), el("span", { class: "muted small", text: "  " + f.repository + " · gives: " + nodeById.get(d.gives).label })])]); })),
+      el("h3", { text: "Reading the arrows" }),
+      ...R.grades.map((g) => el("p", { class: "small" }, [el("span", { class: "chip grade-" + g.grade, text: g.label }), el("span", { class: "muted", text: "  " + g.means })])),
+      el("p", { class: "muted small", text: "A red arrow is a lead that did not hold, or held only in part, when the two were fed together." }),
+    );
   }
 
   // ---- cards for the hand-written vocabulary ---------------------------------------------------------
@@ -553,6 +754,19 @@
       d.gives ? line("Gives its answer written as: ", [d.gives]) : null,
       d.note ? el("p", { text: d.note }) : null,
       byHand(),
+    ];
+  }
+
+  function functionRoutes(id) {
+    const out = linksFrom(id), into = linksInto(id);
+    if (!out.length && !into.length) return [];
+    const order = (list) => [...list].sort((p, q) => Number(q.plain) - Number(p.plain));
+    return [
+      el("h3", { text: "Where its answer could go (" + out.length + ")" }),
+      out.length ? el("ul", { class: "results" }, order(out).map((l) => linkRow(l, l.to))) : el("p", { class: "muted small", text: "Nothing listed takes it." }),
+      el("h3", { text: "What could feed it (" + into.length + ")" }),
+      into.length ? el("ul", { class: "results" }, order(into).map((l) => linkRow(l, l.from))) : el("p", { class: "muted small", text: "Nothing listed gives what it takes." }),
+      el("p", { class: "muted small", text: "Only “On the sheet” is a checked connection. The others are leads worked out by rule." }),
     ];
   }
 
@@ -625,17 +839,29 @@
   function setView(view) {
     state.view = view;
     state.focus = null;
-    if (curatedView()) state.only = null;
+    state.group = null;
+    if (curatedView() || view === "routes") state.only = null;
     selected = null;
     syncControls();
     draw(true);
-    inspect();
+    choose(null);
   }
 
   function inspect() {
     const panel = $("inspector");
     panel.replaceChildren();
     const box = { append: (...items) => panel.append(...items.filter(Boolean)) };   // parts that do not apply are left out
+    if (selected && selected.type === "link") {
+      const l = linkById.get(selected.id);
+      box.append(el("h2", { text: linkTitle(l) }), linkCard(l));
+      return;
+    }
+    if (selected && selected.type === "group") {
+      box.append(el("h2", { text: groupTitle(groupById.get(selected.id)) }), groupCard(groupById.get(selected.id), true),
+        el("p", {}, [el("button", { type: "button", text: "Back to all the groups", on: { click: () => { state.group = null; selected = null; syncControls(); draw(true); choose(null); } } })]));
+      return;
+    }
+    if (!selected && state.view === "routes" && R) { inspectRoutes(box); return; }
     if (!selected) {
       const n = C && C.counts_not_counted_as_checked_records;
       box.append(
@@ -650,6 +876,12 @@
             el("button", { type: "button", class: "keep", text: "Show shared ideas", on: { click: () => setView("concepts") } }),
             el("button", { type: "button", class: "keep", text: "Show units and conventions", on: { click: () => setView("conventions") } }),
           ]),
+        ]) : null,
+        R ? el("div", { class: "card proposed" }, [
+          el("h4", {}, [el("span", { text: "Where an answer could go next" })]),
+          el("div", { class: "muted small", text: "Leads worked out by rule from the sheet and the layer above: " + R.counts_not_counted_as_checked_records.new_plain_links_not_on_the_sheet
+            + " new places one function's answer could be fed into another, each run once on the real functions, and " + R.experiments.length + " groups worth trying side by side." }),
+          el("div", { class: "row" }, [el("button", { type: "button", class: "keep", text: "Show where answers could go", on: { click: () => setView("routes") } })]),
         ]) : null,
         el("h3", { text: "Starting points" }),
         ...SEEDS.map((seed) => el("div", { class: "card" }, [
@@ -691,6 +923,7 @@
         el("p", {}, [link(n.file + (n.line ? ", line " + n.line : ""), n.source_url), n.berry ? el("span", { class: "muted", text: " · " }) : null, n.berry ? link("copy kept here", "../" + n.berry) : null]),
         el("p", { class: "muted small", text: "The line number is where the function was when it was copied; the project may have moved on since." }),
         ...functionVocabulary(n.id),
+        ...functionRoutes(n.id),
       );
     } else {
       box.append(el("h2", { text: n.label }), el("p", { class: "muted", text: "A shelf of the catalogue. " + n.repositories.length + " repositories on it have checked connections." }),
@@ -755,7 +988,25 @@
 
   // ---- the list view -----------------------------------------------------------------------------------
 
+  function renderLinksTable(links) {
+    const body = el("tbody", {}, links.map((l) => {
+      const open = () => choose({ type: "link", id: l.id });
+      const a = nodeById.get(l.from), b = nodeById.get(l.to);
+      return el("tr", { tabindex: "0", "data-id": l.id, on: { click: open, keydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } } }, [
+        el("td", {}, [gradeChip(l)]),
+        el("td", {}, [el("code", { text: a.label }), el("div", { class: "muted small", text: a.repository })]),
+        el("td", { text: l.adapters.map((id) => nodeById.get(id).label).join(", then ") }),
+        el("td", {}, [el("code", { text: b.label }), el("div", { class: "muted small", text: b.repository })]),
+        el("td", { text: l.trial ? l.trial.verdict : checkedGrade(l) ? "on the sheet" : "not tried" }),
+        el("td", { text: l.still_needed === null ? "" : l.still_needed.join(", ") }),
+      ]);
+    }));
+    $("table").replaceChildren(el("table", {}, [
+      el("thead", {}, [el("tr", {}, ["What it rests on", "From", "Adapter", "Into", "Fed together", "Still needed"].map((t) => el("th", { text: t, scope: "col" })))]), body]));
+  }
+
   function renderTable(records) {
+    if (state.view === "routes" && lastBuilt) { renderLinksTable(lastBuilt.links); return; }
     const body = el("tbody", {}, records.map((r) => {
       const pick = () => choose({ type: "records", id: r.id, records: [r.id] });
       return el("tr", { tabindex: "0", "data-id": r.id, on: { click: pick, keydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } } } }, [
@@ -794,11 +1045,14 @@
   function renderKept() {
     const list = $("kept");
     list.replaceChildren();
-    if (!kept.items.length) list.append(el("li", { class: "muted small", text: "Nothing yet. Each connection has a Keep for later button." }));
+    if (!kept.items.length) list.append(el("li", { class: "muted small", text: "Nothing yet. Each connection, lead and group has a Keep for later button." }));
     for (const item of kept.items) {
-      const record = recordById.get(item.id);
-      list.append(el("li", {}, [el("button", { type: "button", on: { click: () => record && chooseRecord(item.id, true) } },
-        [el("span", { class: "what", text: item.id }), el("span", { text: record ? record.record["What they share"] : "(no longer on the sheet)" })])]));
+      const record = recordById.get(item.id), l = linkById.get(item.id), group = groupById.get(item.id);
+      const what = record ? item.id : l ? "lead" : group ? "group" : item.id;
+      const text = record ? record.record["What they share"] : l ? linkTitle(l) : group ? groupTitle(group) : "(no longer listed)";
+      const open = () => { if (record) chooseRecord(item.id, true); else if (l) choose({ type: "link", id: l.id }, true); else if (group) choose({ type: "group", id: group.id }); };
+      list.append(el("li", {}, [el("button", { type: "button", on: { click: open } },
+        [el("span", { class: "what", text: what }), el("span", { text }), item.note ? el("div", { class: "muted small", text: "“" + item.note + "”" }) : null])]));
     }
   }
 
@@ -817,7 +1071,10 @@
       if (!loaded || !Array.isArray(loaded.items)) throw new Error("not a kept-list file");
       let added = 0;
       for (const item of loaded.items) {
-        if (item && typeof item.id === "string" && !kept.items.some((k) => k.id === item.id)) { kept.items.push({ id: item.id, added: String(item.added || "") }); added++; }
+        if (item && typeof item.id === "string" && !kept.items.some((k) => k.id === item.id)) {
+          kept.items.push({ id: item.id, added: String(item.added || ""), note: String(item.note || "").slice(0, 400) });
+          added++;
+        }
       }
       saveKept();
       $("kept-note").textContent = "Loaded " + added + " new; what was already kept is untouched.";
@@ -829,7 +1086,10 @@
   function syncControls() {
     document.querySelectorAll('input[name="view"]').forEach((r) => { r.checked = r.value === state.view; });
     $("shelves").checked = state.shelves;
-    $("shelves").disabled = curatedView();
+    $("shelves").disabled = curatedView() || state.view === "routes";
+    $("flagged").checked = state.flagged;
+    $("leads").checked = state.leads;
+    $("flagged").disabled = $("leads").disabled = state.view !== "routes" || !!state.group;
     $("cross").checked = state.cross;
     $("ev-run").checked = state.run;
     $("ev-read").checked = state.read;
@@ -855,11 +1115,14 @@
     for (const name of shelfNames) $("shelf").append(el("option", { value: name, text: name }));
     document.querySelectorAll('input[name="view"]').forEach((r) => {
       if (!C && (r.value === "concepts" || r.value === "conventions")) r.disabled = true;
+      if (!R && r.value === "routes") r.disabled = true;
       r.addEventListener("change", () => setView(r.value));
     });
+    $("flagged").addEventListener("change", (e) => { state.flagged = e.target.checked; draw(true); });
+    $("leads").addEventListener("change", (e) => { state.leads = e.target.checked; draw(true); });
     if (C) {
       const n = C.counts_not_counted_as_checked_records;
-      $("vocabulary-note").textContent = "The last two are a hand-written layer, not checked records: " + n.concepts + " ideas, " + n.conventions + " ways of writing "
+      $("vocabulary-note").textContent = "The last three are layers added on top of the sheet, not checked records: " + n.concepts + " ideas, " + n.conventions + " ways of writing "
         + n.quantities + " quantities, " + n.adapters + " adapters.";
     }
     $("shelves").addEventListener("change", (e) => { state.shelves = e.target.checked; draw(true); });
@@ -870,8 +1133,14 @@
     $("search").addEventListener("input", search);
     const hop = (hops) => () => {
       if (hops && selected && selected.type === "node") state.focus = { id: selected.id, hops };
-      else { state.focus = null; state.only = null; }
+      else {
+        state.focus = null;
+        state.only = null;
+        if (state.group) { state.group = null; if (selected && selected.type === "group") selected = null; }
+      }
+      syncControls();
       draw(true);
+      inspect();
     };
     $("hop1").addEventListener("click", hop(1));
     $("hop2").addEventListener("click", hop(2));
@@ -904,6 +1173,8 @@
     try { asked = decodeURIComponent(location.hash.slice(1)); } catch (problem) { /* a mangled address selects nothing */ }
     if (recordById.has(asked)) chooseRecord(asked, true);
     else if (nodeById.has(asked)) choose({ type: "node", id: asked }, true);
+    else if (linkById.has(asked)) choose({ type: "link", id: asked }, true);
+    else if (groupById.has(asked)) choose({ type: "group", id: asked });
     else choose(null);
   }
   fromAddress();

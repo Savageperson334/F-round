@@ -1,0 +1,359 @@
+{
+ "schema": 1,
+ "about": "Each new lead from graph/routes.py fed together on the real functions. Written by graph/try_routes.py; not part of the connections sheet.",
+ "connections_sha256": "3825cf71ee4151464a3d7a6fe32afce142abbb574bba5da2cfa893c469f64171",
+ "concepts_sha256": "a48a5bc0aa4e51169f05c45c4455e74504dc868bcc7de00aff3a906c94752081",
+ "trials": [
+  {
+   "link": "L:02b92b4822",
+   "functions": [
+    "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+    "geographic_angle_to_xy (mtomasini/PytheasSimulator)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+   "came_out": "A bearing (London to Paris is 148.12 degrees), then a step for a simulated ship (east, north): London to Paris gives [0.5282, -0.8491].",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in either part of the step",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:0a0f909faa",
+   "functions": [
+    "haversine (seisman/HinetPy)",
+    "deg2km (xumi1993/seispy)",
+    "haversine (aradfarahani/Seismology)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 3.089674 degrees of arc, then 343.5561 km.",
+   "compared_with": "haversine (aradfarahani/Seismology), which gives kilometres directly: 343.5561 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:10f74bdf68",
+   "functions": [
+    "look_bearing (mbeher2200/DarkHours)",
+    "get_lorentzforce_vector (nu-radio/radiotools)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [
+    "ad:compass-to-maths-angle"
+   ],
+   "fed": "Six places a camera might stand, from Tromso to Hobart. The first function says which way to face for the aurora.",
+   "came_out": "A bearing (Tromso is 335.31 degrees), then the direction of the magnetic push on a shower (arriving 1 radian from overhead): Tromso gives [0.006969, 0.2243, -0.3128].",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree exactly (degrees).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "largest difference in any part of the direction",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:450cac4baf",
+   "functions": [
+    "volts_to_bytes (microsoft/SPARROW)",
+    "hex (amacias/octo-vave)",
+    "bytesToHex (synetica/enlink-decoder)"
+   ],
+   "adapters": [],
+   "fed": "Six voltages from 0 to 12.",
+   "came_out": "3.3 volts becomes the bytes [74, 1], shown as 4A 01.",
+   "compared_with": "The same bytes through bytesToHex (synetica/enlink-decoder), the route the sheet checked (C057).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "texts that differ",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:4c373a9d25",
+   "functions": [
+    "hslToRgb (movsim/traffic-simulation-de)",
+    "rgbToHex (lemmingapex/N-bodyGravitySimulation)",
+    "r2h (xizhonghua/origami)"
+   ],
+   "adapters": [],
+   "fed": "Six colours given as hue, saturation and lightness.",
+   "came_out": "The first colour becomes [252, 0, 0], then #fc0000.",
+   "compared_with": "The same three numbers through r2h (xizhonghua/origami), the route the sheet checked (C036).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "texts that differ",
+   "verdict": "agrees",
+   "note": "Only with the three numbers handed over separately, as C029 says. Handed over as one list, the second function gives an error."
+  },
+  {
+   "link": "L:52c885a2dd",
+   "functions": [
+    "b24_to_rad (nforrester/NexPlane)",
+    "to_degrees (ericmjl/nxviz)",
+    "rad2deg (MGross21/armctl)"
+   ],
+   "adapters": [],
+   "fed": "Seven directions of a telescope mount, an eighth of a turn apart, in the mount's own 24-bit code.",
+   "came_out": "Up to half a turn the answers match (4 of the 7). Beyond it they do not: 5 eighths of a turn gives 45 here and 225 in the checked route; 6 eighths of a turn gives 90 here and 270 in the checked route; 7 eighths of a turn gives 135 here and 315 in the checked route.",
+   "compared_with": "The same first function into rad2deg (MGross21/armctl), the route the sheet checked (C011).",
+   "cases": 7,
+   "closeness": "to within 180",
+   "measure": "largest difference in degrees",
+   "verdict": "agrees in part",
+   "note": "The second function first folds any angle beyond half a turn, and folds it by half a turn instead of a whole one, so the upper half of the mount's range comes out wrong. The sheet's record that the two are the same calculation (C042) was checked at one radian, where they are."
+  },
+  {
+   "link": "L:6e6590a2d2",
+   "functions": [
+    "look_bearing (mbeher2200/DarkHours)",
+    "radiation_weights_p (hvasbath/beat)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [
+    "ad:degrees-to-radians"
+   ],
+   "fed": "Six places a camera might stand, from Tromso to Hobart. The first function says which way to face for the aurora.",
+   "came_out": "A bearing (Tromso is 335.31 degrees), then six seismic weights (ray leaving at 60 degrees): Tromso gives [0.6191, 0.1309, 0.25, -0.5693, 0.7869, -0.3617].",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree exactly (degrees).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "largest difference in any weight",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:76fa13e775",
+   "functions": [
+    "haversine (paudetseis/RfPy)",
+    "km2deg (xumi1993/seispy)",
+    "haversine (seisman/HinetPy)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+   "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:77984fd42d",
+   "functions": [
+    "haversine (aradfarahani/Seismology)",
+    "km2deg (xumi1993/seispy)",
+    "haversine (seisman/HinetPy)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+   "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:7d62a3d28c",
+   "functions": [
+    "Haversine (brodeau/gonzag)",
+    "km2deg (xumi1993/seispy)",
+    "haversine (seisman/HinetPy)"
+   ],
+   "adapters": [
+    "ad:earth-radius-6360-to-6371"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+   "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": "Without the change of Earth radius the answer is out by 0.00173 of the distance."
+  },
+  {
+   "link": "L:9d008fca3d",
+   "functions": [
+    "polar2cart (guaix-ucm/megara-tools)",
+    "to_polar (ericmjl/nxviz)"
+   ],
+   "adapters": [],
+   "fed": "Six points given the telescope tool's way: a distance, and an angle counted from straight up.",
+   "came_out": "Distance 5 at angle 0.3 becomes x, y = [1.478, 4.777], then distance and angle [5, 1.271].",
+   "compared_with": "An answer known in advance: the same distance, and a quarter turn minus the starting angle, because the second function counts its angle from the x axis.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in the distance or the angle",
+   "verdict": "agrees",
+   "note": "It runs and means what it should, but the angle that comes back is not the one that went in. That is the convention difference of C008, seen from the other side."
+  },
+  {
+   "link": "L:a1b2695d45",
+   "functions": [
+    "hslToRgb (movsim/traffic-simulation-de)",
+    "rgbToHex (rabbit-ear/rabbit-ear)",
+    "r2h (xizhonghua/origami)"
+   ],
+   "adapters": [],
+   "fed": "Six colours given as hue, saturation and lightness.",
+   "came_out": "The first colour becomes [252, 0, 0], then #fc0000.",
+   "compared_with": "The same three numbers through r2h (xizhonghua/origami), the route the sheet checked (C036).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "texts that differ",
+   "verdict": "agrees",
+   "note": "Only with the three numbers handed over separately, as C030 says. Handed over as one list, the second function gives #aNaNaN."
+  },
+  {
+   "link": "L:ae5d3ff2aa",
+   "functions": [
+    "look_bearing (mbeher2200/DarkHours)",
+    "geographic_angle_to_xy (mtomasini/PytheasSimulator)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [],
+   "fed": "Six places a camera might stand, from Tromso to Hobart. The first function says which way to face for the aurora.",
+   "came_out": "A bearing (Tromso is 335.31 degrees), then a step for a simulated ship (east, north): Tromso gives [-0.4177, 0.9086].",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree exactly (degrees).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "largest difference in either part of the step",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:b7a72bd310",
+   "functions": [
+    "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+    "degreesToCompass (muhammadfahas/lautscan)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+   "came_out": "A bearing (London to Paris is 148.12 degrees), then one of sixteen compass names: London to Paris gives SSE.",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "names that differ",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:be6b461d1d",
+   "functions": [
+    "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+    "get_lorentzforce_vector (nu-radio/radiotools)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [
+    "ad:compass-to-maths-angle"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+   "came_out": "A bearing (London to Paris is 148.12 degrees), then the direction of the magnetic push on a shower (arriving 1 radian from overhead): London to Paris gives [-0.855, -0.2396, 0.3865].",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in any part of the direction",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:c61d299f05",
+   "functions": [
+    "haversine (rsamer/lightning-radar)",
+    "km2deg (xumi1993/seispy)",
+    "haversine (seisman/HinetPy)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+   "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:c664d57747",
+   "functions": [
+    "haversine (seisman/HinetPy)",
+    "deg2km (krischer/jane)",
+    "haversine (aradfarahani/Seismology)"
+   ],
+   "adapters": [],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 3.089674 degrees of arc, then 343.5561 km.",
+   "compared_with": "haversine (aradfarahani/Seismology), which gives kilometres directly: 343.5561 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:cb39329e88",
+   "functions": [
+    "azimuth (mnky9800n/Python-course-materials-for-seismology-students)",
+    "radiation_weights_p (hvasbath/beat)",
+    "calculate_azimuth (aradfarahani/Seismology)"
+   ],
+   "adapters": [
+    "ad:degrees-to-radians"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore, each given longitude first as this function expects.",
+   "came_out": "A bearing (London to Paris is 148.12 degrees), then six seismic weights (ray leaving at 60 degrees): London to Paris gives [0.5407, 0.2093, 0.25, -0.6728, -0.7354, 0.4574].",
+   "compared_with": "The same second function fed by calculate_azimuth (aradfarahani/Seismology), which the sheet did check. The two bearings themselves agree to 13 decimal places (degrees).",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference in any weight",
+   "verdict": "agrees",
+   "note": ""
+  },
+  {
+   "link": "L:e74309a0a6",
+   "functions": [
+    "stringToColor (rewonc/pastalog)",
+    "hex_to_rgb (MZaFaRM/TheLifeOfPy)",
+    "hexToRgb (rabbit-ear/rabbit-ear)"
+   ],
+   "adapters": [],
+   "fed": "Six words: moth, magma, aurora, origami, fossil, tide.",
+   "came_out": "The word moth becomes #333b96, then [51, 59, 150].",
+   "compared_with": "The same text through hexToRgb (rabbit-ear/rabbit-ear), the route the sheet checked (C033).",
+   "cases": 6,
+   "closeness": "exactly",
+   "measure": "colours that differ",
+   "verdict": "agrees",
+   "note": "The two differ on three-digit colours such as #abc (the sheet's C027 says so), but the first function here always writes six digits."
+  },
+  {
+   "link": "L:f610cb1c58",
+   "functions": [
+    "haversine_km (strangeloopcanon/paleontology_analytics)",
+    "km2deg (xumi1993/seispy)",
+    "haversine (seisman/HinetPy)"
+   ],
+   "adapters": [
+    "ad:earth-radius-6371.0088-to-6371"
+   ],
+   "fed": "Six pairs of places, from London to Paris up to Quito to Singapore.",
+   "came_out": "London to Paris: 343.5561 km, then 3.089674 degrees of arc.",
+   "compared_with": "haversine (seisman/HinetPy), which gives degrees of arc directly: 3.089674 for London to Paris.",
+   "cases": 6,
+   "closeness": "to 13 decimal places",
+   "measure": "largest difference as a fraction of the distance",
+   "verdict": "agrees",
+   "note": "Without the change of Earth radius the answer is out by 1.38e-06 of the distance."
+  }
+ ]
+}

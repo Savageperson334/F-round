@@ -36,8 +36,12 @@ MASTER = os.path.join(ROOT, "data", "F_ROUND_MASTER_4100.csv")
 OUT = os.path.join(HERE, "data")
 CONCEPTS = os.path.join(OUT, "concepts.json")
 CHECKS = os.path.join(OUT, "adapters.checked.json")
+TRIED = os.path.join(OUT, "routes.tried.json")
+sys.path.insert(0, HERE)
+import routes  # noqa: E402
 
-SCHEMA = 2
+SCHEMA = 3
+TRIAL_VERDICTS = ("agrees", "agrees in part", "fails", "not run")
 ROLES = ("does", "uses")
 NATURES = {"unit": "a change of unit", "frame": "a change of axes or starting direction", "order": "a change of order",
            "constant": "a different constant", "sign": "a change of sign", "partial": "works only in part",
@@ -312,7 +316,9 @@ def curate(graph, concepts_path=CONCEPTS, checks_path=CHECKS):
         role = item.get("role", "does")
         if role not in ROLES:
             raise BuildError("%s, %s: role '%s' is not one of %s" % (file, ref, role, ", ".join(ROLES)))
-        entry = {"named_as": ref, "concept": None, "role": None, "takes": [], "gives": None, "note": item.get("note", "")}
+        entry = {"named_as": ref, "concept": None, "role": None, "takes": [], "gives": None, "fills": list(item.get("fills", [])), "note": item.get("note", "")}
+        if entry["fills"] and not item.get("takes"):
+            raise BuildError("%s, %s: it names arguments to fill but no way of writing that fills them" % (file, ref))
         if item.get("concept"):
             entry["concept"], entry["role"] = refer(item["concept"], "concept", ref), role
             concepts[item["concept"]]["functions"].append({"id": key, "role": role})
@@ -397,6 +403,44 @@ def curate(graph, concepts_path=CONCEPTS, checks_path=CHECKS):
     return graph
 
 
+def route(graph, tried_path=TRIED, root=ROOT):
+    """Add graph["routes"]: where one function's answer could go next (routes.py), with what try_routes.py found."""
+    try:
+        routes.find(graph, root)
+    except ValueError as problem:
+        raise BuildError(str(problem))
+    found = graph["routes"]
+    found["sources"] = {"tried": {"file": "graph/data/" + os.path.basename(tried_path), "sha256": digest(tried_path) if os.path.exists(tried_path) else None}}
+    found["note"] = ""
+    verdicts = {verdict: 0 for verdict in TRIAL_VERDICTS}
+    if os.path.exists(tried_path):
+        tried = read_json(tried_path)
+        by_id = {link["id"]: link for link in found["links"]}
+        if (tried.get("connections_sha256") != graph["sources"]["connections"]["sha256"]
+                or tried.get("concepts_sha256") != graph["curated"]["sources"]["concepts"]["sha256"]):
+            found["note"] = "The route trials were made against a different version of the sheet or the vocabulary. Run try_routes.py again."
+        for trial in tried.get("trials", []):
+            if trial.get("verdict") not in TRIAL_VERDICTS:
+                raise BuildError("%s, %s: unknown verdict '%s'" % (os.path.basename(tried_path), trial.get("link"), trial.get("verdict")))
+            if trial.get("link") not in by_id:
+                found["note"] = "A route trial names a link that is no longer listed. Run try_routes.py again."
+                continue
+            by_id[trial["link"]]["trial"] = trial
+            verdicts[trial["verdict"]] += 1
+    found["counts_not_counted_as_checked_records"]["trials"] = sum(verdicts.values())
+    found["counts_not_counted_as_checked_records"]["trials_by_verdict"] = verdicts
+    return graph
+
+
+def everything(connections_path=CONNECTIONS, master_path=MASTER):
+    """The whole build: the sheet, then the vocabulary, then the routes."""
+    graph = build(connections_path, master_path)
+    if os.path.exists(CONCEPTS):
+        curate(graph)
+        route(graph)
+    return graph
+
+
 def report(graph):
     """What a person checking the build wants to see, as plain lines."""
     counts = graph["counts"]
@@ -458,6 +502,29 @@ def report(graph):
         if curated["note"]:
             lines += ["  NOTE: " + curated["note"]]
             good = False
+    found = graph.get("routes")
+    if found:
+        n = found["counts_not_counted_as_checked_records"]
+        labels = {g["grade"]: g["label"] for g in found["grades"]}
+        lines += [
+            "",
+            "Where an answer could go next (graph/routes.py). Leads worked out by rule; only the first kind is a checked record.",
+            "  %d links from one function into another" % n["links"],
+        ]
+        lines += ["    %-26s %d" % (labels[grade], count) for grade, count in n["by_grade"].items()]
+        lines += [
+            "  %d of them are flagged as round trips, there-and-back conversions or within one repository" % n["flagged_links"],
+            "  %d unflagged links are new: not on the sheet as a feed and never fed together" % n["new_plain_links_not_on_the_sheet"],
+            "  %d groups worth trying side by side (several answers into one function, or one into several)" % n["experiments"],
+            "  %d functions whose answer nothing described so far can take" % n["dead_ends"],
+            "  %d routes of three or more functions; %d of them without a round trip" % (
+                n["routes_of_three_or_more_functions"], n["of_those_without_a_round_trip_or_repeat"]),
+            "Route trials (%s): %d links" % (found["sources"]["tried"]["file"], n["trials"]),
+        ]
+        lines += ["  %-22s %d" % (verdict, count) for verdict, count in n["trials_by_verdict"].items()]
+        if found["note"]:
+            lines += ["  NOTE: " + found["note"]]
+            good = False
     return "\n".join(lines) + "\n", good
 
 
@@ -469,9 +536,7 @@ def outputs(graph):
 
 def main(arguments):
     try:
-        graph = build()
-        if os.path.exists(CONCEPTS):
-            curate(graph)
+        graph = everything()
     except BuildError as problem:
         print("Cannot build the graph.\n" + str(problem))
         return 1
